@@ -258,3 +258,14 @@ Relación clave:
   entrenador); el entrenador en su panel (sin comisión). Actividad por día de inicio; dinero por día de fin,
   pagado y terminado. Reservas = Realizadas + Completadas + Canceladas (las pagadas). `my_booking_stats` suma
   `classes` para el cliente.
+
+### Cambio (migración 070): duración y cupo los define el entrenador
+
+- Reemplaza E11 y E13. En **Deportes** el admin general solo decide si el deporte **admite clases**.
+- Cada entrenador elige, por cada deporte que enseña, las **duraciones** que ofrece (1 a 8 h, al menos una) y el
+  **cupo** de alumnos (1 = individual; 2 a 50 = grupal), en "Mi perfil de entrenador" (`trainer_sports.durations`,
+  `trainer_sports.max_students`). El admin general también puede cambiarlo desde Entrenadores → detalle → Deportes
+  (`admin_set_trainer_sports`).
+- Pasar un deporte a grupal exige la tarifa grupal en las franjas donde se da. No se puede quitar un deporte que
+  está en una franja.
+- Las clases ya reservadas conservan la duración y el cupo con los que se crearon.

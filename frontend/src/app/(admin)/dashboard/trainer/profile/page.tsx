@@ -1,13 +1,15 @@
 "use client";
 
-// Perfil público del entrenador: descripción, experiencia y deportes (spec entrenadores, Etapa 1).
-// Los datos personales (nombre, teléfono, DNI, foto) se editan en "Mi perfil", como cualquier usuario.
-import { Button, Card, CardBody, Checkbox, CheckboxGroup, Spinner, Textarea } from "@heroui/react";
+// Perfil público del entrenador: descripción, experiencia y deportes, con la duración de las clases
+// y el cupo de alumnos de cada uno (migración 070). Los datos personales (nombre, teléfono, DNI,
+// foto) se editan en "Mi perfil", como cualquier usuario.
+import { Button, Card, CardBody, Spinner, Textarea } from "@heroui/react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { draftError, draftFromSettings, settingsFromDraft, SportsEditor, type SportsDraft } from "@/components/trainer/sports-editor";
 import { useMyTrainerPanel, useSaveTrainerProfile } from "@/hooks/use-trainer";
 import { useSports } from "@/hooks/use-sports";
-import { durationsLabel, TRAINER_LIMITS } from "@/lib/trainers";
+import { TRAINER_LIMITS } from "@/lib/trainers";
 import { trainerProfileSchema } from "@/lib/validations/trainer.schema";
 import { useToastStore } from "@/stores/toast-store";
 
@@ -19,35 +21,34 @@ export default function TrainerProfilePage() {
 
     const [bio, setBio] = useState("");
     const [experience, setExperience] = useState("");
-    const [sportIds, setSportIds] = useState<string[]>([]);
+    const [draft, setDraft] = useState<SportsDraft>({});
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     useEffect(() => {
         if (!panel) return;
         setBio(panel.bio ?? "");
         setExperience(panel.experience ?? "");
-        setSportIds(panel.sports.map((s) => s.id));
+        setDraft(draftFromSettings(panel.sports));
     }, [panel]);
 
-    // Deportes que admiten clases; si el perfil tiene uno que ya no las admite, se muestra igual
-    // (marcado) para que el entrenador pueda quitarlo.
+    // Deportes que admiten clases; si el perfil tiene uno que ya no las admite, se muestra para quitarlo
     const options = useMemo(() => {
-        const enabled = (sports ?? []).filter((s) => s.classesEnabled);
-        const extra = (panel?.sports ?? []).filter((ps) => !enabled.some((s) => s.id === ps.id));
-        return [
-            ...enabled.map((s) => ({ id: s.id, name: s.name, durations: s.classDurations, max: s.classMaxStudents, disabled: false })),
-            ...extra.map((s) => ({ id: s.id, name: s.name, durations: s.durations, max: s.maxStudents, disabled: true })),
-        ];
+        const enabled = (sports ?? []).filter((s) => s.classesEnabled).map((s) => ({ id: s.id, name: s.name }));
+        const extra = (panel?.sports ?? []).filter((ps) => !enabled.some((s) => s.id === ps.id))
+            .map((s) => ({ id: s.id, name: s.name, disabled: true }));
+        return [...enabled, ...extra];
     }, [sports, panel]);
 
     if (isLoading || loadingSports) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (!panel) return <p className="text-sm text-danger">No pudimos cargar tu perfil. Probá recargar la página.</p>;
 
     const onSave = () => {
-        const parsed = trainerProfileSchema.safeParse({ bio, experience, sportIds });
-        if (!parsed.success) {
+        const sportsError = draftError(draft);
+        const parsed = trainerProfileSchema.safeParse({ bio, experience, sports: settingsFromDraft(draft) });
+        if (sportsError || !parsed.success) {
             const e: Record<string, string> = {};
-            for (const i of parsed.error.issues) e[String(i.path[0])] ??= i.message;
+            if (!parsed.success) for (const i of parsed.error.issues) e[String(i.path[0])] ??= i.message;
+            if (sportsError) e.sports = sportsError;
             setErrors(e);
             return;
         }
@@ -78,52 +79,17 @@ export default function TrainerProfilePage() {
             </Card>
 
             <div className="space-y-4">
-                <Textarea
-                    label="Descripción corta"
-                    variant="bordered"
-                    value={bio}
-                    onValueChange={setBio}
+                <Textarea label="Descripción corta" variant="bordered" value={bio} onValueChange={setBio}
                     maxLength={TRAINER_LIMITS.bio}
                     description={`${bio.length}/${TRAINER_LIMITS.bio}. Ej.: "Profe de tenis, clases para todas las edades".`}
-                    isInvalid={!!errors.bio}
-                    errorMessage={errors.bio}
-                />
-                <Textarea
-                    label="Experiencia"
-                    variant="bordered"
-                    minRows={4}
-                    value={experience}
-                    onValueChange={setExperience}
+                    isInvalid={!!errors.bio} errorMessage={errors.bio} />
+                <Textarea label="Experiencia" variant="bordered" minRows={4} value={experience} onValueChange={setExperience}
                     maxLength={TRAINER_LIMITS.experience}
                     description={`${experience.length}/${TRAINER_LIMITS.experience}. Títulos, años dando clases, logros.`}
-                    isInvalid={!!errors.experience}
-                    errorMessage={errors.experience}
-                />
+                    isInvalid={!!errors.experience} errorMessage={errors.experience} />
 
-                <CheckboxGroup
-                    label="Deportes que enseñás"
-                    value={sportIds}
-                    onValueChange={setSportIds}
-                    isInvalid={!!errors.sportIds}
-                    errorMessage={errors.sportIds}
-                >
-                    {options.length === 0 && (
-                        <p className="text-sm text-default-500">Todavía no hay deportes habilitados para clases. La administración los habilita.</p>
-                    )}
-                    {options.map((o) => (
-                        <Checkbox key={o.id} value={o.id} isDisabled={o.disabled && !sportIds.includes(o.id)}>
-                            <span className="text-sm">{o.name}</span>
-                            <span className="ml-2 text-xs text-default-500">
-                                {o.disabled
-                                    ? "ya no admite clases: quitalo"
-                                    : `clases de ${durationsLabel(o.durations)} · ${(o.max ?? 1) > 1 ? `hasta ${o.max} alumnos` : "individual"}`}
-                            </span>
-                        </Checkbox>
-                    ))}
-                </CheckboxGroup>
-                <p className="text-xs text-default-500">
-                    La duración de las clases y el cupo de alumnos los define la administración para cada deporte.
-                </p>
+                <SportsEditor options={options} value={draft} onChange={(v) => { setDraft(v); setErrors((e) => ({ ...e, sports: "" })); }} />
+                {errors.sports && <p role="alert" className="text-sm text-danger">{errors.sports}</p>}
             </div>
 
             <Button color="primary" className="w-full sm:w-auto" isLoading={save.isPending} onPress={onSave}>

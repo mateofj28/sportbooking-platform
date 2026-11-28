@@ -11,7 +11,9 @@ import { use, useState } from "react";
 import { ArrowLeftIcon, ExclamationTriangleIcon, PencilIcon } from "@heroicons/react/24/outline";
 import { DataTable } from "@/components/shared/data-table";
 import { Credits } from "@/components/trainer/credits";
-import { useAdminTrainerDetail, useSetSlotCommission, useSetTrainerStatus, type TrainerSlot } from "@/hooks/use-trainer";
+import { useAdminSetTrainerSports, useAdminTrainerDetail, useSetSlotCommission, useSetTrainerStatus, type TrainerSlot } from "@/hooks/use-trainer";
+import { useSports } from "@/hooks/use-sports";
+import { draftError, draftFromSettings, settingsFromDraft, SportsEditor, type SportsDraft } from "@/components/trainer/sports-editor";
 import { formatDateAr, formatDateTimeAr } from "@/lib/datetime";
 import { durationsLabel, finalRate, slotRangeLabel, sortSlots, TRAINER_LIMITS, TRAINER_STATUS_META, WEEKDAYS } from "@/lib/trainers";
 import { slotCommissionSchema, suspendReasonSchema } from "@/lib/validations/trainer.schema";
@@ -37,6 +39,13 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
     const [percent, setPercent] = useState("");
     const [percentError, setPercentError] = useState<string | null>(null);
 
+    // El admin general también puede cambiar los deportes del entrenador (duración y cupo, migración 070)
+    const sportsModal = useDisclosure();
+    const setSports = useAdminSetTrainerSports();
+    const { data: allSports } = useSports();
+    const [sportsDraft, setSportsDraft] = useState<SportsDraft>({});
+    const [sportsError, setSportsError] = useState<string | null>(null);
+
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (error || !t) {
         return (
@@ -48,6 +57,20 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
     }
 
     const meta = TRAINER_STATUS_META[t.status];
+    const sportOptions = [
+        ...(allSports ?? []).filter((s) => s.classesEnabled).map((s) => ({ id: s.id, name: s.name })),
+        ...t.sports.filter((s) => !(allSports ?? []).some((x) => x.id === s.id && x.classesEnabled))
+            .map((s) => ({ id: s.id, name: s.name, disabled: true })),
+    ];
+    const onSaveSports = () => {
+        const problem = draftError(sportsDraft);
+        if (problem) { setSportsError(problem); return; }
+        setSportsError(null);
+        setSports.mutate({ trainerId: t.trainerId, sports: settingsFromDraft(sportsDraft) }, {
+            onSuccess: () => { sportsModal.onClose(); addToast("Deportes del entrenador actualizados"); },
+            onError: (e) => setSportsError(e.message),
+        });
+    };
     const suspended = t.status === "SUSPENDED";
     const slots = sortSlots(t.slots);
 
@@ -146,7 +169,13 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                         <p className="whitespace-pre-line">{t.experience || "—"}</p>
                     </div>
                     <div>
-                        <p className="text-xs text-default-500 mb-1">Deportes</p>
+                        <div className="mb-1 flex items-center justify-between gap-2">
+                            <p className="text-xs text-default-500">Deportes, duración de las clases y cupo</p>
+                            <Button size="sm" variant="light" color="primary" startContent={<PencilIcon className="h-3.5 w-3.5" />}
+                                onPress={() => { setSportsDraft(draftFromSettings(t.sports)); setSportsError(null); sportsModal.onOpen(); }}>
+                                Editar
+                            </Button>
+                        </div>
                         <div className="flex flex-wrap gap-1">
                             {t.sports.length === 0 && "—"}
                             {t.sports.map((s) => (
@@ -246,6 +275,23 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                         <Button color={suspended ? "primary" : "danger"} isLoading={setStatus.isPending} onPress={onStatus}>
                             {suspended ? "Reactivar" : "Suspender"}
                         </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+
+            <Modal isOpen={sportsModal.isOpen} onClose={sportsModal.onClose} size="2xl" scrollBehavior="inside" placement="center">
+                <ModalContent>
+                    <ModalHeader>Deportes de {t.firstName} {t.lastName}</ModalHeader>
+                    <ModalBody className="gap-3">
+                        <p className="text-sm text-default-600">
+                            Cada entrenador elige las duraciones y el cupo de sus clases. Desde acá podés cambiarlos; el entrenador ve el cambio en su perfil.
+                        </p>
+                        <SportsEditor options={sportOptions} value={sportsDraft} onChange={(v) => { setSportsDraft(v); setSportsError(null); }} label="Deportes" />
+                        {sportsError && <p role="alert" className="text-sm text-danger">{sportsError}</p>}
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button variant="light" onPress={sportsModal.onClose}>Cancelar</Button>
+                        <Button color="primary" isLoading={setSports.isPending} onPress={onSaveSports}>Guardar</Button>
                     </ModalFooter>
                 </ModalContent>
             </Modal>

@@ -1519,14 +1519,20 @@ export type Database = {
       }
       trainer_sports: {
         Row: {
+          durations: number[]
+          max_students: number
           sport_id: string
           trainer_id: string
         }
         Insert: {
+          durations?: number[]
+          max_students?: number
           sport_id: string
           trainer_id: string
         }
         Update: {
+          durations?: number[]
+          max_students?: number
           sport_id?: string
           trainer_id?: string
         }
@@ -2095,6 +2101,10 @@ export type Database = {
         Args: { p_percent: number; p_slot: string }
         Returns: Json
       }
+      admin_set_trainer_sports: {
+        Args: { p_sports: Json; p_trainer: string }
+        Returns: Json
+      }
       admin_set_trainer_status: {
         Args: { p_reason: string; p_suspend: boolean; p_trainer: string }
         Returns: Json
@@ -2494,6 +2504,10 @@ export type Database = {
         Args: { p_end: string; p_reason: string; p_start: string }
         Returns: Json
       }
+      trainer_apply_sports: {
+        Args: { p_sports: Json; p_trainer: string }
+        Returns: undefined
+      }
       trainer_availability: {
         Args: {
           p_date: string
@@ -2554,7 +2568,7 @@ export type Database = {
         Returns: boolean
       }
       trainer_upsert_profile: {
-        Args: { p_bio: string; p_experience: string; p_sport_ids: string[] }
+        Args: { p_bio: string; p_experience: string; p_sports: Json }
         Returns: Json
       }
       trainer_wallet: {

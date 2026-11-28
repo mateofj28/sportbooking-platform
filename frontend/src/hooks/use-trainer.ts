@@ -106,10 +106,17 @@ function useTrainerMutation<V>(fn: string, toParams: (v: V) => Record<string, un
     })
 }
 
+/** Cómo da cada deporte: duraciones que ofrece (horas) y cupo de alumnos (1 = individual). Migración 070. */
+export interface SportSetting {
+    sportId: string
+    durations: number[]
+    maxStudents: number
+}
+
 export function useSaveTrainerProfile() {
-    return useTrainerMutation<{ bio: string; experience: string; sportIds: string[] }>(
+    return useTrainerMutation<{ bio: string; experience: string; sports: SportSetting[] }>(
         'trainer_upsert_profile',
-        (v) => ({ p_bio: v.bio, p_experience: v.experience, p_sport_ids: v.sportIds }),
+        (v) => ({ p_bio: v.bio, p_experience: v.experience, p_sports: v.sports }),
     )
 }
 
@@ -215,6 +222,14 @@ export function useSetTrainerStatus() {
     return useAdminTrainerMutation<{ trainerId: string; suspend: boolean; reason: string | null }>(
         'admin_set_trainer_status',
         (v) => ({ p_trainer: v.trainerId, p_suspend: v.suspend, p_reason: v.reason }),
+    )
+}
+
+/** El admin general cambia los deportes de un entrenador (duraciones y cupo). */
+export function useAdminSetTrainerSports() {
+    return useAdminTrainerMutation<{ trainerId: string; sports: SportSetting[] }>(
+        'admin_set_trainer_sports',
+        (v) => ({ p_trainer: v.trainerId, p_sports: v.sports }),
     )
 }
 

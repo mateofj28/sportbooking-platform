@@ -11,7 +11,11 @@ const rate = z.number({ invalid_type_error: 'Cargá la tarifa' }).int().min(1, '
 export const trainerProfileSchema = z.object({
     bio: z.string().trim().max(TRAINER_LIMITS.bio, `Hasta ${TRAINER_LIMITS.bio} caracteres`),
     experience: z.string().trim().max(TRAINER_LIMITS.experience, `Hasta ${TRAINER_LIMITS.experience} caracteres`),
-    sportIds: z.array(z.string().uuid()).min(1, 'Elegí al menos un deporte'),
+    sports: z.array(z.object({
+        sportId: z.string().uuid(),
+        durations: z.array(z.number().int().min(1).max(8)).min(1, 'Elegí al menos una duración para cada deporte'),
+        maxStudents: z.number({ invalid_type_error: 'Cargá el cupo' }).int().min(1, 'El cupo va de 1 a 50 alumnos').max(50, 'El cupo va de 1 a 50 alumnos'),
+    })).min(1, 'Elegí al menos un deporte'),
 })
 
 export function trainerSlotSchema(needsGroupRate: boolean) {

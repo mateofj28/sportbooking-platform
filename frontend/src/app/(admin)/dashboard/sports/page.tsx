@@ -4,7 +4,7 @@ import { toAppError } from '@/lib/error-messages'
 import {
     Button, Chip, Spinner, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell,
     Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Input, RadioGroup, Radio, useDisclosure,
-    Switch, CheckboxGroup, Checkbox, Divider,
+    Switch, Divider,
 } from "@heroui/react";
 import { DataTable } from "@/components/shared/data-table";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -125,11 +125,7 @@ export default function AdminSportsPage() {
                             </TableCell>
                             <TableCell>
                                 {sport.classesEnabled ? (
-                                    <span className="text-sm text-default-600">
-                                        {(sport.classDurations ?? []).map((h) => `${h} h`).join(" · ")}
-                                        {" · "}
-                                        {(sport.classMaxStudents ?? 1) > 1 ? `grupal, hasta ${sport.classMaxStudents}` : "individual"}
-                                    </span>
+                                    <span className="text-sm text-default-600">Sí</span>
                                 ) : (
                                     <span className="text-sm text-default-400">No</span>
                                 )}
@@ -194,30 +190,10 @@ export default function AdminSportsPage() {
                             <Switch isSelected={classForm.enabled} onValueChange={(v) => setClassForm({ ...classForm, enabled: v })}>
                                 Admite clases con entrenadores
                             </Switch>
-                            {classForm.enabled && (
-                                <>
-                                    <CheckboxGroup
-                                        label="Duraciones permitidas de una clase"
-                                        orientation="horizontal"
-                                        value={classForm.durations}
-                                        onValueChange={(v) => setClassForm({ ...classForm, durations: [...v].sort((a, b) => Number(a) - Number(b)) })}
-                                        description="Horas enteras. El cliente elige entre estas al reservar."
-                                    >
-                                        {["1", "2", "3", "4", "5", "6", "7", "8"].map((h) => <Checkbox key={h} value={h}>{h} h</Checkbox>)}
-                                    </CheckboxGroup>
-                                    <Input
-                                        label="Máximo de alumnos por clase"
-                                        type="number"
-                                        min="1"
-                                        max="50"
-                                        variant="bordered"
-                                        value={classForm.maxStudents}
-                                        onValueChange={(v) => setClassForm({ ...classForm, maxStudents: v.replace(/\D/g, "") })}
-                                        description={maxStudentsNum > 1 ? "Clase grupal: varios alumnos en el mismo horario." : "1 = clase individual."}
-                                    />
-                                    <p className="text-xs text-default-400">Los cambios no afectan las clases ya reservadas.</p>
-                                </>
-                            )}
+                            <p className="text-xs text-default-500">
+                                La duración de las clases y el cupo de alumnos los elige cada entrenador en su perfil.
+                                Podés cambiarlos desde Entrenadores → detalle del entrenador.
+                            </p>
                             {classFormError && <p role="alert" className="text-sm text-danger">{classFormError}</p>}
                         </div>
                     </ModalBody>

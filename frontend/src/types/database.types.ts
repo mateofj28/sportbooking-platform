@@ -2101,6 +2101,22 @@ export type Database = {
         Args: { p_percent: number; p_slot: string }
         Returns: Json
       }
+      admin_set_trainer_profile: {
+        Args: {
+          p_avatar_url: string
+          p_bio: string
+          p_experience: string
+          p_first_name: string
+          p_last_name: string
+          p_phone: string
+          p_trainer: string
+        }
+        Returns: Json
+      }
+      admin_set_trainer_published: {
+        Args: { p_publish: boolean; p_trainer: string }
+        Returns: Json
+      }
       admin_set_trainer_sports: {
         Args: { p_sports: Json; p_trainer: string }
         Returns: Json

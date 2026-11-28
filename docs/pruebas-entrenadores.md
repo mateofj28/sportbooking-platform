@@ -147,6 +147,10 @@ Iniciá sesión como **ENT-A**.
 - [ ] 4.3 Probá comisión **0** y **150**.
   - **Esperado:** error "Entre 1 y 100".
 - [ ] 4.4 Volvé la comisión a **10**.
+- [ ] 4.4b **Editar datos:** en el detalle de ENT-A, "Editar datos". Cambiá la foto, el nombre, el teléfono, la descripción y la experiencia.
+  - **Esperado:** se guarda; ENT-A lo ve en su panel y en su perfil público. Un teléfono inválido o un nombre vacío da error. El DNI y el email no se pueden cambiar.
+- [ ] 4.4c **Publicar / ocultar desde el admin:** con ENT-A en Borrador y completo, "Publicar perfil" lo publica; "Ocultar perfil" lo vuelve a Borrador. Con datos incompletos el botón está deshabilitado. Con un entrenador suspendido no aparece (primero se reactiva).
+- [ ] 4.4d ADMIN de sede no puede hacer nada de esto.
 - [ ] 4.5 **Suspender** a ENT-B sin motivo.
   - **Esperado:** pide el motivo (mínimo 3 caracteres).
 - [ ] 4.6 Suspendé a ENT-B con motivo.

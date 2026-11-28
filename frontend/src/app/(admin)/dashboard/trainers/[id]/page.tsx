@@ -3,7 +3,7 @@
 // Detalle de un entrenador (solo admin general): perfil, franjas con su comisión, bloqueos
 // y suspensión. La comisión por franja solo la cambia el admin general (spec entrenadores, Etapa 1).
 import {
-    Button, Card, CardBody, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
+    Avatar, Button, Card, CardBody, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
     Spinner, TableBody, TableCell, TableColumn, TableHeader, TableRow, Textarea, useDisclosure,
 } from "@heroui/react";
 import Link from "next/link";
@@ -11,8 +11,11 @@ import { use, useState } from "react";
 import { ArrowLeftIcon, ExclamationTriangleIcon, PencilIcon } from "@heroicons/react/24/outline";
 import { DataTable } from "@/components/shared/data-table";
 import { Credits } from "@/components/trainer/credits";
-import { useAdminSetTrainerSports, useAdminTrainerDetail, useSetSlotCommission, useSetTrainerStatus, type TrainerSlot } from "@/hooks/use-trainer";
+import { useAdminSetTrainerProfile, useAdminSetTrainerPublished, useAdminSetTrainerSports, useAdminTrainerDetail, useSetSlotCommission, useSetTrainerStatus, type TrainerSlot } from "@/hooks/use-trainer";
 import { useSports } from "@/hooks/use-sports";
+import { ImageUpload } from "@/components/shared/image-upload";
+import { PhoneInput } from "@/components/shared/phone-input";
+import { splitPhone } from "@/lib/phone";
 import { draftError, draftFromSettings, settingsFromDraft, SportsEditor, type SportsDraft } from "@/components/trainer/sports-editor";
 import { formatDateAr, formatDateTimeAr } from "@/lib/datetime";
 import { durationsLabel, finalRate, slotRangeLabel, sortSlots, TRAINER_LIMITS, TRAINER_STATUS_META, WEEKDAYS } from "@/lib/trainers";
@@ -46,6 +49,15 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
     const [sportsDraft, setSportsDraft] = useState<SportsDraft>({});
     const [sportsError, setSportsError] = useState<string | null>(null);
 
+    // Foto, nombre, telÃ©fono, descripciÃ³n y experiencia (migraciÃ³n 071) y publicar / ocultar
+    const profileModal = useDisclosure();
+    const setProfile = useAdminSetTrainerProfile();
+    const setPublished = useAdminSetTrainerPublished();
+    const [pf, setPf] = useState({ firstName: "", lastName: "", phone: "", bio: "", experience: "", avatarUrl: "" });
+    const [pfCode, setPfCode] = useState("+54");
+    const [pfPhoneError, setPfPhoneError] = useState<string | null>(null);
+    const [pfError, setPfError] = useState<string | null>(null);
+
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (error || !t) {
         return (
@@ -73,6 +85,32 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
     };
     const suspended = t.status === "SUSPENDED";
     const slots = sortSlots(t.slots);
+
+    const openProfile = () => {
+        const { code, number } = splitPhone(t.phone);
+        setPfCode(code);
+        setPf({ firstName: t.firstName, lastName: t.lastName, phone: number, bio: t.bio ?? "", experience: t.experience ?? "", avatarUrl: t.avatarUrl ?? "" });
+        setPfPhoneError(null);
+        setPfError(null);
+        profileModal.onOpen();
+    };
+    const onSaveProfile = () => {
+        if (!pf.firstName.trim() || !pf.lastName.trim()) { setPfError("El nombre y el apellido son obligatorios"); return; }
+        if (pfPhoneError) return;
+        setPfError(null);
+        setProfile.mutate({
+            trainerId: t.trainerId, firstName: pf.firstName, lastName: pf.lastName,
+            phone: pf.phone.trim() ? `${pfCode} ${pf.phone.trim()}` : "",
+            bio: pf.bio, experience: pf.experience, avatarUrl: pf.avatarUrl,
+        }, {
+            onSuccess: () => { profileModal.onClose(); addToast("Datos del entrenador actualizados"); },
+            onError: (e) => setPfError(e.message),
+        });
+    };
+    const onTogglePublished = (publish: boolean) => setPublished.mutate({ trainerId: t.trainerId, publish }, {
+        onSuccess: () => addToast(publish ? "Perfil publicado: los clientes ya lo ven" : "Perfil oculto para los clientes"),
+        onError: (e) => addToast(e.message),
+    });
 
     const onStatus = () => {
         let r: string | null = null;
@@ -118,6 +156,8 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
             </Button>
 
             <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                    <Avatar src={t.avatarUrl ?? undefined} name={`${t.firstName} ${t.lastName}`} className="h-14 w-14 shrink-0" />
                 <div>
                     <div className="flex items-center gap-2">
                         <h1 className="text-2xl font-bold">{t.firstName} {t.lastName}</h1>
@@ -132,7 +172,22 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                     {t.role !== "TRAINER" && <p className="text-xs text-warning mt-1">Esta cuenta ya no tiene rol de entrenador.</p>}
                     {!t.isActive && <p className="text-xs text-danger mt-1">La cuenta está desactivada.</p>}
                 </div>
+                </div>
                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                    <Button variant="bordered" className="w-full sm:w-auto" startContent={<PencilIcon className="h-4 w-4" />} onPress={openProfile}>
+                        Editar datos
+                    </Button>
+                    {t.status === "PUBLISHED" && (
+                        <Button variant="bordered" className="w-full sm:w-auto" isLoading={setPublished.isPending} onPress={() => onTogglePublished(false)}>
+                            Ocultar perfil
+                        </Button>
+                    )}
+                    {t.status === "DRAFT" && (
+                        <Button color="primary" variant="flat" className="w-full sm:w-auto" isLoading={setPublished.isPending}
+                            isDisabled={t.publishProblems.length > 0} onPress={() => onTogglePublished(true)}>
+                            Publicar perfil
+                        </Button>
+                    )}
                     <Button as={Link} href={`/dashboard/classes?trainer=${t.trainerId}`} variant="bordered" className="w-full sm:w-auto">
                         Ver clases
                     </Button>
@@ -275,6 +330,32 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                         <Button color={suspended ? "primary" : "danger"} isLoading={setStatus.isPending} onPress={onStatus}>
                             {suspended ? "Reactivar" : "Suspender"}
                         </Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+
+            <Modal isOpen={profileModal.isOpen} onClose={profileModal.onClose} size="2xl" scrollBehavior="inside" placement="center">
+                <ModalContent>
+                    <ModalHeader>Datos de {t.firstName} {t.lastName}</ModalHeader>
+                    <ModalBody className="gap-4">
+                        <ImageUpload bucket="avatars" ownerId={t.trainerId} label="Foto" heightClass="h-32"
+                            value={pf.avatarUrl} onChange={(url) => setPf({ ...pf, avatarUrl: url })} />
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <Input label="Nombre" variant="bordered" isRequired maxLength={60} value={pf.firstName} onValueChange={(v) => setPf({ ...pf, firstName: v })} />
+                            <Input label="Apellido" variant="bordered" isRequired maxLength={60} value={pf.lastName} onValueChange={(v) => setPf({ ...pf, lastName: v })} />
+                        </div>
+                        <PhoneInput value={pf.phone} onChange={(v) => setPf({ ...pf, phone: v })} countryCode={pfCode} onCountryCodeChange={setPfCode}
+                            error={pfPhoneError} onError={setPfPhoneError} />
+                        <Textarea label="DescripciÃ³n corta" variant="bordered" maxLength={TRAINER_LIMITS.bio} value={pf.bio}
+                            onValueChange={(v) => setPf({ ...pf, bio: v })} description={`${pf.bio.length}/${TRAINER_LIMITS.bio}`} />
+                        <Textarea label="Experiencia" variant="bordered" minRows={3} maxLength={TRAINER_LIMITS.experience} value={pf.experience}
+                            onValueChange={(v) => setPf({ ...pf, experience: v })} description={`${pf.experience.length}/${TRAINER_LIMITS.experience}`} />
+                        <p className="text-xs text-default-500">El DNI y el email no se cambian desde acÃ¡.</p>
+                        {pfError && <p role="alert" className="text-sm text-danger">{pfError}</p>}
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button variant="light" onPress={profileModal.onClose}>Cancelar</Button>
+                        <Button color="primary" isLoading={setProfile.isPending} onPress={onSaveProfile}>Guardar</Button>
                     </ModalFooter>
                 </ModalContent>
             </Modal>

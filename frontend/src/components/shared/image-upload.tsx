@@ -17,6 +17,10 @@ interface ImageUploadProps {
     /** Bucket de Supabase Storage donde se sube. */
     bucket?: StorageBucket;
     label?: string;
+    /** Solo avatars: sube a la carpeta de este usuario (el admin general edita la foto de otro). */
+    ownerId?: string;
+    /** Alto de la vista previa (por defecto h-40). */
+    heightClass?: string;
 }
 
 /**
@@ -29,6 +33,8 @@ export function ImageUpload({
     onChange,
     bucket = "venues",
     label = "Foto del complejo",
+    ownerId,
+    heightClass = "h-40",
 }: ImageUploadProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
@@ -57,7 +63,7 @@ export function ImageUpload({
             // - avatars: "{user_id}/{timestamp}.ext"   (RLS scope por usuario)
             // - venues/facilities: "{scope_id}/{timestamp}.ext"
             const ext = file.name.split(".").pop() ?? "jpg";
-            const prefix = bucket === "avatars" ? userId ?? "unknown" : userId ?? "unknown";
+            const prefix = (bucket === "avatars" ? ownerId : undefined) ?? userId ?? "unknown";
             const path = `${prefix}/${Date.now()}.${ext}`;
 
             // Subir el archivo
@@ -94,7 +100,7 @@ export function ImageUpload({
             />
 
             {value ? (
-                <div className="relative h-40 w-full overflow-hidden rounded-xl border border-divider">
+                <div className={`relative ${heightClass} w-full overflow-hidden rounded-xl border border-divider`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={value} alt="Vista previa" className="h-full w-full object-cover" />
                     <div className="absolute inset-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/50 to-transparent p-2">
@@ -120,7 +126,7 @@ export function ImageUpload({
                     type="button"
                     onClick={() => inputRef.current?.click()}
                     disabled={uploading}
-                    className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-divider text-default-500 transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+                    className={`flex ${heightClass} w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-divider text-default-500 transition-colors hover:border-primary hover:text-primary disabled:opacity-60`}
                 >
                     {uploading ? (
                         <>

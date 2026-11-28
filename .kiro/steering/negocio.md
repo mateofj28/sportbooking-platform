@@ -269,3 +269,13 @@ Relación clave:
 - Pasar un deporte a grupal exige la tarifa grupal en las franjas donde se da. No se puede quitar un deporte que
   está en una franja.
 - Las clases ya reservadas conservan la duración y el cupo con los que se crearon.
+
+### Cambio (migración 071): el admin general también edita lo del entrenador
+
+- Desde Entrenadores → detalle, el admin general puede: **editar foto, nombre, apellido, teléfono, descripción
+  corta y experiencia** ("Editar datos", `admin_set_trainer_profile`), **publicar u ocultar** el perfil
+  (`admin_set_trainer_published`) y cambiar sus deportes (070). El DNI y el email no se tocan desde ahí.
+- Publicar desde el admin exige lo mismo que cuando lo hace el entrenador (deporte, franja, tarifa grupal donde
+  corresponda) y no se puede publicar a un suspendido (primero se reactiva).
+- La foto se sube a la carpeta del entrenador (`avatars/<id>/`); el admin general tiene permiso de subida en ese bucket.
+- El entrenador sigue pudiendo hacer todo esto él mismo (nombre, DNI y email los corrige el admin).

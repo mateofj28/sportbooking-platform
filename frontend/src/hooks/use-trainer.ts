@@ -233,6 +233,25 @@ export function useAdminSetTrainerSports() {
     )
 }
 
+/** El admin general edita foto, nombre, teléfono, descripción y experiencia del entrenador. */
+export function useAdminSetTrainerProfile() {
+    return useAdminTrainerMutation<{
+        trainerId: string; firstName: string; lastName: string; phone: string
+        bio: string; experience: string; avatarUrl: string
+    }>('admin_set_trainer_profile', (v) => ({
+        p_trainer: v.trainerId, p_first_name: v.firstName, p_last_name: v.lastName, p_phone: v.phone,
+        p_bio: v.bio, p_experience: v.experience, p_avatar_url: v.avatarUrl,
+    }))
+}
+
+/** El admin general publica u oculta el perfil de un entrenador. */
+export function useAdminSetTrainerPublished() {
+    return useAdminTrainerMutation<{ trainerId: string; publish: boolean }>(
+        'admin_set_trainer_published',
+        (v) => ({ p_trainer: v.trainerId, p_publish: v.publish }),
+    )
+}
+
 /** % de comisión de una franja (solo admin general). */
 export function useSetSlotCommission() {
     return useAdminTrainerMutation<{ slotId: string; percent: number }>(

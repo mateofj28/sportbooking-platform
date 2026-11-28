@@ -18,6 +18,7 @@ import { Credits } from "@/components/trainer/credits";
 import { useDeleteTrainerSlot, useMyTrainerPanel, useSaveTrainerSlot, type TrainerSlot } from "@/hooks/use-trainer";
 import { finalRate, hasGroupSports, slotHours, slotRangeLabel, sortSlots, TRAINER_LIMITS, WEEKDAYS, WHOLE_HOURS } from "@/lib/trainers";
 import { trainerSlotSchema } from "@/lib/validations/trainer.schema";
+import { formatClock } from "@/lib/datetime";
 import { useToastStore } from "@/stores/toast-store";
 
 interface SlotForm {
@@ -170,14 +171,14 @@ export default function TrainerAvailabilityPage() {
                             <Select label="Desde" variant="bordered" disallowEmptySelection
                                 selectedKeys={[form.startTime]}
                                 onSelectionChange={(k: any) => set("startTime", String(Array.from(k)[0]))}>
-                                {WHOLE_HOURS.map((h) => <SelectItem key={h}>{h}</SelectItem>)}
+                                {WHOLE_HOURS.map((h) => <SelectItem key={h} textValue={formatClock(h)}>{formatClock(h)}</SelectItem>)}
                             </Select>
                             <Select label="Hasta" variant="bordered" disallowEmptySelection
                                 selectedKeys={[form.endTime]}
                                 onSelectionChange={(k: any) => set("endTime", String(Array.from(k)[0]))}
                                 isInvalid={!!errors.endTime} errorMessage={errors.endTime}
                                 description={form.endTime < form.startTime ? "Termina al día siguiente" : undefined}>
-                                {WHOLE_HOURS.map((h) => <SelectItem key={h}>{h}</SelectItem>)}
+                                {WHOLE_HOURS.map((h) => <SelectItem key={h} textValue={formatClock(h)}>{formatClock(h)}</SelectItem>)}
                             </Select>
                         </div>
 

@@ -5,6 +5,7 @@
 // ============================================================
 
 import type { TrainerSlot, TrainerSport, TrainerStatus } from '@/hooks/use-trainer'
+import { formatClock } from '@/lib/datetime'
 
 /** 0 = lunes … 6 = domingo (igual que la base). */
 export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const
@@ -29,10 +30,10 @@ export const TRAINER_LIMITS = {
     rateMax: 10_000_000,
 } as const
 
-/** "20:00 a 21:00" y avisa si cruza la medianoche. */
+/** "8:00 pm a 9:00 pm" y avisa si cruza la medianoche. */
 export function slotRangeLabel(slot: Pick<TrainerSlot, 'startTime' | 'endTime'>): string {
     const crosses = slot.endTime <= slot.startTime
-    return `${slot.startTime} a ${slot.endTime}${crosses ? ' (día siguiente)' : ''}`
+    return `${formatClock(slot.startTime)} a ${formatClock(slot.endTime)}${crosses ? ' (día siguiente)' : ''}`
 }
 
 /** Horas que dura la franja (cruce de medianoche incluido). */

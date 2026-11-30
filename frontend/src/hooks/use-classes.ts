@@ -64,7 +64,7 @@ export interface PublicTrainer {
 export interface ClassOption {
     start: string
     end: string
-    hours: number
+    minutes: number
     location: string
     isGroup: boolean
     capacity: number
@@ -101,7 +101,7 @@ export interface ClassInfo {
     status: ClassStatus
     start: string
     end: string
-    hours: number
+    minutes: number
     isGroup: boolean
     capacity: number
     location: string
@@ -146,7 +146,7 @@ export interface MyRecurringClass {
     isActive: boolean
     dayOfWeek: number
     startTime: string
-    hours: number
+    minutes: number
     startDate: string
     endDate: string
     sport: { id: string; name: string }
@@ -205,14 +205,14 @@ export function usePublicTrainer(trainerId: string | null) {
     })
 }
 
-export function useTrainerAvailability(trainerId: string | null, date: string | null, sportId: string | null, hours: number | null) {
+export function useTrainerAvailability(trainerId: string | null, date: string | null, sportId: string | null, minutes: number | null) {
     const userId = useAuthStore((s) => s.user?.id)
     return useQuery({
-        queryKey: [...CLASSES_KEY, 'availability', trainerId, date, sportId, hours, userId],
-        enabled: !!trainerId && !!date && !!sportId && !!hours,
+        queryKey: [...CLASSES_KEY, 'availability', trainerId, date, sportId, minutes, userId],
+        enabled: !!trainerId && !!date && !!sportId && !!minutes,
         staleTime: 15_000,
         queryFn: () => rpc<{ date: string; options: ClassOption[] }>('trainer_availability', {
-            p_trainer: trainerId, p_date: date, p_sport: sportId, p_hours: hours,
+            p_trainer: trainerId, p_date: date, p_sport: sportId, p_minutes: minutes,
         }),
     })
 }
@@ -228,9 +228,9 @@ function useInvalidateClasses() {
 export function useBookClass() {
     const invalidate = useInvalidateClasses()
     return useMutation({
-        mutationFn: async (v: { trainerId: string; sportId: string; start: string; hours: number; expectedTotal: number }) => {
+        mutationFn: async (v: { trainerId: string; sportId: string; start: string; minutes: number; expectedTotal: number }) => {
             const { data, error } = await invokeFunction<{ classBookingId: string; total: number }>('create-class-booking', {
-                trainer_id: v.trainerId, sport_id: v.sportId, start: v.start, hours: v.hours, expected_total: v.expectedTotal,
+                trainer_id: v.trainerId, sport_id: v.sportId, start: v.start, minutes: v.minutes, expected_total: v.expectedTotal,
             })
             if (error) throw new Error(error)
             return data!
@@ -322,9 +322,9 @@ export function useCancelTrainerClass() {
 export function useBookClassSeries() {
     const invalidate = useInvalidateClasses()
     return useMutation({
-        mutationFn: async (v: { trainerId: string; sportId: string; start: string; hours: number; payMode: ClassPayMode; expectedTotal: number }) => {
+        mutationFn: async (v: { trainerId: string; sportId: string; start: string; minutes: number; payMode: ClassPayMode; expectedTotal: number }) => {
             const { data, error } = await invokeFunction<ClassSeriesResult>('create-recurring-class', {
-                trainer_id: v.trainerId, sport_id: v.sportId, start: v.start, hours: v.hours,
+                trainer_id: v.trainerId, sport_id: v.sportId, start: v.start, minutes: v.minutes,
                 pay_mode: v.payMode, expected_total: v.expectedTotal,
             })
             if (error) throw new Error(error)

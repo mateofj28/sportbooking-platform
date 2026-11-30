@@ -97,10 +97,11 @@ Iniciá sesión como **ENT-A**.
 
 ### 3.3 Franjas
 `/dashboard/trainer/availability`. Para elegir los días, mirá qué día de la semana es **pasado mañana** y usá ese día, así podés reservar enseguida.
-- [ ] 3.3.1 Las horas se eligen en punto (no hay medias horas) y no hay campos de fecha u hora del navegador.
-- [ ] 3.3.2 En "Nueva franja" fijate en "¿Cuántas horas dura la clase?" y "Alumnos por clase". Con alumnos **1**, no pide tarifa grupal. Poné alumnos **4** y dejá la tarifa grupal vacía.
+- [ ] 3.3.1 Las horas de la franja se eligen en punto o y media (:00 / :30) y no hay campos de fecha u hora del navegador.
+- [ ] 3.3.2 En "Nueva franja" fijate en "¿Cuánto dura la clase?" y "Alumnos por clase". Con alumnos **1**, no pide tarifa grupal. Poné alumnos **4** y dejá la tarifa grupal vacía.
   - **Esperado:** con 4 alumnos pide la tarifa grupal y no deja guardar sin ella.
-- [ ] 3.3.2b En una franja de 2 h, las opciones de duración son solo 1 h y 2 h (no hay 3 h).
+- [ ] 3.3.2b En una franja de 2 h, las opciones de duración son 30 min, 1 h, 1 h y media y 2 h (no hay 2 h y media).
+- [ ] 3.3.2c Una franja de 18:30 a 20:00 se puede guardar y muestra "6:30 pm a 8:00 pm". Con duración 30 min y 1 h y media, el precio de 30 min es la mitad del de 1 h.
 - [ ] 3.3.3 Creá **Franja 1**: [día D] 18:00–21:00, "Club Roca", solo **Pádel**, duración **1 h y 2 h**, alumnos **4**, individual **10.000**, grupal **6.000**.
   - **Esperado:** se ve la comisión **10%** en solo lectura y "cliente paga 11.000 / 6.600".
 - [ ] 3.3.4 Creá una franja que se pise con la Franja 1 (mismo día, 20:00–22:00).

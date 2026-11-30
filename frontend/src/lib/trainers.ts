@@ -11,7 +11,17 @@ import { formatClock } from '@/lib/datetime'
 export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const
 
 /** Las franjas van en horas en punto: 00:00 … 23:00. */
-export const WHOLE_HOURS: string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`)
+export const HALF_HOURS: string[] = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
+
+/** Duraciones posibles de una clase, en minutos: 30 min a 6 h, de a media hora. */
+export const DURATION_OPTIONS: number[] = Array.from({ length: 12 }, (_, i) => (i + 1) * 30)
+
+/** 30 → "30 min", 60 → "1 h", 90 → "1 h y media", 150 → "2 h y media". */
+export function durationLabel(min: number): string {
+    if (min < 60) return `${min} min`
+    const h = Math.floor(min / 60)
+    return min % 60 === 0 ? `${h} h` : `${h} h y media`
+}
 
 export const TRAINER_STATUS_META: Record<TrainerStatus, { label: string; color: 'success' | 'warning' | 'danger' }> = {
     DRAFT: { label: 'Borrador', color: 'warning' },
@@ -36,11 +46,12 @@ export function slotRangeLabel(slot: Pick<TrainerSlot, 'startTime' | 'endTime'>)
     return `${formatClock(slot.startTime)} a ${formatClock(slot.endTime)}${crosses ? ' (día siguiente)' : ''}`
 }
 
-/** Horas que dura la franja (cruce de medianoche incluido). */
-export function slotHours(slot: Pick<TrainerSlot, 'startTime' | 'endTime'>): number {
-    const s = Number(slot.startTime.slice(0, 2))
-    const e = Number(slot.endTime.slice(0, 2))
-    return e > s ? e - s : e + 24 - s
+/** Minutos que dura la franja (cruce de medianoche incluido). */
+export function slotMinutes(slot: Pick<TrainerSlot, 'startTime' | 'endTime'>): number {
+    const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
+    const s = toMin(slot.startTime)
+    const e = toMin(slot.endTime)
+    return e > s ? e - s : e + 1440 - s
 }
 
 /** ¿Algún deporte da clases grupales? (cupo de alumnos mayor a 1) */
@@ -48,11 +59,11 @@ export function hasGroupSports(sports: Pick<TrainerSport, 'maxStudents'>[]): boo
     return sports.some((s) => (s.maxStudents ?? 1) > 1)
 }
 
-/** "1 h" / "1 o 2 h" a partir de las duraciones del deporte. */
+/** "1 h" / "30 min o 1 h" a partir de las duraciones (en minutos). */
 export function durationsLabel(durations?: number[]): string {
     if (!durations?.length) return '—'
     const d = [...durations].sort((a, b) => a - b)
-    return d.length === 1 ? `${d[0]} h` : `${d.slice(0, -1).join(', ')} o ${d[d.length - 1]} h`
+    return d.length === 1 ? durationLabel(d[0]) : `${d.slice(0, -1).map(durationLabel).join(', ')} o ${durationLabel(d[d.length - 1])}`
 }
 
 /** Precio final por hora: tarifa + comisión (mismo redondeo que la base). */

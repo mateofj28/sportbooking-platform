@@ -3,9 +3,9 @@
 // de la migración 065; la base es la que garantiza.
 // ============================================================
 import { z } from 'zod'
-import { TRAINER_LIMITS } from '@/lib/trainers'
+import { durationLabel, TRAINER_LIMITS } from '@/lib/trainers'
 
-const hour = z.string().regex(/^([01]\d|2[0-3]):00$/, 'Elegí una hora en punto')
+const hour = z.string().regex(/^([01]\d|2[0-3]):(00|30)$/, 'Elegí una hora en punto o y media')
 const rate = z.number({ invalid_type_error: 'Cargá la tarifa' }).int().min(1, 'La tarifa tiene que ser mayor que 0').max(TRAINER_LIMITS.rateMax)
 
 export const trainerProfileSchema = z.object({
@@ -14,14 +14,14 @@ export const trainerProfileSchema = z.object({
     sportIds: z.array(z.string().uuid()).min(1, 'Elegí al menos un deporte'),
 })
 
-export function trainerSlotSchema(slotHours: number) {
+export function trainerSlotSchema(slotMinutes: number) {
     return z.object({
         dayOfWeek: z.number().int().min(0).max(6),
         startTime: hour,
         endTime: hour,
         location: z.string().trim().min(1, 'Indicá dónde se da la clase').max(TRAINER_LIMITS.location, `Hasta ${TRAINER_LIMITS.location} caracteres`),
-        durations: z.array(z.number().int().min(1).max(8)).min(1, 'Elegí cuántas horas dura la clase')
-            .refine((d) => d.every((h) => h <= slotHours), `Una clase no puede durar más que la franja (${slotHours} h)`),
+        durations: z.array(z.number().int().min(30).max(360).refine((m) => m % 30 === 0, 'Duración de a media hora')).min(1, 'Elegí cuánto dura la clase')
+            .refine((d) => d.every((m) => m <= slotMinutes), `Una clase no puede durar más que la franja (${durationLabel(slotMinutes)})`),
         maxStudents: z.number({ invalid_type_error: 'Cargá cuántos alumnos' }).int().min(1, 'Entre 1 y 50 alumnos').max(50, 'Entre 1 y 50 alumnos'),
         rateIndividual: rate,
         rateGroup: rate.nullable(),

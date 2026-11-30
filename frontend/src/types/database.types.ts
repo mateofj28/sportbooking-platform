@@ -950,9 +950,9 @@ export type Database = {
           created_by: string | null
           day_of_week: number
           end_date: string
-          hours: number
           id: string
           is_active: boolean
+          minutes: number
           slot_id: string | null
           sport_id: string
           start_date: string
@@ -966,9 +966,9 @@ export type Database = {
           created_by?: string | null
           day_of_week: number
           end_date: string
-          hours: number
           id?: string
           is_active?: boolean
+          minutes: number
           slot_id?: string | null
           sport_id: string
           start_date: string
@@ -982,9 +982,9 @@ export type Database = {
           created_by?: string | null
           day_of_week?: number
           end_date?: string
-          hours?: number
           id?: string
           is_active?: boolean
+          minutes?: number
           slot_id?: string | null
           sport_id?: string
           start_date?: string
@@ -1165,10 +1165,10 @@ export type Database = {
           capacity: number
           created_at: string
           end_datetime: string
-          hours: number
           id: string
           is_group: boolean
           location: string
+          minutes: number
           reminder_sent_at: string | null
           slot_id: string | null
           sport_id: string
@@ -1184,10 +1184,10 @@ export type Database = {
           capacity: number
           created_at?: string
           end_datetime: string
-          hours: number
           id?: string
           is_group: boolean
           location: string
+          minutes: number
           reminder_sent_at?: string | null
           slot_id?: string | null
           sport_id: string
@@ -1203,10 +1203,10 @@ export type Database = {
           capacity?: number
           created_at?: string
           end_datetime?: string
-          hours?: number
           id?: string
           is_group?: boolean
           location?: string
+          minutes?: number
           reminder_sent_at?: string | null
           slot_id?: string | null
           sport_id?: string
@@ -1463,7 +1463,7 @@ export type Database = {
           commission_percent: number
           created_at: string
           day_of_week: number
-          durations: number[]
+          duration_minutes: number[]
           end_time: string
           id: string
           is_active: boolean
@@ -1479,7 +1479,7 @@ export type Database = {
           commission_percent?: number
           created_at?: string
           day_of_week: number
-          durations?: number[]
+          duration_minutes?: number[]
           end_time: string
           id?: string
           is_active?: boolean
@@ -1495,7 +1495,7 @@ export type Database = {
           commission_percent?: number
           created_at?: string
           day_of_week?: number
-          durations?: number[]
+          duration_minutes?: number[]
           end_time?: string
           id?: string
           is_active?: boolean
@@ -2186,7 +2186,7 @@ export type Database = {
         Args: {
           p_by: string
           p_expected: number
-          p_hours: number
+          p_minutes: number
           p_sport: string
           p_start: string
           p_trainer: string
@@ -2198,7 +2198,7 @@ export type Database = {
         Args: {
           p_by: string
           p_expected: number
-          p_hours: number
+          p_minutes: number
           p_pay_mode: string
           p_sport: string
           p_start: string
@@ -2267,7 +2267,7 @@ export type Database = {
         Args: {
           p_day: string
           p_horizon?: number
-          p_hours: number
+          p_minutes: number
           p_sport: string
           p_trainer: string
           p_user: string
@@ -2292,9 +2292,9 @@ export type Database = {
           p_capacity: number
           p_class: string
           p_end: string
-          p_hours: number
           p_is_group: boolean
           p_location: string
+          p_minutes: number
           p_slot: string
           p_sport: string
           p_start: string
@@ -2347,6 +2347,7 @@ export type Database = {
         Returns: undefined
       }
       fmt_ar_datetime: { Args: { p_ts: string }; Returns: string }
+      fmt_duration: { Args: { p: number }; Returns: string }
       fmt_points: { Args: { p: number }; Returns: string }
       get_active_advertisements: {
         Args: { p_locality?: string }
@@ -2521,7 +2522,7 @@ export type Database = {
       trainer_availability: {
         Args: {
           p_date: string
-          p_hours: number
+          p_minutes: number
           p_sport: string
           p_trainer: string
         }

@@ -16,7 +16,7 @@ import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { PointsInput } from "@/components/shared/points-input";
 import { Credits } from "@/components/trainer/credits";
 import { useDeleteTrainerSlot, useMyTrainerPanel, useSaveTrainerSlot, type TrainerSlot } from "@/hooks/use-trainer";
-import { durationsLabel, finalRate, slotHours, slotRangeLabel, sortSlots, TRAINER_LIMITS, WEEKDAYS, WHOLE_HOURS } from "@/lib/trainers";
+import { durationsLabel, finalRate, slotMinutes, slotRangeLabel, sortSlots, TRAINER_LIMITS, WEEKDAYS, HALF_HOURS, DURATION_OPTIONS, durationLabel } from "@/lib/trainers";
 import { trainerSlotSchema } from "@/lib/validations/trainer.schema";
 import { formatClock } from "@/lib/datetime";
 import { useToastStore } from "@/stores/toast-store";
@@ -50,8 +50,8 @@ export default function TrainerAvailabilityPage() {
     const slots = useMemo(() => sortSlots(panel?.slots ?? []), [panel]);
     const maxStudentsNum = Number(form.maxStudents);
     const needsGroup = Number.isInteger(maxStudentsNum) && maxStudentsNum > 1;
-    // Horas que dura la franja (para ofrecer solo duraciones que entran)
-    const slotHoursNow = slotHours({ startTime: form.startTime, endTime: form.endTime });
+    // Minutos que dura la franja (para ofrecer solo duraciones que entran)
+    const slotMinutesNow = slotMinutes({ startTime: form.startTime, endTime: form.endTime });
 
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (!panel) return <p className="text-sm text-danger">No pudimos cargar tu disponibilidad. Probá recargar la página.</p>;
@@ -74,7 +74,7 @@ export default function TrainerAvailabilityPage() {
     };
 
     const onSave = () => {
-        const parsed = trainerSlotSchema(slotHoursNow).safeParse({
+        const parsed = trainerSlotSchema(slotMinutesNow).safeParse({
             ...form,
             durations: form.durations.map(Number),
             maxStudents: form.maxStudents.trim() === "" ? NaN : Number(form.maxStudents),
@@ -131,7 +131,7 @@ export default function TrainerAvailabilityPage() {
                     {slots.map((s) => (
                         <TableRow key={s.id}>
                             <TableCell className="font-medium">{WEEKDAYS[s.dayOfWeek]}</TableCell>
-                            <TableCell>{slotRangeLabel(s)} <span className="text-xs text-default-400">({slotHours(s)} h)</span></TableCell>
+                            <TableCell>{slotRangeLabel(s)} <span className="text-xs text-default-400">({durationLabel(slotMinutes(s))})</span></TableCell>
                             <TableCell className="max-w-[220px] truncate" title={s.location}>{s.location}</TableCell>
                             <TableCell>
                                 <div className="flex flex-wrap gap-1">
@@ -186,14 +186,14 @@ export default function TrainerAvailabilityPage() {
                             <Select label="Desde" variant="bordered" disallowEmptySelection
                                 selectedKeys={[form.startTime]}
                                 onSelectionChange={(k: any) => set("startTime", String(Array.from(k)[0]))}>
-                                {WHOLE_HOURS.map((h) => <SelectItem key={h} textValue={formatClock(h)}>{formatClock(h)}</SelectItem>)}
+                                {HALF_HOURS.map((h) => <SelectItem key={h} textValue={formatClock(h)}>{formatClock(h)}</SelectItem>)}
                             </Select>
                             <Select label="Hasta" variant="bordered" disallowEmptySelection
                                 selectedKeys={[form.endTime]}
                                 onSelectionChange={(k: any) => set("endTime", String(Array.from(k)[0]))}
                                 isInvalid={!!errors.endTime} errorMessage={errors.endTime}
                                 description={form.endTime < form.startTime ? "Termina al día siguiente" : undefined}>
-                                {WHOLE_HOURS.map((h) => <SelectItem key={h} textValue={formatClock(h)}>{formatClock(h)}</SelectItem>)}
+                                {HALF_HOURS.map((h) => <SelectItem key={h} textValue={formatClock(h)}>{formatClock(h)}</SelectItem>)}
                             </Select>
                         </div>
 
@@ -217,9 +217,9 @@ export default function TrainerAvailabilityPage() {
                                 value={form.durations}
                                 onValueChange={(d) => set("durations", d)}
                                 isInvalid={!!errors.durations} errorMessage={errors.durations}
-                                description="Podés ofrecer más de una (ej. 1 h o 2 h): el alumno elige al reservar.">
-                                {["1", "2", "3", "4", "5", "6", "7", "8"].filter((h) => Number(h) <= Math.max(slotHoursNow, 1)).map((h) => (
-                                    <Checkbox key={h} value={h}>{h} h</Checkbox>
+                                description="Podés ofrecer más de una (ej. 1 h o 1 h y media): el alumno elige al reservar.">
+                                {DURATION_OPTIONS.filter((m) => m <= slotMinutesNow).map((m) => String(m)).map((h) => (
+                                    <Checkbox key={h} value={h}>{durationLabel(Number(h))}</Checkbox>
                                 ))}
                             </CheckboxGroup>
                             <Input type="number" label="Alumnos por clase" variant="bordered" min={1} max={50} isRequired

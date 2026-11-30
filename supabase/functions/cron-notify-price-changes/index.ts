@@ -110,7 +110,7 @@ async function notifyClassChanges(supabase: any, now: Date, quietSince: Date): P
   const { data: changes, error } = await supabase
     .from('class_booking_changes')
     .select(`class_booking_id, user_id, old_total, new_total, old_start, new_start, old_location, new_location, cancelled,
-      booking:class_bookings!class_booking_id(class:trainer_classes!class_id(hours,
+      booking:class_bookings!class_booking_id(class:trainer_classes!class_id(minutes,
         sport:sports!sport_id(name), trainer:trainers!trainer_id(profile:profiles!user_id(first_name, last_name)))),
       user:profiles!user_id(email, first_name)`)
     .is('notified_at', null)
@@ -131,22 +131,22 @@ async function notifyClassChanges(supabase: any, now: Date, quietSince: Date): P
   const markedIds = new Set((marked ?? []).map((m: any) => m.class_booking_id))
 
   const credits = (n: number) => `${Math.round(n).toLocaleString('en-US')} créditos`
-  const label = (start: string, loc: string, total: number, hours: number) => {
-    const end = new Date(new Date(start).getTime() + hours * 3600_000).toISOString()
+  const label = (start: string, loc: string, total: number, minutes: number) => {
+    const end = new Date(new Date(start).getTime() + minutes * 60_000).toISOString()
     return `${arDateLabel(start)} · ${arTime(start)} - ${arTime(end)} · ${loc} · ${credits(total)}`
   }
   const byUser = new Map<string, { email: string; firstName: string; lines: ClassChangeLine[] }>()
   for (const c of changes as any[]) {
     if (!markedIds.has(c.class_booking_id) || !c.user?.email) continue
     const cls = c.booking?.class
-    const hours = Number(cls?.hours ?? 1)
+    const minutes = Number(cls?.minutes ?? 60)
     const p = cls?.trainer?.profile
     const entry = byUser.get(c.user_id) ?? { email: c.user.email, firstName: c.user.first_name ?? '', lines: [] }
     entry.lines.push({
       sportName: cls?.sport?.name ?? 'Clase',
       trainerName: `${p?.first_name ?? ''} ${p?.last_name ?? ''}`.trim(),
-      oldLabel: label(c.old_start, c.old_location, Number(c.old_total), hours),
-      newLabel: label(c.new_start, c.new_location, Number(c.new_total), hours),
+      oldLabel: label(c.old_start, c.old_location, Number(c.old_total), minutes),
+      newLabel: label(c.new_start, c.new_location, Number(c.new_total), minutes),
       cancelled: !!c.cancelled,
       startsAt: c.new_start,
     })

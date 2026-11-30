@@ -37,7 +37,7 @@ export interface TrainerSlot {
     /** Precio final por hora que paga el cliente (tarifa + comisión). */
     finalIndividual: number
     finalGroup: number | null
-    /** Horas que puede durar una clase en esta franja (ej. [1, 2]). */
+    /** Minutos que puede durar una clase en esta franja (ej. [60, 120]). */
     durations: number[]
     /** Alumnos por clase: 1 = individual, más = grupal. */
     maxStudents: number

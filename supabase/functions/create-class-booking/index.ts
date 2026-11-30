@@ -2,7 +2,7 @@
 // create-class-booking/index.ts
 // Reserva y paga una clase con un entrenador (Req. 7). Todo o nada en book_class (066):
 // valida horario, cupo, 24 h / 30 días, precio y saldo, y descuenta los créditos.
-// POST body: { trainer_id, sport_id, start (ISO), hours, expected_total? }
+// POST body: { trainer_id, sport_id, start (ISO), minutes, expected_total? }
 // Siempre a nombre de quien llama (también si es admin o entrenador: reglas de cliente).
 // ============================================================
 
@@ -19,13 +19,13 @@ Deno.serve(async (req) => {
     const user = await authUser(req)
     if (!user) return err('No autorizado', 401)
 
-    const { trainer_id, sport_id, start, hours, expected_total } = await req.json()
+    const { trainer_id, sport_id, start, minutes, expected_total } = await req.json()
     if (typeof trainer_id !== 'string' || !UUID.test(trainer_id) || typeof sport_id !== 'string' || !UUID.test(sport_id)) {
       return err('Elegí el entrenador y el deporte')
     }
     const startAt = typeof start === 'string' ? new Date(start) : null
     if (!startAt || Number.isNaN(startAt.getTime())) return err('Elegí un horario')
-    if (!Number.isInteger(hours) || hours < 1 || hours > 8) return err('Elegí la duración')
+    if (!Number.isInteger(minutes) || minutes < 30 || minutes > 360 || minutes % 30 !== 0) return err('Elegí la duración')
     if (expected_total != null && (!Number.isInteger(expected_total) || expected_total < 0)) {
       return err('Precio esperado inválido')
     }
@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
       p_trainer: trainer_id,
       p_sport: sport_id,
       p_start: startAt.toISOString(),
-      p_hours: hours,
+      p_minutes: minutes,
       p_expected: expected_total ?? null,
       p_by: user.id,
     })

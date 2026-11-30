@@ -21,7 +21,7 @@ import { useMyBalance } from "@/hooks/use-wallet";
 import { todayAr } from "@/lib/ads";
 import { formatDateAr, formatTimeAr } from "@/lib/datetime";
 import { formatPoints } from "@/lib/points";
-import { durationsLabel, slotRangeLabel, WEEKDAYS } from "@/lib/trainers";
+import { durationLabel, durationsLabel, slotRangeLabel, WEEKDAYS } from "@/lib/trainers";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
@@ -43,7 +43,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
     const maxDate = useMemo(() => parseDate(today).add({ days: MAX_DAYS }), [today]);
 
     const [sportId, setSportId] = useState<string | null>(null);
-    const [hours, setHours] = useState<number | null>(null);
+    const [minutes, setMinutes] = useState<number | null>(null);
     const [date, setDate] = useState<string | null>(null);
     const [picked, setPicked] = useState<ClassOption | null>(null);
     // Clase fija: la misma clase todas las semanas (8 fechas, Req. 8)
@@ -58,10 +58,10 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
     useEffect(() => {
         if (!t || sportId) return;
         const first = t.sports[0];
-        if (first) { setSportId(first.id); setHours(Math.min(...first.durations)); }
+        if (first) { setSportId(first.id); setMinutes(Math.min(...first.durations)); }
     }, [t, sportId]);
 
-    const { data: availability, isFetching: loadingSlots } = useTrainerAvailability(id, date, sportId, hours);
+    const { data: availability, isFetching: loadingSlots } = useTrainerAvailability(id, date, sportId, minutes);
     const options = availability?.options ?? [];
 
     if (isLoading) return <Shell><div className="flex justify-center py-12"><Spinner size="lg" /></div></Shell>;
@@ -77,14 +77,14 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
     const onSport = (v: string) => {
         const s = t.sports.find((x) => x.id === v);
         setSportId(v);
-        setHours(s ? Math.min(...s.durations) : null);
+        setMinutes(s ? Math.min(...s.durations) : null);
         setPicked(null);
     };
 
     const onConfirm = () => {
         if (!picked || !sportId) return;
         book.mutate(
-            { trainerId: t.trainerId, sportId, start: picked.start, hours: picked.hours, expectedTotal: picked.total },
+            { trainerId: t.trainerId, sportId, start: picked.start, minutes: picked.minutes, expectedTotal: picked.total },
             {
                 onSuccess: () => {
                     confirm.onClose();
@@ -103,7 +103,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
         if (!picked || !sportId) return;
         setSeriesError(null);
         series.mutate(
-            { trainerId: t.trainerId, sportId, start: picked.start, hours: picked.hours, payMode, expectedTotal: picked.total },
+            { trainerId: t.trainerId, sportId, start: picked.start, minutes: picked.minutes, payMode, expectedTotal: picked.total },
             {
                 onSuccess: (r) => {
                     seriesModal.onClose();
@@ -177,10 +177,10 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                 {t.sports.map((s) => <SelectItem key={s.id}>{s.name}</SelectItem>)}
                             </Select>
                             <Select label="Duración" variant="bordered" disallowEmptySelection isDisabled={!sport}
-                                    selectedKeys={hours ? [String(hours)] : []}
-                                onSelectionChange={(k: any) => { setHours(Number(Array.from(k)[0])); setPicked(null); }}>
+                                    selectedKeys={minutes ? [String(minutes)] : []}
+                                    onSelectionChange={(k: any) => { setMinutes(Number(Array.from(k)[0])); setPicked(null); }}>
                                 {(sport?.durations ?? []).slice().sort((a, b) => a - b)
-                                    .map((h) => <SelectItem key={String(h)}>{`${h} ${h === 1 ? "hora" : "horas"}`}</SelectItem>)}
+                                        .map((m) => <SelectItem key={String(m)}>{durationLabel(m)}</SelectItem>)}
                             </Select>
                             <DatePicker label="Día" variant="bordered"
                                 // Cast: HeroUI trae su copia de @internationalized/date (mismo runtime)
@@ -199,7 +199,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                             ) : loadingSlots ? (
                                 <Spinner size="sm" />
                             ) : options.length === 0 ? (
-                                <p className="text-sm text-default-500">No hay horarios libres ese día para {sport?.name} de {durationsLabel(hours ? [hours] : [])}.</p>
+                                            <p className="text-sm text-default-500">No hay horarios libres ese día para {sport?.name} de {durationsLabel(minutes ? [minutes] : [])}.</p>
                             ) : (
                                 <div className="flex flex-wrap gap-2" role="list" aria-label="Horarios libres">
                                     {options.map((o) => (
@@ -253,7 +253,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                 <dt className="text-default-500">Lugar</dt><dd>{picked.location}</dd>
                                 <dt className="text-default-500">Fecha</dt><dd>{formatDateAr(picked.start)}</dd>
                                 <dt className="text-default-500">Horario</dt>
-                                <dd className="flex items-center gap-1"><ClockIcon className="h-4 w-4" />{formatTimeAr(picked.start)} a {formatTimeAr(picked.end)} ({picked.hours} h)</dd>
+                                <dd className="flex items-center gap-1"><ClockIcon className="h-4 w-4" />{formatTimeAr(picked.start)} a {formatTimeAr(picked.end)} ({durationLabel(picked.minutes)})</dd>
                                 {picked.isGroup && (<><dt className="text-default-500">Lugares</dt>
                                     <dd className="flex items-center gap-1"><UsersIcon className="h-4 w-4" />{picked.spotsLeft} libres</dd></>)}
                                 <dt className="text-default-500">Total</dt><dd className="font-semibold">{formatPoints(picked.total)}</dd>

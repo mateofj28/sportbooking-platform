@@ -289,3 +289,14 @@ Relación clave:
 - El perfil del entrenador vuelve a tener solo la lista de deportes. El admin general la puede cambiar desde el detalle.
 - Cambiar la duración o el cupo de una franja aplica a las fechas sin pagar de clases fijas (una fecha cuya duración
   la franja ya no ofrece se cancela sola). Las clases ya reservadas conservan su duración y su cupo.
+
+### Cambio (migración 074): duraciones en minutos, de a media hora
+
+- Reemplaza lo de horas de la 072. La duración de una clase se guarda en **minutos**: 30 min, 1 h, 1 h y media,
+  2 h, 2 h y media … hasta 6 h (`trainer_classes.minutes`, `recurring_classes.minutes`, `trainer_slots.duration_minutes`).
+  El entrenador elige varias por franja; ninguna puede ser más larga que la franja.
+- Las franjas empiezan y terminan en punto o y media (:00 / :30). Los inicios de clase se ofrecen cada 30 min dentro de la franja.
+- Precio de una clase = tarifa por hora × minutos / 60, redondeado: `base = round(tarifa × minutos / 60)`,
+  `comisión = round(base × % / 100)`. (Corrige la línea "× horas" de Etapa 2.)
+- Las clases ya reservadas se convirtieron (1 h → 60 min, 2 h → 120 min) sin cambiar precio ni horario.
+- Textos: `durationLabel(min)` en `lib/trainers.ts` y `fmt_duration` en la base.

@@ -1089,8 +1089,6 @@ export type Database = {
       sports: {
         Row: {
           billing_type: Database["public"]["Enums"]["billing_type"]
-          class_durations: number[]
-          class_max_students: number
           classes_enabled: boolean
           created_at: string
           description: string | null
@@ -1102,8 +1100,6 @@ export type Database = {
         }
         Insert: {
           billing_type?: Database["public"]["Enums"]["billing_type"]
-          class_durations?: number[]
-          class_max_students?: number
           classes_enabled?: boolean
           created_at?: string
           description?: string | null
@@ -1115,8 +1111,6 @@ export type Database = {
         }
         Update: {
           billing_type?: Database["public"]["Enums"]["billing_type"]
-          class_durations?: number[]
-          class_max_students?: number
           classes_enabled?: boolean
           created_at?: string
           description?: string | null

@@ -14,7 +14,7 @@
 // ============================================================
 
 import {
-    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, FireIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
+    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, ChatBubbleLeftRightIcon, FireIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
 } from "@heroicons/react/24/outline";
 import {
     CalendarIcon as CalendarSolid, HomeIcon as HomeSolid, MapPinIcon as MapPinSolid, WalletIcon as WalletSolid,
@@ -65,6 +65,8 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "estadisticas", label: "Estadísticas", href: "/estadisticas", icon: ChartBarIcon, group: "activity", available: true },
     // Clases con entrenadores (spec entrenadores, E21: antes "Entrenamientos")
     { key: "entrenadores", label: "Entrenadores", href: "/entrenadores", icon: FireIcon, group: "activity", available: true },
+    // Mensajes que los entrenadores le dejan al alumno (spec alumnos-mensajes)
+    { key: "mensajes", label: "Mensajes de mis entrenadores", href: "/mensajes", icon: ChatBubbleLeftRightIcon, group: "activity", available: true },
     { key: "escuela", label: "Escuela de fútbol", href: "/escuela-de-futbol", icon: AcademicCapIcon, group: "activity", available: false },
 ];
 

@@ -348,3 +348,15 @@ export async function sendClassReminder(d: ClassEmailData, toTrainer: boolean): 
     <table width="100%" style="border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;">${classRows({ ...d, total: undefined })}</table>`
   await send(d.email, 'Recordatorio de tu clase - SportBooking', '⏰ Tu clase es pronto', body, '#3B82F6')
 }
+
+/** Al alumno: su entrenador le dejó un mensaje (migración 075). */
+export async function sendTrainerMessage(d: { email: string; firstName: string; trainerName: string; body: string }): Promise<void> {
+  const text = esc(d.body).replace(/\r?\n/g, '<br>')
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#6b7280;">
+      Hola ${esc(d.firstName)}, <strong>${esc(d.trainerName)}</strong> te dejó un mensaje:
+    </p>
+    <div style="margin:0 0 20px;padding:16px;background:#f3f4f6;border-radius:8px;font-size:15px;line-height:1.6;color:#1a1d23;">${text}</div>
+    <p style="margin:0;font-size:13px;color:#6b7280;">Lo ves también en SportBooking, en "Mensajes de mis entrenadores".</p>`
+  await send(d.email, `${d.trainerName} te dejó un mensaje - SportBooking`, '💬 Mensaje de tu entrenador', body, '#3B82F6')
+}

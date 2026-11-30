@@ -44,4 +44,10 @@ export const suspendReasonSchema = z.string().trim()
     .min(TRAINER_LIMITS.suspendReasonMin, `Escribí el motivo (al menos ${TRAINER_LIMITS.suspendReasonMin} caracteres)`)
     .max(TRAINER_LIMITS.suspendReasonMax, `Hasta ${TRAINER_LIMITS.suspendReasonMax} caracteres`)
 
+/** Mensaje del entrenador a un alumno (CHECK de la migración 075: 1 a 500 caracteres). */
+export const TRAINER_MESSAGE_MAX = 500
+export const trainerMessageSchema = z.string().trim()
+    .min(1, 'Escribí el mensaje')
+    .max(TRAINER_MESSAGE_MAX, `Hasta ${TRAINER_MESSAGE_MAX} caracteres`)
+
 export const slotCommissionSchema = z.number({ invalid_type_error: 'Cargá el porcentaje' }).min(1, 'Entre 1 y 100').max(100, 'Entre 1 y 100')

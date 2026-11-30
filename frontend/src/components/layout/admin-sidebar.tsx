@@ -33,6 +33,7 @@ export const PANEL_MENU: { href: string; label: string; icon: typeof Squares2X2I
     { href: "/dashboard/advertising", label: "Publicidad", icon: MegaphoneIcon, roles: ["ADMIN"] },
     // Entrenador (spec entrenadores)
     { href: "/dashboard/trainer/classes", label: "Mis clases", icon: CalendarDaysIcon, roles: ["TRAINER"] },
+    { href: "/dashboard/trainer/students", label: "Alumnos", icon: UsersIcon, roles: ["TRAINER"] },
     { href: "/dashboard/trainer/availability", label: "Disponibilidad", icon: ClockIcon, roles: ["TRAINER"] },
     { href: "/dashboard/trainer/blocks", label: "Bloqueos", icon: NoSymbolIcon, roles: ["TRAINER"] },
     { href: "/dashboard/trainer/profile", label: "Mi perfil de entrenador", icon: UserIcon, roles: ["TRAINER"] },

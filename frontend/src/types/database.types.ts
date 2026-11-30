@@ -1311,6 +1311,61 @@ export type Database = {
           },
         ]
       }
+      trainer_messages: {
+        Row: {
+          batch_id: string | null
+          body: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          seen_at: string | null
+          student_id: string
+          trainer_id: string
+        }
+        Insert: {
+          batch_id?: string | null
+          body: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          seen_at?: string | null
+          student_id: string
+          trainer_id: string
+        }
+        Update: {
+          batch_id?: string | null
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          seen_at?: string | null
+          student_id?: string
+          trainer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainer_messages_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainer_messages_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainer_messages_trainer_id_fkey"
+            columns: ["trainer_id"]
+            isOneToOne: false
+            referencedRelation: "trainers"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       trainer_payout_requests: {
         Row: {
           amount: number
@@ -2400,12 +2455,17 @@ export type Database = {
       is_venue_admin: { Args: never; Returns: boolean }
       lock_trainer_payouts: { Args: { p_trainer: string }; Returns: undefined }
       lock_venue_payouts: { Args: { p_venue: string }; Returns: undefined }
+      mark_trainer_messages_seen: { Args: never; Returns: number }
       my_booking_stats: { Args: never; Returns: Json }
       my_class_bookings: {
         Args: { p_page?: number; p_scope?: string; p_size?: number }
         Returns: Json
       }
       my_recurring_classes: { Args: never; Returns: Json }
+      my_trainer_messages: {
+        Args: { p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
       my_wallet_history: {
         Args: {
           p_from?: string
@@ -2502,6 +2562,14 @@ export type Database = {
         }
         Returns: Json
       }
+      send_trainer_message: {
+        Args: { p_body: string; p_student: string; p_trainer: string }
+        Returns: Json
+      }
+      send_trainer_message_all: {
+        Args: { p_body: string; p_trainer: string }
+        Returns: Json
+      }
       server_now: { Args: never; Returns: string }
       set_user_role: {
         Args: { p_role: string; p_user_id: string; p_venue_id?: string }
@@ -2533,12 +2601,25 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       trainer_delete_block: { Args: { p_id: string }; Returns: Json }
+      trainer_delete_message: { Args: { p_id: string }; Returns: undefined }
       trainer_delete_slot: { Args: { p_id: string }; Returns: Json }
+      trainer_edit_message: {
+        Args: { p_body: string; p_id: string }
+        Returns: undefined
+      }
       trainer_final_rate: {
         Args: { p_percent: number; p_rate: number }
         Returns: number
       }
       trainer_is_public: { Args: { p_trainer: string }; Returns: boolean }
+      trainer_is_student: {
+        Args: { p_student: string; p_trainer: string }
+        Returns: boolean
+      }
+      trainer_message_check: {
+        Args: { p_body: string; p_trainer: string }
+        Returns: string
+      }
       trainer_my_classes: {
         Args: { p_page?: number; p_scope?: string; p_size?: number }
         Returns: Json
@@ -2580,6 +2661,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      trainer_student_messages: { Args: { p_student: string }; Returns: Json }
+      trainer_students: { Args: { p_search?: string }; Returns: Json }
       trainer_upsert_profile: {
         Args: { p_bio: string; p_experience: string; p_sport_ids: string[] }
         Returns: Json

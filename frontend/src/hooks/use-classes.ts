@@ -44,6 +44,8 @@ export interface PublicSlot {
     location: string
     finalIndividual: number
     finalGroup: number | null
+    durations: number[]
+    maxStudents: number
     sports: { id: string; name: string }[]
 }
 

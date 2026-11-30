@@ -150,6 +150,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                 <p className="font-semibold">{WEEKDAYS[s.dayOfWeek]} · {slotRangeLabel(s)}</p>
                                 <p className="flex items-center gap-1 text-default-500"><MapPinIcon className="h-4 w-4" />{s.location}</p>
                                 <p className="text-default-500">{s.sports.map((x) => x.name).join(", ")}</p>
+                                <p className="text-default-500">Clases de {durationsLabel(s.durations)} · {s.maxStudents > 1 ? `grupal, hasta ${s.maxStudents} alumnos` : "individual"}</p>
                                 <p>
                                     Individual <Credits amount={s.finalIndividual} /> por hora
                                     {s.finalGroup != null && <> · Grupal <Credits amount={s.finalGroup} /> por hora y por persona</>}
@@ -176,8 +177,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                 {t.sports.map((s) => <SelectItem key={s.id}>{s.name}</SelectItem>)}
                             </Select>
                             <Select label="Duración" variant="bordered" disallowEmptySelection isDisabled={!sport}
-                                selectedKeys={hours ? [String(hours)] : []}
-                                description={sport ? (sport.maxStudents > 1 ? `Grupal, hasta ${sport.maxStudents} alumnos` : "Individual") : undefined}
+                                    selectedKeys={hours ? [String(hours)] : []}
                                 onSelectionChange={(k: any) => { setHours(Number(Array.from(k)[0])); setPicked(null); }}>
                                 {(sport?.durations ?? []).slice().sort((a, b) => a - b)
                                     .map((h) => <SelectItem key={String(h)}>{`${h} ${h === 1 ? "hora" : "horas"}`}</SelectItem>)}

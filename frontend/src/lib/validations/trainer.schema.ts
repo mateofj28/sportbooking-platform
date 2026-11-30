@@ -11,25 +11,25 @@ const rate = z.number({ invalid_type_error: 'Cargá la tarifa' }).int().min(1, '
 export const trainerProfileSchema = z.object({
     bio: z.string().trim().max(TRAINER_LIMITS.bio, `Hasta ${TRAINER_LIMITS.bio} caracteres`),
     experience: z.string().trim().max(TRAINER_LIMITS.experience, `Hasta ${TRAINER_LIMITS.experience} caracteres`),
-    sports: z.array(z.object({
-        sportId: z.string().uuid(),
-        durations: z.array(z.number().int().min(1).max(8)).min(1, 'Elegí al menos una duración para cada deporte'),
-        maxStudents: z.number({ invalid_type_error: 'Cargá el cupo' }).int().min(1, 'El cupo va de 1 a 50 alumnos').max(50, 'El cupo va de 1 a 50 alumnos'),
-    })).min(1, 'Elegí al menos un deporte'),
+    sportIds: z.array(z.string().uuid()).min(1, 'Elegí al menos un deporte'),
 })
 
-export function trainerSlotSchema(needsGroupRate: boolean) {
+export function trainerSlotSchema(slotHours: number) {
     return z.object({
         dayOfWeek: z.number().int().min(0).max(6),
         startTime: hour,
         endTime: hour,
         location: z.string().trim().min(1, 'Indicá dónde se da la clase').max(TRAINER_LIMITS.location, `Hasta ${TRAINER_LIMITS.location} caracteres`),
+        durations: z.array(z.number().int().min(1).max(8)).min(1, 'Elegí cuántas horas dura la clase')
+            .refine((d) => d.every((h) => h <= slotHours), `Una clase no puede durar más que la franja (${slotHours} h)`),
+        maxStudents: z.number({ invalid_type_error: 'Cargá cuántos alumnos' }).int().min(1, 'Entre 1 y 50 alumnos').max(50, 'Entre 1 y 50 alumnos'),
         rateIndividual: rate,
-        rateGroup: needsGroupRate ? rate : rate.nullable(),
+        rateGroup: rate.nullable(),
         sportIds: z.array(z.string().uuid()).min(1, 'Elegí al menos un deporte'),
-    }).refine((v) => v.startTime !== v.endTime, { path: ['endTime'], message: 'El fin tiene que ser distinto del inicio' })
+    })
+        .refine((v) => v.startTime !== v.endTime, { path: ['endTime'], message: 'El fin tiene que ser distinto del inicio' })
+        .refine((v) => v.maxStudents === 1 || v.rateGroup !== null, { path: ['rateGroup'], message: 'Cargá la tarifa grupal' })
 }
-
 const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elegí las fechas')
 
 export function trainerBlockSchema(today: string, maxDate: string) {

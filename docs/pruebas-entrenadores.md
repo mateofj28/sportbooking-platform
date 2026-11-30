@@ -86,11 +86,7 @@ Iniciá sesión como **ENT-A**.
 
 ### 3.2 Perfil
 `/dashboard/trainer/profile`
-- [ ] 3.2.1 Solo aparecen Pádel y Tenis (los que admiten clases).
-- [ ] 3.2.1b Tildá **Pádel**: duraciones **1 y 2 h**, alumnos por clase **4**. Tildá **Tenis**: duración **1 h**, alumnos **1** (individual).
-  - **Esperado:** con cupo mayor que 1 dice "Grupal: hasta 4 alumnos por clase"; con 1, "clase individual".
-- [ ] 3.2.1c Destildá todas las duraciones de un deporte, o poné cupo 0 o 51.
-  - **Esperado:** no deja guardar y muestra el error.
+- [ ] 3.2.1 Solo aparecen Pádel y Tenis (los que admiten clases), como una lista simple. La duración y el cupo no están acá.
 - [ ] 3.2.2 Escribí más de 300 caracteres en la descripción.
   - **Esperado:** no deja pasar de 300 y el contador lo muestra.
 - [ ] 3.2.3 Guardá sin deportes.
@@ -102,18 +98,19 @@ Iniciá sesión como **ENT-A**.
 ### 3.3 Franjas
 `/dashboard/trainer/availability`. Para elegir los días, mirá qué día de la semana es **pasado mañana** y usá ese día, así podés reservar enseguida.
 - [ ] 3.3.1 Las horas se eligen en punto (no hay medias horas) y no hay campos de fecha u hora del navegador.
-- [ ] 3.3.2 Franja con Pádel **sin tarifa grupal**.
-  - **Esperado:** pide la tarifa grupal (Pádel es grupal).
-- [ ] 3.3.3 Creá **Franja 1**: [día D] 18:00–21:00, "Club Roca", Pádel + Tenis, individual **10.000**, grupal **6.000**.
+- [ ] 3.3.2 En "Nueva franja" fijate en "¿Cuántas horas dura la clase?" y "Alumnos por clase". Con alumnos **1**, no pide tarifa grupal. Poné alumnos **4** y dejá la tarifa grupal vacía.
+  - **Esperado:** con 4 alumnos pide la tarifa grupal y no deja guardar sin ella.
+- [ ] 3.3.2b En una franja de 2 h, las opciones de duración son solo 1 h y 2 h (no hay 3 h).
+- [ ] 3.3.3 Creá **Franja 1**: [día D] 18:00–21:00, "Club Roca", solo **Pádel**, duración **1 h y 2 h**, alumnos **4**, individual **10.000**, grupal **6.000**.
   - **Esperado:** se ve la comisión **10%** en solo lectura y "cliente paga 11.000 / 6.600".
 - [ ] 3.3.4 Creá una franja que se pise con la Franja 1 (mismo día, 20:00–22:00).
   - **Esperado:** error "Se pisa con otra franja tuya".
-- [ ] 3.3.5 Creá **Franja 2** que cruza la medianoche: [día D+1] 22:00–01:00, solo Tenis, individual 9.000.
+- [ ] 3.3.5 Creá **Franja 2** que cruza la medianoche: [día D+1] 22:00–01:00, solo Tenis, duración **1 h**, alumnos **1** (individual), tarifa 9.000.
   - **Esperado:** muestra "(día siguiente)" y 3 h.
 - [ ] 3.3.6 Volvé al perfil e intentá quitar Tenis.
   - **Esperado:** error "Para quitar Tenis primero sacalo de las franjas".
-- [ ] 3.3.7 En el perfil, cambiá Tenis a cupo **2** (grupal) cuando la Franja 2 no tiene tarifa grupal.
-  - **Esperado:** error "Para dar Tenis en grupo, primero cargá la tarifa grupal en sus franjas". Volvé a 1.
+- [ ] 3.3.7 Editá la Franja 2 y poné alumnos **3** sin cargar tarifa grupal.
+  - **Esperado:** error de tarifa grupal. Volvé a 1 alumno.
 
 ### 3.4 Bloqueos
 `/dashboard/trainer/blocks`
@@ -141,9 +138,6 @@ Iniciá sesión como **ENT-A**.
 - [ ] 4.1 Se ven el perfil, las dos franjas, la tarifa y lo que paga el cliente.
 - [ ] 4.2 Cambiá la comisión de la Franja 1 a **20**.
   - **Esperado:** la vista previa muestra 12.000 / 7.200. Al guardar, ENT-A ve 20% en su Disponibilidad (sin poder cambiarlo).
-- [ ] 4.2b **Deportes → Editar:** cambiá Pádel a duraciones **1, 2 y 3 h**.
-  - **Esperado:** se guarda; ENT-A lo ve en su perfil y el cliente puede elegir 3 h.
-  - Después dejalo de nuevo en 1 y 2 h.
 - [ ] 4.3 Probá comisión **0** y **150**.
   - **Esperado:** error "Entre 1 y 100".
 - [ ] 4.4 Volvé la comisión a **10**.
@@ -193,6 +187,7 @@ Entrá al perfil de ENT-A.
 ## 6. Reservar una clase única
 
 ### 6.1 Reserva normal (CLI-1)
+- [ ] 6.1.0 En el perfil del entrenador, los horarios muestran "Clases de 1 o 2 h · grupal, hasta 4 alumnos" en cada franja.
 - [ ] 6.1.1 Día D, Pádel 1 h, 18:00 → **Reservar**.
   - **Esperado:** el modal muestra entrenador, deporte (grupal, hasta 4), lugar, fecha y hora, total **6.600** y tu saldo.
 - [ ] 6.1.2 **Pagar y reservar**.
@@ -221,7 +216,7 @@ Entrá al perfil de ENT-A.
   - Al terminar, volvé la comisión a 10.
 - [ ] 6.3.4 **El entrenador no se reserva a sí mismo:** ENT-A, en vista de cliente, abre su propio perfil.
   - **Esperado:** "Este es tu perfil: no podés reservarte una clase".
-- [ ] 6.3.5 **Concurrencia por el último lugar:** en el perfil de ENT-A, cambiá temporalmente el cupo de Pádel a **2**. El cupo se copia al crear la clase, así que usá un horario **nuevo**, sin clase (ej. 20:00). CLI-1 y CLI-2 abren ese horario en dos navegadores, abren el modal y confirman casi al mismo tiempo. Repetilo con una tercera cuenta (por ejemplo ENT-B en vista de cliente) por el último lugar.
+- [ ] 6.3.5 **Concurrencia por el último lugar:** editá la franja de Pádel de ENT-A y poné temporalmente **2 alumnos**. El cupo se copia al crear la clase, así que usá un horario **nuevo**, sin clase (ej. 20:00). CLI-1 y CLI-2 abren ese horario en dos navegadores, abren el modal y confirman casi al mismo tiempo. Repetilo con una tercera cuenta (por ejemplo ENT-B en vista de cliente) por el último lugar.
   - **Esperado:** uno reserva; el otro recibe "La clase se llenó" o "Ese horario ya no está disponible", y no se le cobra.
   - Volvé el cupo a 4. Las clases ya creadas mantienen el cupo con el que se crearon.
 - [ ] 6.3.6 **Entrenador oculto:** ENT-A oculta su perfil. CLI-1 recarga.

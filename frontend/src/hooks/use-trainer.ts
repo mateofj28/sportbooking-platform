@@ -37,6 +37,10 @@ export interface TrainerSlot {
     /** Precio final por hora que paga el cliente (tarifa + comisión). */
     finalIndividual: number
     finalGroup: number | null
+    /** Horas que puede durar una clase en esta franja (ej. [1, 2]). */
+    durations: number[]
+    /** Alumnos por clase: 1 = individual, más = grupal. */
+    maxStudents: number
     isActive: boolean
     sports: TrainerSport[]
 }
@@ -106,17 +110,10 @@ function useTrainerMutation<V>(fn: string, toParams: (v: V) => Record<string, un
     })
 }
 
-/** Cómo da cada deporte: duraciones que ofrece (horas) y cupo de alumnos (1 = individual). Migración 070. */
-export interface SportSetting {
-    sportId: string
-    durations: number[]
-    maxStudents: number
-}
-
 export function useSaveTrainerProfile() {
-    return useTrainerMutation<{ bio: string; experience: string; sports: SportSetting[] }>(
+    return useTrainerMutation<{ bio: string; experience: string; sportIds: string[] }>(
         'trainer_upsert_profile',
-        (v) => ({ p_bio: v.bio, p_experience: v.experience, p_sports: v.sports }),
+        (v) => ({ p_bio: v.bio, p_experience: v.experience, p_sport_ids: v.sportIds }),
     )
 }
 
@@ -128,6 +125,8 @@ export interface SlotInput {
     location: string
     rateIndividual: number
     rateGroup: number | null
+    durations: number[]
+    maxStudents: number
     sportIds: string[]
 }
 
@@ -135,6 +134,7 @@ export function useSaveTrainerSlot() {
     return useTrainerMutation<SlotInput>('trainer_save_slot', (v) => ({
         p_id: v.id, p_day: v.dayOfWeek, p_start: v.startTime, p_end: v.endTime, p_location: v.location,
         p_rate_individual: v.rateIndividual, p_rate_group: v.rateGroup, p_sport_ids: v.sportIds,
+        p_durations: v.durations, p_max_students: v.maxStudents,
     }))
 }
 
@@ -225,11 +225,11 @@ export function useSetTrainerStatus() {
     )
 }
 
-/** El admin general cambia los deportes de un entrenador (duraciones y cupo). */
+/** El admin general cambia los deportes de un entrenador. */
 export function useAdminSetTrainerSports() {
-    return useAdminTrainerMutation<{ trainerId: string; sports: SportSetting[] }>(
+    return useAdminTrainerMutation<{ trainerId: string; sportIds: string[] }>(
         'admin_set_trainer_sports',
-        (v) => ({ p_trainer: v.trainerId, p_sports: v.sports }),
+        (v) => ({ p_trainer: v.trainerId, p_sport_ids: v.sportIds }),
     )
 }
 

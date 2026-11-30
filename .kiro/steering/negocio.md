@@ -279,3 +279,13 @@ Relación clave:
   corresponda) y no se puede publicar a un suspendido (primero se reactiva).
 - La foto se sube a la carpeta del entrenador (`avatars/<id>/`); el admin general tiene permiso de subida en ese bucket.
 - El entrenador sigue pudiendo hacer todo esto él mismo (nombre, DNI y email los corrige el admin).
+
+### Cambio (migración 072): duración y cupo se definen en cada franja
+
+- Reemplaza lo de la 070 (por deporte). En cada **franja** de Disponibilidad, el entrenador elige **cuántas horas
+  dura la clase** (una o varias opciones, ej. 1 h o 2 h; ninguna más larga que la franja) y **cuántos alumnos
+  permite** (1 = individual; 2 a 50 = grupal). Vale para todos los deportes de esa franja.
+- La **tarifa grupal** se pide solo si la franja es grupal; en una franja individual no existe.
+- El perfil del entrenador vuelve a tener solo la lista de deportes. El admin general la puede cambiar desde el detalle.
+- Cambiar la duración o el cupo de una franja aplica a las fechas sin pagar de clases fijas (una fecha cuya duración
+  la franja ya no ofrece se cancela sola). Las clases ya reservadas conservan su duración y su cupo.

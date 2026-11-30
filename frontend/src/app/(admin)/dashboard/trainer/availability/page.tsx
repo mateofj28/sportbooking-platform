@@ -16,7 +16,7 @@ import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { PointsInput } from "@/components/shared/points-input";
 import { Credits } from "@/components/trainer/credits";
 import { useDeleteTrainerSlot, useMyTrainerPanel, useSaveTrainerSlot, type TrainerSlot } from "@/hooks/use-trainer";
-import { finalRate, hasGroupSports, slotHours, slotRangeLabel, sortSlots, TRAINER_LIMITS, WEEKDAYS, WHOLE_HOURS } from "@/lib/trainers";
+import { durationsLabel, finalRate, slotHours, slotRangeLabel, sortSlots, TRAINER_LIMITS, WEEKDAYS, WHOLE_HOURS } from "@/lib/trainers";
 import { trainerSlotSchema } from "@/lib/validations/trainer.schema";
 import { formatClock } from "@/lib/datetime";
 import { useToastStore } from "@/stores/toast-store";
@@ -29,10 +29,12 @@ interface SlotForm {
     location: string;
     rateIndividual: number | null;
     rateGroup: number | null;
+    durations: string[];
+    maxStudents: string;
     sportIds: string[];
 }
 
-const EMPTY: SlotForm = { id: null, dayOfWeek: 0, startTime: "18:00", endTime: "20:00", location: "", rateIndividual: null, rateGroup: null, sportIds: [] };
+const EMPTY: SlotForm = { id: null, dayOfWeek: 0, startTime: "18:00", endTime: "20:00", location: "", rateIndividual: null, rateGroup: null, durations: ["1"], maxStudents: "1", sportIds: [] };
 
 export default function TrainerAvailabilityPage() {
     const { data: panel, isLoading } = useMyTrainerPanel();
@@ -46,8 +48,10 @@ export default function TrainerAvailabilityPage() {
     const [deleteId, setDeleteId] = useState<string | null>(null);
 
     const slots = useMemo(() => sortSlots(panel?.slots ?? []), [panel]);
-    const selectedSports = (panel?.sports ?? []).filter((s) => form.sportIds.includes(s.id));
-    const needsGroup = hasGroupSports(selectedSports);
+    const maxStudentsNum = Number(form.maxStudents);
+    const needsGroup = Number.isInteger(maxStudentsNum) && maxStudentsNum > 1;
+    // Horas que dura la franja (para ofrecer solo duraciones que entran)
+    const slotHoursNow = slotHours({ startTime: form.startTime, endTime: form.endTime });
 
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (!panel) return <p className="text-sm text-danger">No pudimos cargar tu disponibilidad. Probá recargar la página.</p>;
@@ -62,14 +66,20 @@ export default function TrainerAvailabilityPage() {
         setEditing(s);
         setForm({
             id: s.id, dayOfWeek: s.dayOfWeek, startTime: s.startTime, endTime: s.endTime, location: s.location,
-            rateIndividual: s.rateIndividual, rateGroup: s.rateGroup, sportIds: s.sports.map((x) => x.id),
+            rateIndividual: s.rateIndividual, rateGroup: s.rateGroup, durations: s.durations.map(String), maxStudents: String(s.maxStudents),
+            sportIds: s.sports.map((x) => x.id),
         });
         setErrors({});
         modal.onOpen();
     };
 
     const onSave = () => {
-        const parsed = trainerSlotSchema(needsGroup).safeParse({ ...form, rateGroup: needsGroup ? form.rateGroup : null });
+        const parsed = trainerSlotSchema(slotHoursNow).safeParse({
+            ...form,
+            durations: form.durations.map(Number),
+            maxStudents: form.maxStudents.trim() === "" ? NaN : Number(form.maxStudents),
+            rateGroup: needsGroup ? form.rateGroup : null,
+        });
         if (!parsed.success) {
             const e: Record<string, string> = {};
             for (const i of parsed.error.issues) e[String(i.path[0])] ??= i.message;
@@ -111,6 +121,7 @@ export default function TrainerAvailabilityPage() {
                     <TableColumn>HORARIO</TableColumn>
                     <TableColumn>LUGAR</TableColumn>
                     <TableColumn>DEPORTES</TableColumn>
+                    <TableColumn>CLASES</TableColumn>
                     <TableColumn>TARIFA INDIVIDUAL</TableColumn>
                     <TableColumn>TARIFA GRUPAL</TableColumn>
                     <TableColumn>COMISIÓN</TableColumn>
@@ -126,6 +137,10 @@ export default function TrainerAvailabilityPage() {
                                 <div className="flex flex-wrap gap-1">
                                     {s.sports.map((sp) => <Chip key={sp.id} size="sm" variant="flat">{sp.name}</Chip>)}
                                 </div>
+                            </TableCell>
+                            <TableCell>
+                                <p>{durationsLabel(s.durations)}</p>
+                                <p className="text-xs text-default-500">{s.maxStudents > 1 ? `Grupal, hasta ${s.maxStudents} alumnos` : "Individual"}</p>
                             </TableCell>
                             <TableCell>
                                 <Credits amount={s.rateIndividual} />
@@ -192,10 +207,27 @@ export default function TrainerAvailabilityPage() {
                             isInvalid={!!errors.sportIds} errorMessage={errors.sportIds}>
                             {panel.sports.map((s) => (
                                 <Checkbox key={s.id} value={s.id}>
-                                    {s.name} <span className="text-xs text-default-500">({(s.maxStudents ?? 1) > 1 ? `grupal hasta ${s.maxStudents}` : "individual"})</span>
+                                    {s.name}
                                 </Checkbox>
                             ))}
                         </CheckboxGroup>
+
+                        <div className="grid gap-3 sm:grid-cols-[1fr,200px]">
+                            <CheckboxGroup label="¿Cuántas horas dura la clase?" orientation="horizontal" size="sm"
+                                value={form.durations}
+                                onValueChange={(d) => set("durations", d)}
+                                isInvalid={!!errors.durations} errorMessage={errors.durations}
+                                description="Podés ofrecer más de una (ej. 1 h o 2 h): el alumno elige al reservar.">
+                                {["1", "2", "3", "4", "5", "6", "7", "8"].filter((h) => Number(h) <= Math.max(slotHoursNow, 1)).map((h) => (
+                                    <Checkbox key={h} value={h}>{h} h</Checkbox>
+                                ))}
+                            </CheckboxGroup>
+                            <Input type="number" label="Alumnos por clase" variant="bordered" min={1} max={50} isRequired
+                                value={form.maxStudents}
+                                onValueChange={(v) => set("maxStudents", v.replace(/\D/g, "").slice(0, 2))}
+                                isInvalid={!!errors.maxStudents} errorMessage={errors.maxStudents}
+                                description={needsGroup ? `Clase grupal: hasta ${maxStudentsNum} alumnos` : "1 = clase individual"} />
+                        </div>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <PointsInput label="Tarifa individual por hora" value={form.rateIndividual} max={TRAINER_LIMITS.rateMax}

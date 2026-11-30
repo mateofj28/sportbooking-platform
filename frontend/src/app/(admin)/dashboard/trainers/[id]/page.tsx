@@ -16,7 +16,7 @@ import { useSports } from "@/hooks/use-sports";
 import { ImageUpload } from "@/components/shared/image-upload";
 import { PhoneInput } from "@/components/shared/phone-input";
 import { splitPhone } from "@/lib/phone";
-import { draftError, draftFromSettings, settingsFromDraft, SportsEditor, type SportsDraft } from "@/components/trainer/sports-editor";
+import { SportsPicker } from "@/components/trainer/sports-editor";
 import { formatDateAr, formatDateTimeAr } from "@/lib/datetime";
 import { durationsLabel, finalRate, slotRangeLabel, sortSlots, TRAINER_LIMITS, TRAINER_STATUS_META, WEEKDAYS } from "@/lib/trainers";
 import { slotCommissionSchema, suspendReasonSchema } from "@/lib/validations/trainer.schema";
@@ -46,7 +46,7 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
     const sportsModal = useDisclosure();
     const setSports = useAdminSetTrainerSports();
     const { data: allSports } = useSports();
-    const [sportsDraft, setSportsDraft] = useState<SportsDraft>({});
+    const [sportsDraft, setSportsDraft] = useState<string[]>([]);
     const [sportsError, setSportsError] = useState<string | null>(null);
 
     // Foto, nombre, telÃ©fono, descripciÃ³n y experiencia (migraciÃ³n 071) y publicar / ocultar
@@ -75,10 +75,9 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
             .map((s) => ({ id: s.id, name: s.name, disabled: true })),
     ];
     const onSaveSports = () => {
-        const problem = draftError(sportsDraft);
-        if (problem) { setSportsError(problem); return; }
+        if (sportsDraft.length === 0) { setSportsError("Elegí al menos un deporte"); return; }
         setSportsError(null);
-        setSports.mutate({ trainerId: t.trainerId, sports: settingsFromDraft(sportsDraft) }, {
+        setSports.mutate({ trainerId: t.trainerId, sportIds: sportsDraft }, {
             onSuccess: () => { sportsModal.onClose(); addToast("Deportes del entrenador actualizados"); },
             onError: (e) => setSportsError(e.message),
         });
@@ -225,9 +224,9 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                     </div>
                     <div>
                         <div className="mb-1 flex items-center justify-between gap-2">
-                            <p className="text-xs text-default-500">Deportes, duración de las clases y cupo</p>
+                            <p className="text-xs text-default-500">Deportes</p>
                             <Button size="sm" variant="light" color="primary" startContent={<PencilIcon className="h-3.5 w-3.5" />}
-                                onPress={() => { setSportsDraft(draftFromSettings(t.sports)); setSportsError(null); sportsModal.onOpen(); }}>
+                                onPress={() => { setSportsDraft(t.sports.map((s) => s.id)); setSportsError(null); sportsModal.onOpen(); }}>
                                 Editar
                             </Button>
                         </div>
@@ -235,7 +234,7 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                             {t.sports.length === 0 && "—"}
                             {t.sports.map((s) => (
                                 <Chip key={s.id} size="sm" variant="flat">
-                                    {s.name} · {durationsLabel(s.durations)} · {(s.maxStudents ?? 1) > 1 ? `hasta ${s.maxStudents}` : "individual"}
+                                    {s.name}
                                 </Chip>
                             ))}
                         </div>
@@ -251,6 +250,7 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                         <TableColumn>HORARIO</TableColumn>
                         <TableColumn>LUGAR</TableColumn>
                         <TableColumn>DEPORTES</TableColumn>
+                        <TableColumn>CLASES</TableColumn>
                         <TableColumn>INDIVIDUAL</TableColumn>
                         <TableColumn>GRUPAL</TableColumn>
                         <TableColumn>COMISIÓN</TableColumn>
@@ -262,6 +262,7 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                                 <TableCell>{slotRangeLabel(s)}</TableCell>
                                 <TableCell className="max-w-[220px] truncate" title={s.location}>{s.location}</TableCell>
                                 <TableCell>{s.sports.map((x) => x.name).join(", ")}</TableCell>
+                                <TableCell>{durationsLabel(s.durations)} · {s.maxStudents > 1 ? `grupal, hasta ${s.maxStudents}` : "individual"}</TableCell>
                                 <TableCell>
                                     <Credits amount={s.rateIndividual} />
                                     <p className="text-xs text-default-500">cliente paga <Credits amount={s.finalIndividual} /></p>
@@ -365,9 +366,9 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                     <ModalHeader>Deportes de {t.firstName} {t.lastName}</ModalHeader>
                     <ModalBody className="gap-3">
                         <p className="text-sm text-default-600">
-                            Cada entrenador elige las duraciones y el cupo de sus clases. Desde acá podés cambiarlos; el entrenador ve el cambio en su perfil.
+                            Los deportes que da el entrenador. La duración de las clases y el cupo se definen en cada franja de su disponibilidad.
                         </p>
-                        <SportsEditor options={sportOptions} value={sportsDraft} onChange={(v) => { setSportsDraft(v); setSportsError(null); }} label="Deportes" />
+                        <SportsPicker options={sportOptions} value={sportsDraft} onChange={(v) => { setSportsDraft(v); setSportsError(null); }} label="Deportes" />
                         {sportsError && <p role="alert" className="text-sm text-danger">{sportsError}</p>}
                     </ModalBody>
                     <ModalFooter>

@@ -6,7 +6,7 @@
 import { Button, Card, CardBody, Spinner, Textarea } from "@heroui/react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { draftError, draftFromSettings, settingsFromDraft, SportsEditor, type SportsDraft } from "@/components/trainer/sports-editor";
+import { SportsPicker } from "@/components/trainer/sports-editor";
 import { useMyTrainerPanel, useSaveTrainerProfile } from "@/hooks/use-trainer";
 import { useSports } from "@/hooks/use-sports";
 import { TRAINER_LIMITS } from "@/lib/trainers";
@@ -21,14 +21,14 @@ export default function TrainerProfilePage() {
 
     const [bio, setBio] = useState("");
     const [experience, setExperience] = useState("");
-    const [draft, setDraft] = useState<SportsDraft>({});
+    const [sportIds, setSportIds] = useState<string[]>([]);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     useEffect(() => {
         if (!panel) return;
         setBio(panel.bio ?? "");
         setExperience(panel.experience ?? "");
-        setDraft(draftFromSettings(panel.sports));
+        setSportIds(panel.sports.map((s) => s.id));
     }, [panel]);
 
     // Deportes que admiten clases; si el perfil tiene uno que ya no las admite, se muestra para quitarlo
@@ -43,12 +43,10 @@ export default function TrainerProfilePage() {
     if (!panel) return <p className="text-sm text-danger">No pudimos cargar tu perfil. Probá recargar la página.</p>;
 
     const onSave = () => {
-        const sportsError = draftError(draft);
-        const parsed = trainerProfileSchema.safeParse({ bio, experience, sports: settingsFromDraft(draft) });
-        if (sportsError || !parsed.success) {
+        const parsed = trainerProfileSchema.safeParse({ bio, experience, sportIds });
+        if (!parsed.success) {
             const e: Record<string, string> = {};
-            if (!parsed.success) for (const i of parsed.error.issues) e[String(i.path[0])] ??= i.message;
-            if (sportsError) e.sports = sportsError;
+            for (const i of parsed.error.issues) e[String(i.path[0])] ??= i.message;
             setErrors(e);
             return;
         }
@@ -88,8 +86,8 @@ export default function TrainerProfilePage() {
                     description={`${experience.length}/${TRAINER_LIMITS.experience}. Títulos, años dando clases, logros.`}
                     isInvalid={!!errors.experience} errorMessage={errors.experience} />
 
-                <SportsEditor options={options} value={draft} onChange={(v) => { setDraft(v); setErrors((e) => ({ ...e, sports: "" })); }} />
-                {errors.sports && <p role="alert" className="text-sm text-danger">{errors.sports}</p>}
+                <SportsPicker options={options} value={sportIds} onChange={(v) => { setSportIds(v); setErrors((e) => ({ ...e, sportIds: "" })); }} />
+                {errors.sportIds && <p role="alert" className="text-sm text-danger">{errors.sportIds}</p>}
             </div>
 
             <Button color="primary" className="w-full sm:w-auto" isLoading={save.isPending} onPress={onSave}>

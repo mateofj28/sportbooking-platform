@@ -29,7 +29,7 @@ export default function LoginPage() {
             onSuccess: (result) => {
                 // Navegar según el rol del usuario
                 const role = result.user?.app_metadata?.role ?? 'CLIENT';
-                if (role === "ADMIN" || role === "VENUE_ADMIN") {
+                if (role === "ADMIN" || role === "VENUE_ADMIN" || role === "TRAINER") {
                     router.push("/dashboard");
                 } else {
                     router.push("/inicio");

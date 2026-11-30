@@ -25,12 +25,8 @@ export default function AdminSportsPage() {
     const [form, setForm] = useState({ name: "", description: "", maxPlayers: "", billingType: "PER_SESSION" });
     const [editForm, setEditForm] = useState({ id: "", name: "", description: "", maxPlayers: "", billingType: "PER_SESSION" });
     // Clases con entrenadores (spec entrenadores, Req. 1)
-    const [classForm, setClassForm] = useState({ enabled: false, durations: ["1"] as string[], maxStudents: "1" });
-    const maxStudentsNum = Number(classForm.maxStudents);
-    const classFormError = !classForm.enabled ? null
-        : classForm.durations.length === 0 ? "Elegí al menos una duración"
-        : !Number.isInteger(maxStudentsNum) || maxStudentsNum < 1 || maxStudentsNum > 50 ? "El cupo tiene que ser entre 1 y 50 alumnos"
-        : null;
+    // Solo se decide si el deporte admite clases: la duración y el cupo los define cada entrenador en sus franjas
+    const [classForm, setClassForm] = useState({ enabled: false });
     const [deleteId, setDeleteId] = useState<string | null>(null);
 
     const { data: sports, isLoading } = useSports(false);
@@ -64,8 +60,6 @@ export default function AdminSportsPage() {
                 max_players: data.maxPlayers ?? null,
                 billing_type: data.billingType,
                 classes_enabled: data.classesEnabled,
-                class_durations: data.classDurations,
-                class_max_students: data.classMaxStudents,
             }).eq("id", id);
             if (error) throw toAppError(error);
         },
@@ -75,11 +69,7 @@ export default function AdminSportsPage() {
 
     const handleEdit = (sport: Sport) => {
         setEditForm({ id: sport.id, name: sport.name, description: sport.description || "", maxPlayers: sport.maxPlayers != null ? String(sport.maxPlayers) : "", billingType: sport.billingType || "PER_SESSION" });
-        setClassForm({
-            enabled: !!sport.classesEnabled,
-            durations: (sport.classDurations?.length ? sport.classDurations : [1]).map(String),
-            maxStudents: String(sport.classMaxStudents ?? 1),
-        });
+        setClassForm({ enabled: !!sport.classesEnabled });
         onEditOpen();
     };
 
@@ -191,23 +181,19 @@ export default function AdminSportsPage() {
                                 Admite clases con entrenadores
                             </Switch>
                             <p className="text-xs text-default-500">
-                                La duración de las clases y el cupo de alumnos los elige cada entrenador en su perfil.
-                                Podés cambiarlos desde Entrenadores → detalle del entrenador.
+                                Si lo activás, los entrenadores pueden dar clases de este deporte. Cuántas horas dura cada clase y cuántos alumnos
+                                entran lo define cada entrenador en las franjas de su panel.
                             </p>
-                            {classFormError && <p role="alert" className="text-sm text-danger">{classFormError}</p>}
                         </div>
                     </ModalBody>
                     <ModalFooter>
                         <Button variant="light" onPress={onEditClose}>Cancelar</Button>
                         <Button
                             color="primary"
-                            isDisabled={!!classFormError}
                             onPress={() => editMutation.mutate({
                                 id: editForm.id,
                                 ...buildPayload(editForm),
                                 classesEnabled: classForm.enabled,
-                                classDurations: classForm.durations.map(Number),
-                                classMaxStudents: maxStudentsNum || 1,
                             })}
                             isLoading={editMutation.isPending}
                         >

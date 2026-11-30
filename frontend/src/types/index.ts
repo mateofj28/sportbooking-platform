@@ -46,10 +46,6 @@ export interface Sport {
     isActive: boolean;
     /** Clases con entrenadores (spec entrenadores, Req. 1) */
     classesEnabled?: boolean;
-    /** Duraciones permitidas de una clase, en horas enteras */
-    classDurations?: number[];
-    /** Máximo de alumnos por clase (1 = individual) */
-    classMaxStudents?: number;
 }
 
 // Venue types

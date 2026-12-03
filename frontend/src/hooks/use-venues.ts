@@ -1,9 +1,9 @@
 'use client'
 import { toAppError } from '@/lib/error-messages'
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
-import { camelize } from '@/lib/supabase-helpers'
+import { callRpc, camelize } from '@/lib/supabase-helpers'
 import type { VenueRow } from '@/lib/supabase-helpers'
 import type { Venue } from '@/types'
 
@@ -117,6 +117,40 @@ export function useUpdateVenue() {
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ['venues'] })
       queryClient.invalidateQueries({ queryKey: ['venue', vars.id] })
+    },
+  })
+}
+
+// ---------------------------------------------------------------
+// Admin general: clientes que usaron un complejo (migración 084)
+// ---------------------------------------------------------------
+
+export interface VenueClient {
+  clientId: string
+  firstName: string
+  lastName: string
+  avatarUrl: string | null
+  email: string | null
+  phone: string | null
+  /** Turnos pagados y ya jugados en el complejo. */
+  bookings: number
+  firstAt: string
+  lastAt: string
+  /** Lo que pagó por esos turnos (precio + comisión), en créditos. */
+  paid: number
+}
+
+export function useAdminVenueClients(venueId: string, search: string, page: number, size = 20) {
+  return useQuery({
+    queryKey: ['admin-venue-clients', venueId, search, page, size],
+    enabled: !!venueId,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await callRpc<{ total: number; items: VenueClient[] }>('admin_venue_clients', {
+        p_venue: venueId, p_search: search || null, p_page: page, p_size: size,
+      })
+      if (error) throw new Error(error)
+      return data as { total: number; items: VenueClient[] }
     },
   })
 }

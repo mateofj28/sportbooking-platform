@@ -2212,6 +2212,15 @@ export type Database = {
         Args: { p_page?: number; p_size?: number; p_venue?: string }
         Returns: Json
       }
+      admin_venue_clients: {
+        Args: {
+          p_page?: number
+          p_search?: string
+          p_size?: number
+          p_venue: string
+        }
+        Returns: Json
+      }
       admin_venue_payments: {
         Args: {
           p_from?: string

@@ -1,9 +1,15 @@
 "use client";
 
 import { use, useState, useMemo } from "react";
-import { Card, CardBody, Chip, Spinner, Button, Link, Input } from "@heroui/react";
+import {
+  Avatar, Card, CardBody, Chip, Spinner, Button, Link, Input, TableBody, TableCell, TableColumn, TableHeader, TableRow,
+} from "@heroui/react";
 import { Select, SelectItem } from "@heroui/select";
-import { useVenue } from "@/hooks/use-venues";
+import { useAdminVenueClients, useVenue } from "@/hooks/use-venues";
+import { DataTable } from "@/components/shared/data-table";
+import { LedgerPagination } from "@/components/shared/ledger-filters";
+import { Credits } from "@/components/trainer/credits";
+import { formatDateShortAr } from "@/lib/datetime";
 import { useFacilities } from "@/hooks/use-facilities";
 import { ArrowLeftIcon, MagnifyingGlassIcon, MapPinIcon, TrophyIcon } from "@heroicons/react/24/outline";
 import type { Facility } from "@/types";
@@ -267,6 +273,67 @@ export default function VenueDetailPage({ params }: { params: Promise<{ id: stri
           </Card>
         )}
       </div>
+
+      <VenueClientsSection venueId={id} />
     </div>
+  );
+}
+
+const CLIENTS_PAGE = 20;
+
+/** Clientes que usaron el complejo (migración 084): turno pagado y ya jugado en una de sus canchas. */
+function VenueClientsSection({ venueId }: { venueId: string }) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const { data, isLoading } = useAdminVenueClients(venueId, search.trim(), page, CLIENTS_PAGE);
+  const total = data?.total ?? 0;
+
+  return (
+    <section className="space-y-3" aria-labelledby="clientes">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="clientes" className="text-lg font-semibold">
+            Clientes {!isLoading && !search.trim() && <span className="text-default-500">({total})</span>}
+          </h2>
+          <p className="text-xs text-default-500">Personas que ya jugaron al menos un turno pagado en este complejo.</p>
+        </div>
+        <Input aria-label="Buscar cliente" placeholder="Buscar por nombre o email" size="sm" variant="bordered"
+          className="w-full max-w-xs" value={search} isClearable
+          onValueChange={(v) => { setSearch(v); setPage(1); }} onClear={() => { setSearch(""); setPage(1); }}
+          startContent={<MagnifyingGlassIcon className="h-4 w-4 text-default-400" aria-hidden="true" />} />
+      </div>
+      <DataTable aria-label="Clientes del complejo">
+        <TableHeader>
+          <TableColumn>CLIENTE</TableColumn>
+          <TableColumn>TELÉFONO</TableColumn>
+          <TableColumn align="end">TURNOS</TableColumn>
+          <TableColumn>PRIMER TURNO</TableColumn>
+          <TableColumn>ÚLTIMO TURNO</TableColumn>
+          <TableColumn align="end">PAGÓ</TableColumn>
+        </TableHeader>
+        <TableBody isLoading={isLoading} loadingContent={<Spinner />}
+          emptyContent={isLoading ? " " : search.trim() ? "Ningún cliente coincide con la búsqueda" : "Todavía nadie jugó en este complejo"}>
+          {(data?.items ?? []).map((c) => (
+            <TableRow key={c.clientId}>
+              <TableCell>
+                <div className="flex items-center gap-2">
+                  <Avatar size="sm" src={c.avatarUrl ?? undefined} name={`${c.firstName} ${c.lastName}`} />
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{c.firstName} {c.lastName}</p>
+                    {c.email && <p className="truncate text-xs text-default-500">{c.email}</p>}
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell>{c.phone ?? <span className="text-default-400">—</span>}</TableCell>
+              <TableCell className="text-right tabular-nums">{c.bookings}</TableCell>
+              <TableCell className="text-default-500">{formatDateShortAr(c.firstAt)}</TableCell>
+              <TableCell className="text-default-500">{formatDateShortAr(c.lastAt)}</TableCell>
+              <TableCell className="text-right"><Credits amount={Number(c.paid)} /></TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </DataTable>
+      <LedgerPagination total={total} page={page} size={CLIENTS_PAGE} onPage={setPage} noun={["cliente", "clientes"]} />
+    </section>
   );
 }

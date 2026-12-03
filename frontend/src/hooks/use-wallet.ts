@@ -65,7 +65,8 @@ export interface PointsUser {
 
 export interface GlobalHistoryItem {
   id: string
-  kind: 'TOPUP' | 'ADJUSTMENT' | 'SETTLEMENT'
+  /** SETTLEMENT = pago a complejo; TRAINER_SETTLEMENT = pago a entrenador (migración 081). */
+  kind: 'TOPUP' | 'ADJUSTMENT' | 'SETTLEMENT' | 'TRAINER_SETTLEMENT'
   amount: number
   detail: string
   reason: string | null

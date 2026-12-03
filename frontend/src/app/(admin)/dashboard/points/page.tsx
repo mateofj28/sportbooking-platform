@@ -27,6 +27,7 @@ const HISTORY_KINDS = [
     { key: "TOPUP", label: "Cargas de créditos" },
     { key: "ADJUSTMENT", label: "Ajustes (restas)" },
     { key: "SETTLEMENT", label: "Pagos a complejos" },
+    { key: "TRAINER_SETTLEMENT", label: "Pagos a entrenadores" },
 ];
 
 /** Gestión de créditos (admin general): cargar/ajustar créditos y ver el historial global. */
@@ -266,7 +267,7 @@ function HistoryTab() {
                 <LedgerTotals
                     sumIn={data.sumIn} sumOut={data.sumOut} sumNet={data.sumNet} count={data.total}
                     filtered={!!filters.from || filters.kind !== "ALL"}
-                    inHint="Cargas de créditos" outHint="Ajustes y pagos a complejos"
+                    inHint="Cargas de créditos" outHint="Ajustes y pagos a complejos y entrenadores"
                 />
             )}
             {isError ? (

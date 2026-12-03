@@ -312,3 +312,11 @@ Relación clave:
   aviso dentro de la app ni email, y **no tiene costo**. En Argentina se agrega el `9` después del `54` si falta.
 - No hay "mensaje a todos" (cada link abre un solo chat). Si algún día se quiere enviar desde la app, hay que usar
   la API oficial de WhatsApp Business (Meta cobra por mensaje iniciado por la empresa y exige plantillas aprobadas).
+
+### Lugar de la franja: complejo registrado u otro lugar
+
+- Al crear o editar una franja (Disponibilidad), el entrenador elige **dónde da la clase** en un buscador con los
+  complejos activos registrados, o **"Otro lugar"** para escribirlo a mano (hasta 200 caracteres).
+- Elegir un complejo guarda el texto `Nombre — dirección, municipio` en `trainer_slots.location` (mismo campo de
+  siempre, sin cambios en la base). Al editar, si ese texto coincide con un complejo, aparece elegido; si no,
+  como "Otro lugar". El complejo no tiene que aprobar nada ni se entera.

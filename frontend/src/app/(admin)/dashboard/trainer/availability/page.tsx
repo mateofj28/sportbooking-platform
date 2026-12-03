@@ -4,7 +4,7 @@
 // Horas en punto; una franja puede cruzar la medianoche. La comisión la define la
 // administración: acá se ve en solo lectura junto con el precio final que paga el cliente.
 import {
-    Button, Checkbox, CheckboxGroup, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
+    Autocomplete, AutocompleteItem, Button, Checkbox, CheckboxGroup, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
     Spinner, TableBody, TableCell, TableColumn, TableHeader, TableRow, useDisclosure,
 } from "@heroui/react";
 import { Select, SelectItem } from "@heroui/select";
@@ -20,6 +20,8 @@ import { durationsLabel, finalRate, slotMinutes, slotRangeLabel, sortSlots, TRAI
 import { trainerSlotSchema } from "@/lib/validations/trainer.schema";
 import { formatClock } from "@/lib/datetime";
 import { useToastStore } from "@/stores/toast-store";
+import { useVenues } from "@/hooks/use-venues";
+import type { Venue } from "@/types";
 
 interface SlotForm {
     id: string | null;
@@ -34,6 +36,15 @@ interface SlotForm {
     sportIds: string[];
 }
 
+/** Opción "escribir el lugar a mano" del selector de lugar. */
+const OTHER_PLACE = "__other__";
+
+/** Texto del lugar cuando se elige un complejo registrado: "Nombre — dirección, municipio" (máx. 200). */
+function venueLocation(v: Pick<Venue, "name" | "address" | "city">): string {
+    const where = [v.address, v.city].filter(Boolean).join(", ");
+    return (where ? `${v.name} — ${where}` : v.name).slice(0, TRAINER_LIMITS.location);
+}
+
 const EMPTY: SlotForm = { id: null, dayOfWeek: 0, startTime: "18:00", endTime: "20:00", location: "", rateIndividual: null, rateGroup: null, durations: ["1"], maxStudents: "1", sportIds: [] };
 
 export default function TrainerAvailabilityPage() {
@@ -46,6 +57,14 @@ export default function TrainerAvailabilityPage() {
     const [editing, setEditing] = useState<TrainerSlot | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [deleteId, setDeleteId] = useState<string | null>(null);
+    // Lugar: un complejo registrado (su id) u OTHER_PLACE (escrito a mano); null = sin elegir
+    const { data: venueList } = useVenues();
+    const venues = useMemo(() => venueList ?? [], [venueList]);
+    const [placeKey, setPlaceKey] = useState<string | null>(null);
+    const placeOptions = useMemo(() => [
+        { key: OTHER_PLACE, label: "Otro lugar (escribirlo)", detail: "" },
+        ...venues.map((v) => ({ key: v.id, label: v.name, detail: [v.address, v.city].filter(Boolean).join(", ") })),
+    ], [venues]);
 
     const slots = useMemo(() => sortSlots(panel?.slots ?? []), [panel]);
     const maxStudentsNum = Number(form.maxStudents);
@@ -56,8 +75,23 @@ export default function TrainerAvailabilityPage() {
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (!panel) return <p className="text-sm text-danger">No pudimos cargar tu disponibilidad. Probá recargar la página.</p>;
 
+    /** Elegir un complejo completa el lugar con su nombre y dirección; "Otro lugar" deja escribirlo. */
+    const choosePlace = (key: string | null) => {
+        setPlaceKey(key);
+        if (key === OTHER_PLACE) {
+            // Si venía de un complejo, se limpia para que escriba el suyo
+            if (venues.some((v) => venueLocation(v) === form.location)) set("location", "");
+        } else if (key) {
+            const v = venues.find((x) => x.id === key);
+            if (v) set("location", venueLocation(v));
+        } else {
+            set("location", "");
+        }
+    };
+
     const openNew = () => {
         setEditing(null);
+        setPlaceKey(null);
         setForm({ ...EMPTY, sportIds: panel.sports.length === 1 ? [panel.sports[0].id] : [] });
         setErrors({});
         modal.onOpen();
@@ -69,6 +103,8 @@ export default function TrainerAvailabilityPage() {
             rateIndividual: s.rateIndividual, rateGroup: s.rateGroup, durations: s.durations.map(String), maxStudents: String(s.maxStudents),
             sportIds: s.sports.map((x) => x.id),
         });
+        // Si el lugar guardado es el de un complejo, se muestra elegido; si no, como "Otro lugar"
+        setPlaceKey(venues.find((v) => venueLocation(v) === s.location)?.id ?? OTHER_PLACE);
         setErrors({});
         modal.onOpen();
     };
@@ -197,10 +233,29 @@ export default function TrainerAvailabilityPage() {
                             </Select>
                         </div>
 
-                        <Input label="Lugar" variant="bordered" value={form.location} maxLength={TRAINER_LIMITS.location}
-                            onValueChange={(v) => set("location", v)}
-                            description="Dirección o nombre del lugar donde das la clase"
-                            isInvalid={!!errors.location} errorMessage={errors.location} />
+                        <Autocomplete label="¿Dónde das la clase?" variant="bordered" isRequired
+                            defaultItems={placeOptions}
+                            selectedKey={placeKey}
+                            onSelectionChange={(k) => choosePlace(k == null ? null : String(k))}
+                            isInvalid={!placeKey && !!errors.location} errorMessage={!placeKey ? errors.location : undefined}
+                            description="Elegí un complejo registrado o “Otro lugar” para escribirlo"
+                            listboxProps={{ emptyContent: "Ningún complejo coincide" }}>
+                            {(o) => (
+                                <AutocompleteItem key={o.key} textValue={o.label}>
+                                    <div className="flex flex-col">
+                                        <span className={o.key === OTHER_PLACE ? "font-medium text-primary" : ""}>{o.label}</span>
+                                        {o.detail && <span className="text-xs text-default-500">{o.detail}</span>}
+                                    </div>
+                                </AutocompleteItem>
+                            )}
+                        </Autocomplete>
+
+                        {placeKey === OTHER_PLACE && (
+                            <Input label="Lugar" variant="bordered" value={form.location} maxLength={TRAINER_LIMITS.location}
+                                onValueChange={(v) => set("location", v)} isRequired
+                                description="Dirección o nombre del lugar donde das la clase"
+                                isInvalid={!!errors.location} errorMessage={errors.location} />
+                        )}
 
                         <CheckboxGroup label="Deportes en esta franja" orientation="horizontal"
                             value={form.sportIds} onValueChange={(v) => set("sportIds", v)}

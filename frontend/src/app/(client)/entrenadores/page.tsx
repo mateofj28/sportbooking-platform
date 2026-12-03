@@ -5,7 +5,7 @@ import { Avatar, Button, Card, CardBody, Chip, Pagination, Spinner } from "@hero
 import { Select, SelectItem } from "@heroui/select";
 import Link from "next/link";
 import { useState } from "react";
-import { AcademicCapIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, CalendarDaysIcon, ChevronRightIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { PointsInput } from "@/components/shared/points-input";
 import { Credits } from "@/components/trainer/credits";
@@ -78,25 +78,51 @@ export default function TrainersPage() {
                     ) : (
                         <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${isFetching ? "opacity-70" : ""}`}>
                             {data!.items.map((t) => (
-                                <Card key={t.trainerId} as={Link} href={`/entrenadores/${t.trainerId}`} shadow="none" className="bg-content1">
-                                    <CardBody className="gap-3 p-4">
-                                        <div className="flex items-center gap-3">
-                                            <Avatar src={t.avatarUrl ?? undefined} name={`${t.firstName} ${t.lastName}`} />
-                                            <div className="min-w-0">
-                                                <p className="truncate font-semibold">{t.firstName} {t.lastName}</p>
-                                                <p className="text-xs text-default-500">Da clases los {daysLabel(t.days)}</p>
+                                <Card key={t.trainerId} as={Link} href={`/entrenadores/${t.trainerId}`} shadow="none"
+                                    className="h-full bg-content1">
+                                    <CardBody className="flex h-full flex-col gap-0 p-5">
+                                        {/* 1. Quién es y qué enseña */}
+                                        <div className="flex items-start gap-3">
+                                            <Avatar size="lg" className="flex-shrink-0" src={t.avatarUrl ?? undefined} name={`${t.firstName} ${t.lastName}`} />
+                                            <div className="min-w-0 flex-1 pt-0.5">
+                                                <p className="truncate text-base font-semibold leading-tight">{t.firstName} {t.lastName}</p>
+                                                <div className="mt-1.5 flex flex-wrap gap-1">
+                                                    {t.sports.map((s) => (
+                                                        <Chip key={s} size="sm" variant="flat" color="primary" classNames={{ content: "font-medium" }}>{s}</Chip>
+                                                    ))}
+                                                </div>
                                             </div>
                                         </div>
-                                        {t.bio && <p className="line-clamp-2 text-sm text-default-600">{t.bio}</p>}
-                                        <div className="flex flex-wrap gap-1">
-                                            {t.sports.map((s) => <Chip key={s} size="sm" variant="flat">{s}</Chip>)}
-                                        </div>
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <p className="text-sm">Desde <Credits amount={t.minPrice} className="font-semibold" /> por hora</p>
-                                            <p className="flex items-center gap-1 text-xs text-default-500">
+
+                                        {/* 2. Presentación: ocupa el espacio libre para que todas las tarjetas alineen el pie */}
+                                        <p className="mt-4 line-clamp-2 min-h-[2.5rem] flex-1 text-sm leading-5 text-default-500">
+                                            {t.bio}
+                                        </p>
+
+                                        {/* 3. Datos de apoyo, mismo peso visual */}
+                                        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-default-500">
+                                            <li className="flex items-center gap-1.5">
+                                                <CalendarDaysIcon className="h-4 w-4" aria-hidden="true" />
+                                                <span className="first-letter:uppercase">{daysLabel(t.days)}</span>
+                                            </li>
+                                            <li className="flex items-center gap-1.5">
                                                 <UsersIcon className="h-4 w-4" aria-hidden="true" />
                                                 {studentsLabel(t.students ?? 0)}
-                                            </p>
+                                            </li>
+                                        </ul>
+
+                                        {/* 4. Precio y acción */}
+                                        <div className="mt-4 flex items-end justify-between gap-3 border-t border-divider pt-4">
+                                            <div>
+                                                <p className="text-xs text-default-500">Desde</p>
+                                                <p className="leading-tight">
+                                                    <Credits amount={t.minPrice} className="text-lg font-semibold" />
+                                                    <span className="text-xs text-default-500"> / hora</span>
+                                                </p>
+                                            </div>
+                                            <span className="flex items-center gap-1 text-sm font-medium text-primary">
+                                                Ver perfil <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
+                                            </span>
                                         </div>
                                     </CardBody>
                                 </Card>

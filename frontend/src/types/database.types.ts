@@ -2190,6 +2190,15 @@ export type Database = {
         Args: { p_trainer?: string }
         Returns: Json
       }
+      admin_trainer_students: {
+        Args: {
+          p_page?: number
+          p_search?: string
+          p_size?: number
+          p_trainer: string
+        }
+        Returns: Json
+      }
       admin_trainers: {
         Args: {
           p_page?: number

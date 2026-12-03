@@ -8,7 +8,7 @@ import {
 } from "@heroui/react";
 import Link from "next/link";
 import { use, useState } from "react";
-import { ArrowLeftIcon, ExclamationTriangleIcon, PencilIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ExclamationTriangleIcon, MagnifyingGlassIcon, PencilIcon } from "@heroicons/react/24/outline";
 import { DataTable } from "@/components/shared/data-table";
 import { Credits } from "@/components/trainer/credits";
 import { useAdminSetTrainerProfile, useAdminSetTrainerPublished, useAdminSetTrainerSports, useAdminTrainerDetail, useSetSlotCommission, useSetTrainerStatus, type TrainerSlot } from "@/hooks/use-trainer";
@@ -17,13 +17,74 @@ import { ImageUpload } from "@/components/shared/image-upload";
 import { PhoneInput } from "@/components/shared/phone-input";
 import { splitPhone } from "@/lib/phone";
 import { SportsPicker } from "@/components/trainer/sports-editor";
-import { formatDateAr, formatDateTimeAr } from "@/lib/datetime";
+import { formatDateAr, formatDateShortAr, formatDateTimeAr } from "@/lib/datetime";
+import { useAdminTrainerStudents } from "@/hooks/use-trainer-students";
+import { LedgerPagination } from "@/components/shared/ledger-filters";
 import { durationsLabel, finalRate, slotRangeLabel, sortSlots, TRAINER_LIMITS, TRAINER_STATUS_META, WEEKDAYS } from "@/lib/trainers";
 import { slotCommissionSchema, suspendReasonSchema } from "@/lib/validations/trainer.schema";
 import { useToastStore } from "@/stores/toast-store";
 
 function dayLabel(ymd: string): string {
     return formatDateAr(`${ymd}T12:00:00-03:00`, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+
+const STUDENTS_PAGE = 20;
+
+/** Alumnos que tuvo el entrenador (migración 083): clase pagada y ya terminada con él. */
+function StudentsSection({ trainerId }: { trainerId: string }) {
+    const [search, setSearch] = useState("");
+    const [page, setPage] = useState(1);
+    const { data, isLoading } = useAdminTrainerStudents(trainerId, search.trim(), page, STUDENTS_PAGE);
+    const total = data?.total ?? 0;
+
+    return (
+        <section className="space-y-3" aria-labelledby="alumnos">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 id="alumnos" className="text-lg font-semibold">
+                        Alumnos {!isLoading && !search.trim() && <span className="text-default-500">({total})</span>}
+                    </h2>
+                    <p className="text-xs text-default-500">Personas que completaron al menos una clase pagada con este entrenador.</p>
+                </div>
+                <Input aria-label="Buscar alumno" placeholder="Buscar por nombre o email" size="sm" variant="bordered"
+                    className="w-full max-w-xs" value={search} isClearable
+                    onValueChange={(v) => { setSearch(v); setPage(1); }} onClear={() => { setSearch(""); setPage(1); }}
+                    startContent={<MagnifyingGlassIcon className="h-4 w-4 text-default-400" aria-hidden="true" />} />
+            </div>
+            <DataTable aria-label="Alumnos del entrenador">
+                <TableHeader>
+                    <TableColumn>ALUMNO</TableColumn>
+                    <TableColumn>TELÉFONO</TableColumn>
+                    <TableColumn align="end">CLASES</TableColumn>
+                    <TableColumn>PRIMERA CLASE</TableColumn>
+                    <TableColumn>ÚLTIMA CLASE</TableColumn>
+                    <TableColumn align="end">PAGÓ</TableColumn>
+                </TableHeader>
+                <TableBody isLoading={isLoading} loadingContent={<Spinner />}
+                    emptyContent={isLoading ? " " : search.trim() ? "Ningún alumno coincide con la búsqueda" : "Todavía no tuvo alumnos"}>
+                    {(data?.items ?? []).map((s) => (
+                        <TableRow key={s.studentId}>
+                            <TableCell>
+                                <div className="flex items-center gap-2">
+                                    <Avatar size="sm" src={s.avatarUrl ?? undefined} name={`${s.firstName} ${s.lastName}`} />
+                                    <div className="min-w-0">
+                                        <p className="truncate font-medium">{s.firstName} {s.lastName}</p>
+                                        {s.email && <p className="truncate text-xs text-default-500">{s.email}</p>}
+                                    </div>
+                                </div>
+                            </TableCell>
+                            <TableCell>{s.phone ?? <span className="text-default-400">—</span>}</TableCell>
+                            <TableCell className="text-right tabular-nums">{s.completedClasses}</TableCell>
+                            <TableCell className="text-default-500">{formatDateShortAr(s.firstClassAt)}</TableCell>
+                            <TableCell className="text-default-500">{formatDateShortAr(s.lastClassAt)}</TableCell>
+                            <TableCell className="text-right"><Credits amount={Number(s.paid)} /></TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </DataTable>
+            <LedgerPagination total={total} page={page} size={STUDENTS_PAGE} onPage={setPage} noun={["alumno", "alumnos"]} />
+        </section>
+    );
 }
 
 export default function AdminTrainerDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -49,7 +110,7 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
     const [sportsDraft, setSportsDraft] = useState<string[]>([]);
     const [sportsError, setSportsError] = useState<string | null>(null);
 
-    // Foto, nombre, telÃ©fono, descripciÃ³n y experiencia (migraciÃ³n 071) y publicar / ocultar
+    // Foto, nombre, teléfono, descripción y experiencia (migración 071) y publicar / ocultar
     const profileModal = useDisclosure();
     const setProfile = useAdminSetTrainerProfile();
     const setPublished = useAdminSetTrainerPublished();
@@ -291,6 +352,8 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                 </p>
             </section>
 
+            <StudentsSection trainerId={t.trainerId} />
+
             <section className="space-y-2">
                 <h2 className="text-lg font-semibold">Bloqueos</h2>
                 <DataTable aria-label="Bloqueos del entrenador">
@@ -347,11 +410,11 @@ export default function AdminTrainerDetailPage({ params }: { params: Promise<{ i
                         </div>
                         <PhoneInput value={pf.phone} onChange={(v) => setPf({ ...pf, phone: v })} countryCode={pfCode} onCountryCodeChange={setPfCode}
                             error={pfPhoneError} onError={setPfPhoneError} />
-                        <Textarea label="DescripciÃ³n corta" variant="bordered" maxLength={TRAINER_LIMITS.bio} value={pf.bio}
+                        <Textarea label="Descripción corta" variant="bordered" maxLength={TRAINER_LIMITS.bio} value={pf.bio}
                             onValueChange={(v) => setPf({ ...pf, bio: v })} description={`${pf.bio.length}/${TRAINER_LIMITS.bio}`} />
                         <Textarea label="Experiencia" variant="bordered" minRows={3} maxLength={TRAINER_LIMITS.experience} value={pf.experience}
                             onValueChange={(v) => setPf({ ...pf, experience: v })} description={`${pf.experience.length}/${TRAINER_LIMITS.experience}`} />
-                        <p className="text-xs text-default-500">El DNI y el email no se cambian desde acÃ¡.</p>
+                        <p className="text-xs text-default-500">El DNI y el email no se cambian desde acá.</p>
                         {pfError && <p role="alert" className="text-sm text-danger">{pfError}</p>}
                     </ModalBody>
                     <ModalFooter>

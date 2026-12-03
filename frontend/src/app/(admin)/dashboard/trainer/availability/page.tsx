@@ -4,7 +4,7 @@
 // Horas en punto; una franja puede cruzar la medianoche. La comisión la define la
 // administración: acá se ve en solo lectura junto con el precio final que paga el cliente.
 import {
-    Autocomplete, AutocompleteItem, Button, Checkbox, CheckboxGroup, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
+    Autocomplete, AutocompleteItem, Button, Checkbox, Radio, RadioGroup, CheckboxGroup, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
     Spinner, TableBody, TableCell, TableColumn, TableHeader, TableRow, useDisclosure,
 } from "@heroui/react";
 import { Select, SelectItem } from "@heroui/select";
@@ -279,15 +279,17 @@ export default function TrainerAvailabilityPage() {
                         </CheckboxGroup>
 
                         <div className="grid gap-3 sm:grid-cols-[1fr,200px]">
-                            <CheckboxGroup label="¿Cuántas horas dura la clase?" orientation="horizontal" size="sm"
-                                value={form.durations}
-                                onValueChange={(d) => set("durations", d)}
+                            <RadioGroup label="¿Cuánto dura la clase?" orientation="horizontal" size="sm"
+                                value={form.durations.length === 1 ? form.durations[0] : ""}
+                                onValueChange={(d) => set("durations", d ? [d] : [])}
                                 isInvalid={!!errors.durations} errorMessage={errors.durations}
-                                description="Podés ofrecer más de una (ej. 1 h o 1 h y media): el alumno elige al reservar.">
+                                description={form.durations.length > 1
+                                    ? "Esta franja tenía varias duraciones: ahora se elige una sola."
+                                    : "Una sola duración por franja: todas las clases de esta franja duran lo mismo."}>
                                 {offeredDurations.map((m) => String(m)).map((h) => (
-                                    <Checkbox key={h} value={h}>{durationLabel(Number(h))}</Checkbox>
+                                    <Radio key={h} value={h}>{durationLabel(Number(h))}</Radio>
                                 ))}
-                            </CheckboxGroup>
+                            </RadioGroup>
                             <Input type="number" label="Alumnos por clase" variant="bordered" min={1} max={50} isRequired
                                 value={form.maxStudents}
                                 onValueChange={(v) => set("maxStudents", v.replace(/\D/g, "").slice(0, 2))}

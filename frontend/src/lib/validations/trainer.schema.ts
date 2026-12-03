@@ -20,7 +20,9 @@ export function trainerSlotSchema(slotMinutes: number) {
         startTime: hour,
         endTime: hour,
         location: z.string().trim().min(1, 'Indicá dónde se da la clase').max(TRAINER_LIMITS.location, `Hasta ${TRAINER_LIMITS.location} caracteres`),
-        durations: z.array(z.number().int().min(30).max(360).refine((m) => m % 30 === 0, 'Duración de a media hora')).min(1, 'Elegí cuánto dura la clase')
+        // Una sola duración por franja (migración 078)
+        durations: z.array(z.number().int().min(30).max(360).refine((m) => m % 30 === 0, 'Duración de a media hora'))
+            .min(1, 'Elegí cuánto dura la clase').max(1, 'Elegí una sola duración')
             .refine((d) => d.every((m) => m <= slotMinutes), `Una clase no puede durar más que la franja (${durationLabel(slotMinutes)})`),
         maxStudents: z.number({ invalid_type_error: 'Cargá cuántos alumnos' }).int().min(1, 'Entre 1 y 50 alumnos').max(50, 'Entre 1 y 50 alumnos'),
         rateIndividual: rate,

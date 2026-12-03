@@ -283,7 +283,7 @@ Relación clave:
 ### Cambio (migración 072): duración y cupo se definen en cada franja
 
 - Reemplaza lo de la 070 (por deporte). En cada **franja** de Disponibilidad, el entrenador elige **cuántas horas
-  dura la clase** (una o varias opciones, ej. 1 h o 2 h; ninguna más larga que la franja) y **cuántos alumnos
+  dura la clase** (una sola opción desde la 078; no más larga que la franja) y **cuántos alumnos
   permite** (1 = individual; 2 a 50 = grupal). Vale para todos los deportes de esa franja.
 - La **tarifa grupal** se pide solo si la franja es grupal; en una franja individual no existe.
 - El perfil del entrenador vuelve a tener solo la lista de deportes. El admin general la puede cambiar desde el detalle.
@@ -294,7 +294,7 @@ Relación clave:
 
 - Reemplaza lo de horas de la 072. La duración de una clase se guarda en **minutos**: 30 min, 1 h, 1 h y media,
   2 h, 2 h y media … hasta 6 h (`trainer_classes.minutes`, `recurring_classes.minutes`, `trainer_slots.duration_minutes`).
-  El entrenador elige varias por franja; ninguna puede ser más larga que la franja.
+  El entrenador elige **una sola** por franja (migración 078); no puede ser más larga que la franja.
 - Las franjas empiezan y terminan en punto o y media (:00 / :30). Los inicios de clase se ofrecen cada 30 min dentro de la franja.
 - Precio de una clase = tarifa por hora × minutos / 60, redondeado: `base = round(tarifa × minutos / 60)`,
   `comisión = round(base × % / 100)`. (Corrige la línea "× horas" de Etapa 2.)
@@ -324,3 +324,12 @@ Relación clave:
 - Solo se puede elegir un complejo **activo**. Si un complejo ya elegido se desactiva, la franja lo conserva; si se
   borra, la franja queda con el último texto como "Otro lugar".
 - El complejo no tiene que aprobar nada ni se entera.
+
+### Cambio (migración 078): una sola duración por franja
+
+- Reemplaza "varias por franja" (072/074). En Disponibilidad la duración se elige con opciones de selección única
+  (30 min a 6 h, de a media hora, sin pasar el largo de la franja). Todas las clases de esa franja duran lo mismo.
+- La base lo exige (trigger `trainer_slot_single_duration`) al crear una franja o al cambiar su duración.
+- Las franjas viejas con varias duraciones se conservan hasta que el entrenador las edite: al abrirlas no queda
+  ninguna marcada y tiene que elegir una. Las fechas sin pagar de clases fijas con la duración que deja de
+  ofrecerse se cancelan solas (E23), como cualquier cambio de duración.

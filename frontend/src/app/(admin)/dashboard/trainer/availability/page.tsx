@@ -46,7 +46,7 @@ function venueLocation(v: Pick<Venue, "name" | "address" | "city">): string {
     return (where ? `${v.name} — ${where}` : v.name).slice(0, TRAINER_LIMITS.location);
 }
 
-const EMPTY: SlotForm = { id: null, dayOfWeek: 0, startTime: "18:00", endTime: "20:00", location: "", rateIndividual: null, rateGroup: null, durations: ["1"], maxStudents: "1", sportIds: [] };
+const EMPTY: SlotForm = { id: null, dayOfWeek: 0, startTime: "18:00", endTime: "20:00", location: "", rateIndividual: null, rateGroup: null, durations: ["60"], maxStudents: "1", sportIds: [] };
 
 export default function TrainerAvailabilityPage() {
     const { data: panel, isLoading } = useMyTrainerPanel();
@@ -75,6 +75,7 @@ export default function TrainerAvailabilityPage() {
     const needsGroup = Number.isInteger(maxStudentsNum) && maxStudentsNum > 1;
     // Minutos que dura la franja (para ofrecer solo duraciones que entran)
     const slotMinutesNow = slotMinutes({ startTime: form.startTime, endTime: form.endTime });
+    const offeredDurations = DURATION_OPTIONS.filter((m) => m <= slotMinutesNow);
 
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (!panel) return <p className="text-sm text-danger">No pudimos cargar tu disponibilidad. Probá recargar la página.</p>;
@@ -119,7 +120,9 @@ export default function TrainerAvailabilityPage() {
     const onSave = () => {
         const parsed = trainerSlotSchema(slotMinutesNow).safeParse({
             ...form,
-            durations: form.durations.map(Number),
+            // Solo las duraciones que se ven en pantalla: una que dejó de entrar en la franja
+            // (o un valor viejo) queda oculta y no tiene que bloquear el guardado
+            durations: form.durations.map(Number).filter((m) => offeredDurations.includes(m)),
             maxStudents: form.maxStudents.trim() === "" ? NaN : Number(form.maxStudents),
             rateGroup: needsGroup ? form.rateGroup : null,
         });
@@ -281,7 +284,7 @@ export default function TrainerAvailabilityPage() {
                                 onValueChange={(d) => set("durations", d)}
                                 isInvalid={!!errors.durations} errorMessage={errors.durations}
                                 description="Podés ofrecer más de una (ej. 1 h o 1 h y media): el alumno elige al reservar.">
-                                {DURATION_OPTIONS.filter((m) => m <= slotMinutesNow).map((m) => String(m)).map((h) => (
+                                {offeredDurations.map((m) => String(m)).map((h) => (
                                     <Checkbox key={h} value={h}>{durationLabel(Number(h))}</Checkbox>
                                 ))}
                             </CheckboxGroup>

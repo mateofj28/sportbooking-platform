@@ -82,7 +82,7 @@ Relación clave:
 
 - Backend NestJS + Prisma/Postgres (Railway). Frontend Next.js + HeroUI (Vercel).
 - Verificar build antes de commitear: backend `npx nest build`, frontend `npx next build`.
-- Commit + push a `main` por cada cambio.
+- Commit + push a `main` por cada cambio, **a los dos remotos** (`origin` y `sportarg`). Ver `git-push.md`.
 
 ## Administradores que reservan como clientes
 

@@ -30,6 +30,8 @@ export interface TrainerSlot {
     startTime: string
     endTime: string
     location: string
+    /** Complejo registrado donde se da la clase (migración 077); null = otro lugar escrito a mano. */
+    venueId: string | null
     rateIndividual: number
     rateGroup: number | null
     /** Lo define el admin general; el entrenador lo ve en solo lectura. */
@@ -123,6 +125,8 @@ export interface SlotInput {
     startTime: string
     endTime: string
     location: string
+    /** Con complejo, la base arma el lugar con sus datos (location se ignora). */
+    venueId: string | null
     rateIndividual: number
     rateGroup: number | null
     durations: number[]
@@ -134,7 +138,7 @@ export function useSaveTrainerSlot() {
     return useTrainerMutation<SlotInput>('trainer_save_slot', (v) => ({
         p_id: v.id, p_day: v.dayOfWeek, p_start: v.startTime, p_end: v.endTime, p_location: v.location,
         p_rate_individual: v.rateIndividual, p_rate_group: v.rateGroup, p_sport_ids: v.sportIds,
-        p_durations: v.durations, p_max_students: v.maxStudents,
+        p_durations: v.durations, p_max_students: v.maxStudents, p_venue_id: v.venueId,
     }))
 }
 

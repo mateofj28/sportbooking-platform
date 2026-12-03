@@ -39,7 +39,8 @@ interface SlotForm {
 /** Opción "escribir el lugar a mano" del selector de lugar. */
 const OTHER_PLACE = "__other__";
 
-/** Texto del lugar cuando se elige un complejo registrado: "Nombre — dirección, municipio" (máx. 200). */
+/** Vista previa del lugar de un complejo: "Nombre — dirección, municipio" (máx. 200).
+ *  El texto que se guarda lo arma la base (venue_place_label, migración 077) y se actualiza si el complejo cambia. */
 function venueLocation(v: Pick<Venue, "name" | "address" | "city">): string {
     const where = [v.address, v.city].filter(Boolean).join(", ");
     return (where ? `${v.name} — ${where}` : v.name).slice(0, TRAINER_LIMITS.location);
@@ -61,10 +62,13 @@ export default function TrainerAvailabilityPage() {
     const { data: venueList } = useVenues();
     const venues = useMemo(() => venueList ?? [], [venueList]);
     const [placeKey, setPlaceKey] = useState<string | null>(null);
+    // Complejo vinculado a la franja que se edita pero que ya no está activo (no aparece en la lista)
+    const [keptVenue, setKeptVenue] = useState<{ id: string; label: string } | null>(null);
     const placeOptions = useMemo(() => [
         { key: OTHER_PLACE, label: "Otro lugar (escribirlo)", detail: "" },
+        ...(keptVenue ? [{ key: keptVenue.id, label: keptVenue.label, detail: "Complejo no disponible para franjas nuevas" }] : []),
         ...venues.map((v) => ({ key: v.id, label: v.name, detail: [v.address, v.city].filter(Boolean).join(", ") })),
-    ], [venues]);
+    ], [venues, keptVenue]);
 
     const slots = useMemo(() => sortSlots(panel?.slots ?? []), [panel]);
     const maxStudentsNum = Number(form.maxStudents);
@@ -80,10 +84,10 @@ export default function TrainerAvailabilityPage() {
         setPlaceKey(key);
         if (key === OTHER_PLACE) {
             // Si venía de un complejo, se limpia para que escriba el suyo
-            if (venues.some((v) => venueLocation(v) === form.location)) set("location", "");
+            if (placeKey && placeKey !== OTHER_PLACE) set("location", "");
         } else if (key) {
             const v = venues.find((x) => x.id === key);
-            if (v) set("location", venueLocation(v));
+            set("location", v ? venueLocation(v) : (keptVenue?.id === key ? keptVenue.label : ""));
         } else {
             set("location", "");
         }
@@ -92,6 +96,7 @@ export default function TrainerAvailabilityPage() {
     const openNew = () => {
         setEditing(null);
         setPlaceKey(null);
+        setKeptVenue(null);
         setForm({ ...EMPTY, sportIds: panel.sports.length === 1 ? [panel.sports[0].id] : [] });
         setErrors({});
         modal.onOpen();
@@ -103,8 +108,10 @@ export default function TrainerAvailabilityPage() {
             rateIndividual: s.rateIndividual, rateGroup: s.rateGroup, durations: s.durations.map(String), maxStudents: String(s.maxStudents),
             sportIds: s.sports.map((x) => x.id),
         });
-        // Si el lugar guardado es el de un complejo, se muestra elegido; si no, como "Otro lugar"
-        setPlaceKey(venues.find((v) => venueLocation(v) === s.location)?.id ?? OTHER_PLACE);
+        // Franja vinculada a un complejo: se muestra elegido. Si el complejo ya no está activo,
+        // se ofrece igual para no cambiarlo en silencio. Sin complejo: "Otro lugar".
+        setKeptVenue(s.venueId && !venues.some((v) => v.id === s.venueId) ? { id: s.venueId, label: s.location } : null);
+        setPlaceKey(s.venueId ?? OTHER_PLACE);
         setErrors({});
         modal.onOpen();
     };
@@ -123,7 +130,8 @@ export default function TrainerAvailabilityPage() {
             return;
         }
         setErrors({});
-        save.mutate({ ...parsed.data, id: form.id, rateGroup: parsed.data.rateGroup ?? null }, {
+        const venueId = placeKey && placeKey !== OTHER_PLACE ? placeKey : null;
+        save.mutate({ ...parsed.data, id: form.id, rateGroup: parsed.data.rateGroup ?? null, venueId }, {
             onSuccess: () => { modal.onClose(); addToast(form.id ? "Franja actualizada" : "Franja agregada"); },
             onError: (e) => addToast(e.message),
         });

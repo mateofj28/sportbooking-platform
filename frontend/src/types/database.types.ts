@@ -1498,6 +1498,7 @@ export type Database = {
           start_time: string
           trainer_id: string
           updated_at: string
+          venue_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1515,6 +1516,7 @@ export type Database = {
           start_time: string
           trainer_id: string
           updated_at?: string
+          venue_id?: string | null
         }
         Update: {
           commission_percent?: number
@@ -1531,6 +1533,7 @@ export type Database = {
           start_time?: string
           trainer_id?: string
           updated_at?: string
+          venue_id?: string | null
         }
         Relationships: [
           {
@@ -1539,6 +1542,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "trainers"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "trainer_slots_venue_id_fkey"
+            columns: ["venue_id"]
+            isOneToOne: false
+            referencedRelation: "venues"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2621,6 +2631,7 @@ export type Database = {
           p_rate_individual: number
           p_sport_ids: string[]
           p_start: string
+          p_venue_id?: string
         }
         Returns: Json
       }
@@ -2659,6 +2670,10 @@ export type Database = {
       venue_balance_info: {
         Args: { p_venue: string }
         Returns: Record<string, unknown>
+      }
+      venue_place_label: {
+        Args: { p_address: string; p_city: string; p_name: string }
+        Returns: string
       }
       venue_wallet: {
         Args: {

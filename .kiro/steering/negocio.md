@@ -317,6 +317,10 @@ Relación clave:
 
 - Al crear o editar una franja (Disponibilidad), el entrenador elige **dónde da la clase** en un buscador con los
   complejos activos registrados, o **"Otro lugar"** para escribirlo a mano (hasta 200 caracteres).
-- Elegir un complejo guarda el texto `Nombre — dirección, municipio` en `trainer_slots.location` (mismo campo de
-  siempre, sin cambios en la base). Al editar, si ese texto coincide con un complejo, aparece elegido; si no,
-  como "Otro lugar". El complejo no tiene que aprobar nada ni se entera.
+- La franja queda **vinculada al complejo** (`trainer_slots.venue_id`, migración 077). El texto del lugar
+  (`location`, `Nombre — dirección, municipio`) lo arma la base y **se actualiza solo** si el complejo cambia de
+  nombre, dirección o municipio; las fechas sin pagar de clases fijas toman el lugar nuevo (E23). Las clases ya
+  pagadas conservan el lugar con el que se reservaron.
+- Solo se puede elegir un complejo **activo**. Si un complejo ya elegido se desactiva, la franja lo conserva; si se
+  borra, la franja queda con el último texto como "Otro lugar".
+- El complejo no tiene que aprobar nada ni se entera.

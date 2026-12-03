@@ -32,6 +32,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alt_text: string
           created_at?: string
@@ -91,6 +92,7 @@ export type Database = {
           name: string
           province_code: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           code: string
@@ -118,6 +120,7 @@ export type Database = {
           start_datetime: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -172,6 +175,7 @@ export type Database = {
           old_total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           changed_at?: string
@@ -238,6 +242,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           base_price?: number
           cancellation_reason?: string | null
@@ -346,17 +351,18 @@ export type Database = {
       business_totals_audit: {
         Row: {
           checked_at: string
-          drift: Json
+          drift: NonNullable<Json>
           id: number
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
-          drift: Json
+          drift: NonNullable<Json>
           id?: never
         }
         Update: {
           checked_at?: string
-          drift?: Json
+          drift?: NonNullable<Json>
           id?: never
         }
         Relationships: []
@@ -374,6 +380,7 @@ export type Database = {
           slot: number
           spent_net: number
         }
+        ComputedFields: never
         Insert: {
           collected?: number
           commission?: number
@@ -414,6 +421,7 @@ export type Database = {
           old_total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancelled?: boolean
           changed_at?: string
@@ -485,6 +493,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           base_price: number
           cancellation_reason?: string | null
@@ -601,6 +610,7 @@ export type Database = {
           updated_at: string
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number | null
           created_at?: string
@@ -657,6 +667,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           notification_id: string
@@ -707,6 +718,7 @@ export type Database = {
           type: Database["public"]["Enums"]["notification_type"]
           venue_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_only?: boolean
           body: string
@@ -771,6 +783,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -823,6 +836,7 @@ export type Database = {
           updated_at: string
           venue_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -878,6 +892,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -961,6 +976,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1056,6 +1072,7 @@ export type Database = {
           open_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           close_time: string
           created_at?: string
@@ -1098,6 +1115,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billing_type?: Database["public"]["Enums"]["billing_type"]
           classes_enabled?: boolean
@@ -1131,6 +1149,7 @@ export type Database = {
           start_date: string
           trainer_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -1177,6 +1196,7 @@ export type Database = {
           trainer_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cancellation_reason?: string | null
           cancelled_at?: string | null
@@ -1265,6 +1285,7 @@ export type Database = {
           settlement_id: string | null
           trainer_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           class_booking_id?: string | null
@@ -1311,61 +1332,6 @@ export type Database = {
           },
         ]
       }
-      trainer_messages: {
-        Row: {
-          batch_id: string | null
-          body: string
-          created_at: string
-          edited_at: string | null
-          id: string
-          seen_at: string | null
-          student_id: string
-          trainer_id: string
-        }
-        Insert: {
-          batch_id?: string | null
-          body: string
-          created_at?: string
-          edited_at?: string | null
-          id?: string
-          seen_at?: string | null
-          student_id: string
-          trainer_id: string
-        }
-        Update: {
-          batch_id?: string | null
-          body?: string
-          created_at?: string
-          edited_at?: string | null
-          id?: string
-          seen_at?: string | null
-          student_id?: string
-          trainer_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "trainer_messages_student_id_fkey"
-            columns: ["student_id"]
-            isOneToOne: false
-            referencedRelation: "profile_directory"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "trainer_messages_student_id_fkey"
-            columns: ["student_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "trainer_messages_trainer_id_fkey"
-            columns: ["trainer_id"]
-            isOneToOne: false
-            referencedRelation: "trainers"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
       trainer_payout_requests: {
         Row: {
           amount: number
@@ -1378,6 +1344,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payout_request_status"]
           trainer_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           id?: string
@@ -1441,6 +1408,7 @@ export type Database = {
           trainer_id: string
           transfer_ref: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1488,6 +1456,7 @@ export type Database = {
           slot_id: string
           sport_id: string
         }
+        ComputedFields: never
         Insert: {
           slot_id: string
           sport_id: string
@@ -1530,6 +1499,7 @@ export type Database = {
           trainer_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commission_percent?: number
           created_at?: string
@@ -1577,6 +1547,7 @@ export type Database = {
           sport_id: string
           trainer_id: string
         }
+        ComputedFields: never
         Insert: {
           sport_id: string
           trainer_id: string
@@ -1615,6 +1586,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           created_at?: string
@@ -1683,6 +1655,7 @@ export type Database = {
           settlement_id: string | null
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           booking_id?: string | null
@@ -1744,6 +1717,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payout_request_status"]
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           id?: string
@@ -1824,6 +1798,7 @@ export type Database = {
           transfer_ref: string | null
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1873,6 +1848,7 @@ export type Database = {
           sport_id: string
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           sport_id: string
           venue_id: string
@@ -1919,6 +1895,7 @@ export type Database = {
           state: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           amenities?: string[]
@@ -1983,6 +1960,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance_after: number
@@ -2060,6 +2038,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           updated_at?: string
@@ -2096,6 +2075,7 @@ export type Database = {
           id: string | null
           last_name: string | null
         }
+        ComputedFields: never
         Insert: {
           email?: string | null
           first_name?: string | null
@@ -2112,7 +2092,10 @@ export type Database = {
       }
     }
     Functions: {
-      admin_balances_summary: { Args: never; Returns: Json }
+      admin_balances_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_classes: {
         Args: {
           p_from?: string
@@ -2140,7 +2123,10 @@ export type Database = {
         Args: { p_dni?: string; p_email?: string }
         Returns: Json
       }
-      admin_payout_pending_count: { Args: never; Returns: number }
+      admin_payout_pending_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_payout_requests: { Args: { p_venue?: string }; Returns: Json }
       admin_points_users: {
         Args: { p_page?: number; p_search?: string; p_size?: number }
@@ -2235,7 +2221,7 @@ export type Database = {
       ar_day_start: { Args: { p_day: string }; Returns: string }
       ar_midnight_utc: { Args: { date_str: string }; Returns: string }
       ar_month: { Args: { p_ts: string }; Returns: string }
-      ar_province_codes: { Args: never; Returns: string[] }
+      ar_province_codes: { Args: Record<PropertyKey, never>; Returns: string[] }
       ar_province_name: { Args: { p_code: string }; Returns: string }
       book_class: {
         Args: {
@@ -2284,8 +2270,11 @@ export type Database = {
         }
         Returns: undefined
       }
-      bt_slot: { Args: never; Returns: number }
-      business_totals_verify: { Args: never; Returns: Json }
+      bt_slot: { Args: Record<PropertyKey, never>; Returns: number }
+      business_totals_verify: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       calculate_price: {
         Args: { p_facility_id: string; p_start_datetime: string }
         Returns: Json
@@ -2306,8 +2295,11 @@ export type Database = {
         Args: { p_by: string; p_class: string; p_reason: string }
         Returns: Json
       }
-      cancel_unpaid_class_bookings: { Args: never; Returns: Json }
-      claim_class_reminders: { Args: never; Returns: Json }
+      cancel_unpaid_class_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      claim_class_reminders: { Args: Record<PropertyKey, never>; Returns: Json }
       class_actor_role: {
         Args: { p_by: string; p_owner: string; p_trainer: string }
         Returns: string
@@ -2362,8 +2354,14 @@ export type Database = {
         Args: { p_by: string; p_class: string }
         Returns: undefined
       }
-      complete_past_bookings: { Args: never; Returns: number }
-      complete_past_classes: { Args: never; Returns: number }
+      complete_past_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      complete_past_classes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       create_booking_paid: {
         Args: {
           p_by: string
@@ -2423,8 +2421,8 @@ export type Database = {
         Args: { p_date?: string; p_sport_id?: string; p_venue_id?: string }
         Returns: Json
       }
-      get_my_role: { Args: never; Returns: string }
-      get_my_venue_id: { Args: never; Returns: string }
+      get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
+      get_my_venue_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_stats: {
         Args: {
           p_from?: string
@@ -2446,26 +2444,24 @@ export type Database = {
         }
         Returns: Json
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_admin_or_venue_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_admin_or_venue_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_facility_bookable: {
         Args: { p_facility_id: string }
         Returns: boolean
       }
-      is_venue_admin: { Args: never; Returns: boolean }
+      is_venue_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       lock_trainer_payouts: { Args: { p_trainer: string }; Returns: undefined }
       lock_venue_payouts: { Args: { p_venue: string }; Returns: undefined }
-      mark_trainer_messages_seen: { Args: never; Returns: number }
-      my_booking_stats: { Args: never; Returns: Json }
+      my_booking_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       my_class_bookings: {
         Args: { p_page?: number; p_scope?: string; p_size?: number }
         Returns: Json
       }
-      my_recurring_classes: { Args: never; Returns: Json }
-      my_trainer_messages: {
-        Args: { p_limit?: number; p_offset?: number }
-        Returns: Json
-      }
+      my_recurring_classes: { Args: Record<PropertyKey, never>; Returns: Json }
       my_wallet_history: {
         Args: {
           p_from?: string
@@ -2550,7 +2546,7 @@ export type Database = {
       }
       request_trainer_payout: { Args: { p_amount?: number }; Returns: Json }
       request_venue_payout: { Args: { p_amount?: number }; Returns: Json }
-      require_trainer: { Args: never; Returns: string }
+      require_trainer: { Args: Record<PropertyKey, never>; Returns: string }
       search_trainers: {
         Args: {
           p_dow?: number
@@ -2562,15 +2558,7 @@ export type Database = {
         }
         Returns: Json
       }
-      send_trainer_message: {
-        Args: { p_body: string; p_student: string; p_trainer: string }
-        Returns: Json
-      }
-      send_trainer_message_all: {
-        Args: { p_body: string; p_trainer: string }
-        Returns: Json
-      }
-      server_now: { Args: never; Returns: string }
+      server_now: { Args: Record<PropertyKey, never>; Returns: string }
       set_user_role: {
         Args: { p_role: string; p_user_id: string; p_venue_id?: string }
         Returns: Json
@@ -2601,30 +2589,17 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       trainer_delete_block: { Args: { p_id: string }; Returns: Json }
-      trainer_delete_message: { Args: { p_id: string }; Returns: undefined }
       trainer_delete_slot: { Args: { p_id: string }; Returns: Json }
-      trainer_edit_message: {
-        Args: { p_body: string; p_id: string }
-        Returns: undefined
-      }
       trainer_final_rate: {
         Args: { p_percent: number; p_rate: number }
         Returns: number
       }
       trainer_is_public: { Args: { p_trainer: string }; Returns: boolean }
-      trainer_is_student: {
-        Args: { p_student: string; p_trainer: string }
-        Returns: boolean
-      }
-      trainer_message_check: {
-        Args: { p_body: string; p_trainer: string }
-        Returns: string
-      }
       trainer_my_classes: {
         Args: { p_page?: number; p_scope?: string; p_size?: number }
         Returns: Json
       }
-      trainer_my_panel: { Args: never; Returns: Json }
+      trainer_my_panel: { Args: Record<PropertyKey, never>; Returns: Json }
       trainer_panel_json: {
         Args: { p_trainer: string; p_with_commission: boolean }
         Returns: Json
@@ -2661,7 +2636,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      trainer_student_messages: { Args: { p_student: string }; Returns: Json }
       trainer_students: { Args: { p_search?: string }; Returns: Json }
       trainer_upsert_profile: {
         Args: { p_bio: string; p_experience: string; p_sport_ids: string[] }

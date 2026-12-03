@@ -209,7 +209,7 @@ Relación clave:
 - Dinero: mismos movimientos de billetera que las canchas (`BOOKING_PAYMENT` / `BOOKING_REFUND`) con
   `class_booking_id`; los totales de Balances siguen cuadrando. Hasta la Etapa 4 (pago a entrenadores), lo cobrado
   por clases jugadas figura en Balances como "gastado no jugado".
-- El entrenador ve sus alumnos (sin DNI ni teléfono) y su tarifa; el admin general ve todo (email, comisión, total).
+- El entrenador ve sus alumnos (con teléfono, sin DNI ni email; ver "Cambio (migración 076)") y su tarifa; el admin general ve todo (email, comisión, total).
   El admin de sede no ve nada.
 
 ### Etapa 3: clases fijas y cambios del entrenador
@@ -300,3 +300,15 @@ Relación clave:
   `comisión = round(base × % / 100)`. (Corrige la línea "× horas" de Etapa 2.)
 - Las clases ya reservadas se convirtieron (1 h → 60 min, 2 h → 120 min) sin cambiar precio ni horario.
 - Textos: `durationLabel(min)` en `lib/trainers.ts` y `fmt_duration` en la base.
+
+### Cambio (migración 076): el entrenador escribe a sus alumnos por WhatsApp
+
+- Reemplaza los mensajes guardados en la app (075: tabla, pantalla `/mensajes`, email). Spec `.kiro/specs/alumnos-mensajes`.
+- **Alumno** = al menos una clase de ese entrenador pagada, no cancelada y ya terminada. En Entrenador → **Alumnos**
+  (`trainer_students`) ve nombre, foto, **teléfono**, clases completadas y última clase. Nunca DNI ni email.
+  El teléfono del alumno lo ve solo su entrenador (y el admin general, como siempre); el admin de sede no.
+- El botón **WhatsApp** abre `wa.me` con el chat del alumno y el texto escrito (opcional, hasta 500 caracteres,
+  `lib/whatsapp.ts`). Lo envía el entrenador desde su propio WhatsApp: **la app no envía ni guarda nada**, no hay
+  aviso dentro de la app ni email, y **no tiene costo**. En Argentina se agrega el `9` después del `54` si falta.
+- No hay "mensaje a todos" (cada link abre un solo chat). Si algún día se quiere enviar desde la app, hay que usar
+  la API oficial de WhatsApp Business (Meta cobra por mensaje iniciado por la empresa y exige plantillas aprobadas).

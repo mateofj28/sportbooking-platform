@@ -44,6 +44,8 @@ export interface PublicSlot {
     startTime: string
     endTime: string
     location: string
+    /** Complejo registrado donde se da la clase (migración 077); null = otro lugar. */
+    venueId: string | null
     finalIndividual: number
     finalGroup: number | null
     durations: number[]

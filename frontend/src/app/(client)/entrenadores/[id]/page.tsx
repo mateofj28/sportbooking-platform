@@ -17,6 +17,7 @@ import { InsufficientBalance } from "@/components/shared/insufficient-balance";
 import { Credits } from "@/components/trainer/credits";
 import { useBookClass, useBookClassSeries, usePublicTrainer, useTrainerAvailability, type ClassOption, type ClassPayMode } from "@/hooks/use-classes";
 import { RecurringPayModal } from "@/components/shared/recurring-pay-modal";
+import { VenueProfileModal } from "@/components/shared/venue-profile-modal";
 import { useMyBalance } from "@/hooks/use-wallet";
 import { todayAr } from "@/lib/ads";
 import { formatDateAr, formatTimeAr } from "@/lib/datetime";
@@ -51,6 +52,8 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
     const series = useBookClassSeries();
     const seriesModal = useDisclosure();
     const [seriesError, setSeriesError] = useState<string | null>(null);
+    // Perfil del complejo de una franja (si la franja está en un complejo registrado)
+    const [venueId, setVenueId] = useState<string | null>(null);
 
     const sport = t?.sports.find((s) => s.id === sportId) ?? null;
 
@@ -186,7 +189,16 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                         <ul className="space-y-1 text-sm text-default-500">
                                             <li className="flex items-start gap-1.5">
                                                 <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                                                <span className="min-w-0 break-words">{s.location}</span>
+                                                {s.venueId ? (
+                                                    // Complejo registrado: abre su perfil
+                                                    <button type="button" onClick={() => setVenueId(s.venueId)}
+                                                        className="min-w-0 break-words text-left text-primary underline-offset-2 hover:underline"
+                                                        aria-label={`Ver el complejo: ${s.location}`}>
+                                                        {s.location}
+                                                    </button>
+                                                ) : (
+                                                        <span className="min-w-0 break-words">{s.location}</span>
+                                                )}
                                             </li>
                                             <li className="flex items-center gap-1.5">
                                                 <ClockIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -344,6 +356,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                     </ModalFooter>
                 </ModalContent>
             </Modal>
+            <VenueProfileModal venueId={venueId} onClose={() => setVenueId(null)} />
             {picked && (
                 <RecurringPayModal
                     isOpen={seriesModal.isOpen}

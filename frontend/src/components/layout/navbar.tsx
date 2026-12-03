@@ -16,6 +16,7 @@ import {
     Popover,
     PopoverTrigger,
     PopoverContent,
+    useDisclosure,
 } from "@heroui/react";
 import { useState } from "react";
 import NextLink from "next/link";
@@ -25,7 +26,7 @@ import { useSidebarStore } from "@/stores/sidebar-store";
 import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { NotificationBell } from "@/components/layout/notification-bell";
-import { BottomNav } from "@/components/layout/bottom-nav";
+import { MobileDrawer } from "@/components/layout/mobile-drawer";
 import { groupedSections } from "@/lib/navigation";
 import { ArrowRightStartOnRectangleIcon, Bars3Icon, CalendarIcon, CheckIcon, ChevronLeftIcon, ComputerDesktopIcon, EyeIcon, MoonIcon, Squares2X2Icon, SunIcon, TrophyIcon, WalletIcon } from "@heroicons/react/24/outline";
 import { useMyBalance } from "@/hooks/use-wallet";
@@ -74,6 +75,8 @@ export function Navbar() {
     const { isDark, toggleTheme, mounted } = useTheme();
     const pathname = usePathname();
     const openSidebar = useSidebarStore((s) => s.open);
+    // Menú lateral de la vista de cliente en celular (reemplaza la barra de abajo)
+    const { isOpen: drawerOpen, onOpen: openDrawer, onClose: closeDrawer } = useDisclosure();
 
     // Dentro del panel admin, en móvil el menú lo abre un botón en el navbar
     // (arriba a la izquierda) que despliega el drawer del sidebar.
@@ -106,6 +109,16 @@ export function Navbar() {
                     >
                         <Bars3Icon className="h-6 w-6" />
                     </button>
+                    ) : isHydrated && isAuthenticated ? (
+                        <button
+                            onClick={openDrawer}
+                            aria-label="Abrir menú"
+                            aria-haspopup="dialog"
+                            aria-expanded={drawerOpen}
+                            className="flex items-center justify-center rounded-lg p-1 text-white hover:bg-white/10 sm:hidden"
+                        >
+                            <Bars3Icon className="h-6 w-6" aria-hidden="true" />
+                        </button>
                 ) : null}
                 <NavbarBrand>
                     <Link href="/" className="flex items-center gap-2 text-white">
@@ -196,7 +209,7 @@ export function Navbar() {
                             <PopoverTrigger>
                                 <Avatar
                                 as="button"
-                                // En celular (fuera del panel) está la pestaña "Perfil" de la barra de abajo
+                                        // En celular (fuera del panel) el menú está en el drawer (botón de arriba a la izquierda)
                                 className={`transition-transform ${inDashboard ? "" : "hidden sm:flex"}`}
                                 color="primary"
                                 name={`${user?.firstName} ${user?.lastName}`}
@@ -305,7 +318,7 @@ export function Navbar() {
                 )}
             </NavbarContent>
         </HeroNavbar>
-        {isHydrated && isAuthenticated && !inDashboard && <BottomNav />}
+            {isHydrated && isAuthenticated && !inDashboard && <MobileDrawer isOpen={drawerOpen} onClose={closeDrawer} />}
         </>
     );
 }

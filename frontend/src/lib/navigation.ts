@@ -1,11 +1,11 @@
 // ============================================================
 // lib/navigation.ts
 // ÚNICA lista de secciones de la vista de cliente. La leen:
-//   - celular: la barra de abajo (las de `tab`) y la hoja "Más" (las de `group`);
+//   - celular: el drawer lateral (components/layout/mobile-drawer.tsx; primero las de `tab`, después las de `group`);
 //   - computadora: el menú del avatar (las de `group`, más Mis Reservas y Mi billetera).
 //
 // Para sumar una sección (ej. "Escuela de fútbol"): poner su `href` y `available: true`.
-// Aparece sola en "Más" (celular) y en el menú del avatar (computadora).
+// Aparece sola en el drawer (celular) y en el menú del avatar (computadora).
 // Las que tienen `available: false` todavía no existen y no se muestran.
 //
 // Solo van secciones de la VISTA DE CLIENTE (lo que hace cualquier usuario: reservar, pagar, su perfil).

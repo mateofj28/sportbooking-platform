@@ -31,6 +31,8 @@ export interface TrainerCard {
     bio: string | null
     /** Precio final por hora más bajo (con comisión). */
     minPrice: number
+    /** Personas distintas que completaron al menos una clase pagada con él (migración 079). */
+    students: number
     sports: string[]
     /** 0 = lunes … 6 = domingo */
     days: number[]

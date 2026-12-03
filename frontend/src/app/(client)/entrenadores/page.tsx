@@ -5,7 +5,7 @@ import { Avatar, Button, Card, CardBody, Chip, Pagination, Spinner } from "@hero
 import { Select, SelectItem } from "@heroui/select";
 import Link from "next/link";
 import { useState } from "react";
-import { AcademicCapIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { PointsInput } from "@/components/shared/points-input";
 import { Credits } from "@/components/trainer/credits";
@@ -14,6 +14,13 @@ import { useSports } from "@/hooks/use-sports";
 import { daysLabel, WEEKDAYS } from "@/lib/trainers";
 
 const PAGE_SIZE = 12;
+const COUNT = new Intl.NumberFormat("en-US");
+
+/** 0 → "Sin alumnos todavía", 1 → "1 alumno", 1200 → "1,200 alumnos". */
+function studentsLabel(n: number): string {
+    if (n <= 0) return "Sin alumnos todavía";
+    return `${COUNT.format(n)} ${n === 1 ? "alumno" : "alumnos"}`;
+}
 const EMPTY: TrainerSearch = { sportId: null, dayOfWeek: null, minPrice: null, maxPrice: null };
 
 export default function TrainersPage() {
@@ -84,7 +91,13 @@ export default function TrainersPage() {
                                         <div className="flex flex-wrap gap-1">
                                             {t.sports.map((s) => <Chip key={s} size="sm" variant="flat">{s}</Chip>)}
                                         </div>
-                                        <p className="text-sm">Desde <Credits amount={t.minPrice} className="font-semibold" /> por hora</p>
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <p className="text-sm">Desde <Credits amount={t.minPrice} className="font-semibold" /> por hora</p>
+                                            <p className="flex items-center gap-1 text-xs text-default-500">
+                                                <UsersIcon className="h-4 w-4" aria-hidden="true" />
+                                                {studentsLabel(t.students ?? 0)}
+                                            </p>
+                                        </div>
                                     </CardBody>
                                 </Card>
                             ))}

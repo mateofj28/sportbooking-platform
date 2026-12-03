@@ -120,3 +120,11 @@ export function daysLabel(days: number[]): string {
     const d = [...new Set(days)].sort((a, b) => a - b).map((i) => short[i])
     return d.length <= 1 ? (d[0] ?? '—') : `${d.slice(0, -1).join(', ')} y ${d[d.length - 1]}`
 }
+
+const STUDENTS_COUNT = new Intl.NumberFormat('en-US')
+
+/** Alumnos que tuvo un entrenador: 0 → "Sin alumnos todavía", 1 → "1 alumno", 1200 → "1,200 alumnos". */
+export function studentsLabel(n: number): string {
+    if (n <= 0) return 'Sin alumnos todavía'
+    return `${STUDENTS_COUNT.format(n)} ${n === 1 ? 'alumno' : 'alumnos'}`
+}

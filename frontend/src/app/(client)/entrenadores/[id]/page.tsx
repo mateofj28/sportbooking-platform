@@ -11,7 +11,7 @@ import { parseDate, type CalendarDate } from "@internationalized/date";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useState } from "react";
-import { ChevronLeftIcon, ClockIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { CalendarDaysIcon, ChevronLeftIcon, ClockIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { InsufficientBalance } from "@/components/shared/insufficient-balance";
 import { Credits } from "@/components/trainer/credits";
@@ -21,7 +21,7 @@ import { useMyBalance } from "@/hooks/use-wallet";
 import { todayAr } from "@/lib/ads";
 import { formatDateAr, formatTimeAr } from "@/lib/datetime";
 import { formatPoints } from "@/lib/points";
-import { durationLabel, durationsLabel, slotRangeLabel, WEEKDAYS } from "@/lib/trainers";
+import { daysLabel, durationLabel, durationsLabel, slotRangeLabel, studentsLabel, WEEKDAYS } from "@/lib/trainers";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
@@ -98,6 +98,10 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
     };
 
     const enough = !picked || balance >= picked.total;
+    // Resumen del encabezado: días en que da clases y precio más bajo por hora
+    const days = [...new Set(t.slots.map((s) => s.dayOfWeek))];
+    const prices = t.slots.flatMap((s) => (s.finalGroup != null ? [s.finalIndividual, s.finalGroup] : [s.finalIndividual]));
+    const minPrice = prices.length > 0 ? Math.min(...prices) : null;
 
     const onSeries = (payMode: ClassPayMode) => {
         if (!picked || !sportId) return;
@@ -124,44 +128,105 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                 Entrenadores
             </Button>
 
-            <div className="mt-4 flex items-start gap-4">
-                <Avatar src={t.avatarUrl ?? undefined} name={`${t.firstName} ${t.lastName}`} className="h-16 w-16 shrink-0" />
-                <div className="min-w-0">
-                    <h1 className="text-2xl font-bold">{t.firstName} {t.lastName}</h1>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                        {t.sports.map((s) => <Chip key={s.id} size="sm" variant="flat">{s.name}</Chip>)}
+            {/* 1. Encabezado: quién es, qué enseña y los datos clave */}
+            <Card shadow="none" className="mt-3 bg-content1">
+                <CardBody className="gap-5 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+                    <Avatar src={t.avatarUrl ?? undefined} name={`${t.firstName} ${t.lastName}`} className="h-20 w-20 shrink-0 text-xl" />
+                    <div className="min-w-0 flex-1">
+                        <h1 className="text-2xl font-bold leading-tight">{t.firstName} {t.lastName}</h1>
+                        <div className="mt-2 flex flex-wrap gap-1">
+                            {t.sports.map((s) => (
+                                <Chip key={s.id} size="sm" variant="flat" color="primary" classNames={{ content: "font-medium" }}>{s.name}</Chip>
+                            ))}
+                        </div>
+                        {t.bio && <p className="mt-3 text-default-500">{t.bio}</p>}
+                        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-default-500">
+                            {days.length > 0 && (
+                                <li className="flex items-center gap-1.5">
+                                    <CalendarDaysIcon className="h-4 w-4" aria-hidden="true" />
+                                    <span className="first-letter:uppercase">{daysLabel(days)}</span>
+                                </li>
+                            )}
+                            <li className="flex items-center gap-1.5">
+                                <UsersIcon className="h-4 w-4" aria-hidden="true" />
+                                {studentsLabel(t.students ?? 0)}
+                            </li>
+                        </ul>
                     </div>
-                    {t.bio && <p className="mt-2 text-default-600">{t.bio}</p>}
-                </div>
-            </div>
+                    {minPrice != null && (
+                        <div className="border-t border-divider pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0 sm:text-right">
+                            <p className="text-xs text-default-500">Desde</p>
+                            <p className="leading-tight"><Credits amount={minPrice} className="text-2xl font-semibold" /></p>
+                            <p className="text-xs text-default-500">por hora</p>
+                        </div>
+                    )}
+                </CardBody>
+            </Card>
+
+            <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+                {/* 2. Información: se lee */}
+                <div className="min-w-0 space-y-8">
             {t.experience && (
-                <section className="mt-6">
-                    <h2 className="text-lg font-semibold">Experiencia</h2>
-                    <p className="mt-1 whitespace-pre-line text-sm text-default-600">{t.experience}</p>
+                        <section aria-labelledby="experiencia">
+                            <h2 id="experiencia" className="text-lg font-semibold">Experiencia</h2>
+                            <p className="mt-2 whitespace-pre-line text-sm leading-6 text-default-600">{t.experience}</p>
                 </section>
             )}
 
-            <section className="mt-6">
-                <h2 className="text-lg font-semibold">Horarios y precios</h2>
-                <div className="mt-2 space-y-2">
+                    <section aria-labelledby="horarios">
+                        <h2 id="horarios" className="text-lg font-semibold">Horarios y precios</h2>
+                        <ul className="mt-3 space-y-3">
                     {t.slots.map((s) => (
-                        <Card key={s.id} shadow="none" className="bg-content1">
-                            <CardBody className="gap-1 p-3 text-sm">
-                                <p className="font-semibold">{WEEKDAYS[s.dayOfWeek]} · {slotRangeLabel(s)}</p>
-                                <p className="flex items-center gap-1 text-default-500"><MapPinIcon className="h-4 w-4" />{s.location}</p>
-                                <p className="text-default-500">{s.sports.map((x) => x.name).join(", ")}</p>
-                                <p className="text-default-500">Clases de {durationsLabel(s.durations)} · {s.maxStudents > 1 ? `grupal, hasta ${s.maxStudents} alumnos` : "individual"}</p>
-                                <p>
-                                    Individual <Credits amount={s.finalIndividual} /> por hora
-                                    {s.finalGroup != null && <> · Grupal <Credits amount={s.finalGroup} /> por hora y por persona</>}
-                                </p>
-                            </CardBody>
-                        </Card>
+                        <li key={s.id}>
+                            <Card shadow="none" className="bg-content1">
+                                <CardBody className="gap-4 p-4 sm:flex-row sm:items-start sm:justify-between">
+                                    <div className="min-w-0 space-y-2">
+                                        <p className="text-xs font-medium uppercase tracking-wide text-primary">{WEEKDAYS[s.dayOfWeek]}</p>
+                                        <p className="text-base font-semibold leading-tight">{slotRangeLabel(s)}</p>
+                                        <ul className="space-y-1 text-sm text-default-500">
+                                            <li className="flex items-start gap-1.5">
+                                                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                                <span className="min-w-0 break-words">{s.location}</span>
+                                            </li>
+                                            <li className="flex items-center gap-1.5">
+                                                <ClockIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                                Clases de {durationsLabel(s.durations)}
+                                            </li>
+                                            <li className="flex items-center gap-1.5">
+                                                <UsersIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                                {s.maxStudents > 1 ? `Grupal, hasta ${s.maxStudents} alumnos` : "Individual"}
+                                            </li>
+                                        </ul>
+                                        {s.sports.length > 0 && (
+                                            <div className="flex flex-wrap gap-1 pt-1">
+                                                {s.sports.map((x) => <Chip key={x.id} size="sm" variant="flat">{x.name}</Chip>)}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="shrink-0 space-y-2 border-t border-divider pt-3 sm:border-0 sm:pt-0 sm:text-right">
+                                        <div>
+                                            <p className="text-xs text-default-500">Individual</p>
+                                            <p><Credits amount={s.finalIndividual} className="text-lg font-semibold" /><span className="text-xs text-default-500"> / hora</span></p>
+                                        </div>
+                                        {s.finalGroup != null && (
+                                            <div>
+                                                <p className="text-xs text-default-500">Grupal, por persona</p>
+                                                <p><Credits amount={s.finalGroup} className="text-lg font-semibold" /><span className="text-xs text-default-500"> / hora</span></p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </CardBody>
+                            </Card>
+                        </li>
                     ))}
-                </div>
+                        </ul>
             </section>
+                </div>
 
-            <section className="mt-8" aria-labelledby="reservar">
+                {/* 3. Reserva: la acción, fija al costado en pantallas grandes */}
+                <aside aria-labelledby="reservar" className="lg:sticky lg:top-20">
+                    <Card shadow="none" className="bg-content1">
+                        <CardBody className="p-5">
                 <h2 id="reservar" className="text-lg font-semibold">Reservar una clase</h2>
                 {t.isMe ? (
                     <p className="mt-2 text-sm text-default-500">Este es tu perfil: no podés reservarte una clase.</p>
@@ -170,7 +235,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                         <p className="mt-1 text-sm text-default-500">
                             Se reserva con 24 horas de anticipación o más y hasta {MAX_DAYS} días adelante. Podés cancelar hasta 24 horas antes y te devolvemos el 100%.
                         </p>
-                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
                             <Select label="Deporte" variant="bordered" disallowEmptySelection
                                 selectedKeys={sportId ? [sportId] : []}
                                 onSelectionChange={(k: any) => onSport(String(Array.from(k)[0]))}>
@@ -215,32 +280,40 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                         </div>
 
                         {picked && (
-                            <Card shadow="none" className="mt-4 bg-content1">
-                                <CardBody className="flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                                    <div className="text-sm">
-                                        <p className="font-semibold">{formatDateAr(picked.start)}</p>
-                                        <p className="text-default-500">{formatTimeAr(picked.start)} a {formatTimeAr(picked.end)} · {picked.location}</p>
-                                        <p className="mt-1">Total <Credits amount={picked.total} className="font-semibold" /></p>
-                                    </div>
-                                    {isAuthenticated ? (
-                                            <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
-                                                <Checkbox isSelected={weekly} onValueChange={setWeekly} size="sm">
-                                                    Repetir todas las semanas (clase fija, 8 fechas)
-                                                </Checkbox>
-                                                <Button color="primary" className="w-full sm:w-auto"
-                                                    onPress={() => { if (weekly) { setSeriesError(null); seriesModal.onOpen(); } else confirm.onOpen(); }}>
-                                                    {weekly ? "Crear clase fija" : "Reservar"}
-                                                </Button>
+                                            <div className="mt-5 space-y-4 border-t border-divider pt-5">
+                                                <div className="text-sm">
+                                                    <p className="font-semibold first-letter:uppercase">{formatDateAr(picked.start)}</p>
+                                                    <p className="text-default-500">{formatTimeAr(picked.start)} a {formatTimeAr(picked.end)}</p>
+                                                    <p className="mt-1 flex items-start gap-1.5 text-default-500">
+                                                        <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                                        <span className="min-w-0 break-words">{picked.location}</span>
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-baseline justify-between">
+                                                    <span className="text-sm text-default-500">Total</span>
+                                                    <Credits amount={picked.total} className="text-xl font-semibold" />
+                                                </div>
+                                                {isAuthenticated ? (
+                                                    <div className="flex flex-col gap-3">
+                                                        <Checkbox isSelected={weekly} onValueChange={setWeekly} size="sm">
+                                                            Repetir todas las semanas (clase fija, 8 fechas)
+                                                        </Checkbox>
+                                                        <Button color="primary" className="w-full sm:w-full"
+                                                            onPress={() => { if (weekly) { setSeriesError(null); seriesModal.onOpen(); } else confirm.onOpen(); }}>
+                                                            {weekly ? "Crear clase fija" : "Reservar"}
+                                                        </Button>
+                                                    </div>
+                                                ) : (
+                                                    <Button as={Link} href="/login" color="primary" className="w-full sm:w-full">Iniciá sesión para reservar</Button>
+                                                )}
                                             </div>
-                                    ) : (
-                                        <Button as={Link} href="/login" color="primary" className="w-full sm:w-auto">Iniciá sesión para reservar</Button>
-                                    )}
-                                </CardBody>
-                            </Card>
                         )}
                     </>
                 )}
-            </section>
+                        </CardBody>
+                    </Card>
+                </aside>
+            </div>
 
             <Modal isOpen={confirm.isOpen} onClose={confirm.onClose} placement="center" scrollBehavior="inside">
                 <ModalContent>
@@ -294,7 +367,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-screen flex-col">
             <Navbar />
-            <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">{children}</main>
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
         </div>
     );
 }

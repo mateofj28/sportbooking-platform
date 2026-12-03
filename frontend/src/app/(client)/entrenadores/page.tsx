@@ -11,16 +11,9 @@ import { PointsInput } from "@/components/shared/points-input";
 import { Credits } from "@/components/trainer/credits";
 import { useSearchTrainers, type TrainerSearch } from "@/hooks/use-classes";
 import { useSports } from "@/hooks/use-sports";
-import { daysLabel, WEEKDAYS } from "@/lib/trainers";
+import { daysLabel, studentsLabel, WEEKDAYS } from "@/lib/trainers";
 
 const PAGE_SIZE = 12;
-const COUNT = new Intl.NumberFormat("en-US");
-
-/** 0 → "Sin alumnos todavía", 1 → "1 alumno", 1200 → "1,200 alumnos". */
-function studentsLabel(n: number): string {
-    if (n <= 0) return "Sin alumnos todavía";
-    return `${COUNT.format(n)} ${n === 1 ? "alumno" : "alumnos"}`;
-}
 const EMPTY: TrainerSearch = { sportId: null, dayOfWeek: null, minPrice: null, maxPrice: null };
 
 export default function TrainersPage() {

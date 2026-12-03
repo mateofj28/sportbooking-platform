@@ -59,6 +59,8 @@ export interface PublicTrainer {
     bio: string | null
     experience: string | null
     isMe: boolean
+    /** Personas distintas que completaron al menos una clase pagada con él (migración 080). */
+    students: number
     sports: { id: string; name: string; durations: number[]; maxStudents: number }[]
     slots: PublicSlot[]
 }

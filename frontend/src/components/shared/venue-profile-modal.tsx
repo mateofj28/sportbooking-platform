@@ -8,8 +8,9 @@
 // ============================================================
 
 import { Chip, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Button, Spinner } from "@heroui/react";
-import { CheckIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import { MapPinIcon } from "@heroicons/react/24/outline";
 import { MediaImage } from "@/components/shared/media-image";
+import { amenityEmoji } from "@/lib/amenities";
 import { useVenue } from "@/hooks/use-venues";
 
 interface Props {
@@ -55,7 +56,11 @@ export function VenueProfileModal({ venueId, onClose }: Props) {
                                     <ul className="mt-2 flex flex-wrap gap-1.5">
                                         {amenities.map((a) => (
                                             <li key={a}>
-                                                <Chip size="sm" variant="flat" startContent={<CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />}>{a}</Chip>
+                                                <Chip size="sm" variant="flat"
+                                                    className="border border-default-200 bg-default-50 text-default-600"
+                                                    startContent={<span className="text-sm leading-none" aria-hidden="true">{amenityEmoji(a)}</span>}>
+                                                    {a}
+                                                </Chip>
                                             </li>
                                         ))}
                                     </ul>

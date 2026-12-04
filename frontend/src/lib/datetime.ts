@@ -79,3 +79,18 @@ export function formatDateAr(
     if (!dateStr) return "";
     return new Date(dateStr).toLocaleDateString("es-AR", { ...options, timeZone: AR_TIME_ZONE });
 }
+
+const WEEKDAYS_SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+/** Día de calendario "2026-12-05" -> { weekday: "Sáb", day: 5, month: "dic" } (para tarjetas de días). */
+export function dayParts(ymd: string): { weekday: string; day: number; month: string } {
+    const [y, mo, d] = ymd.split("-").map(Number);
+    // Fecha de calendario pura: el día de la semana no depende de la zona horaria
+    const wd = new Date(Date.UTC(y, (mo || 1) - 1, d || 1)).getUTCDay();
+    return { weekday: WEEKDAYS_SHORT[wd], day: d || 0, month: MONTHS_SHORT[(mo || 1) - 1] ?? "" };
+}
+
+/** Hora (0-23) de un instante en hora AR. Para agrupar horarios en mañana / tarde / noche. */
+export function arHourOf(dateStr: string): number {
+    return arHourMinute(dateStr).h;
+}

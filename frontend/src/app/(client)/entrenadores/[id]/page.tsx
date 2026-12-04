@@ -3,11 +3,10 @@
 // Perfil de un entrenador y reserva de una clase (Req. 5.4, 6, 7).
 // Horarios desde 24 h y hasta 30 días (hora AR); la base los calcula y vuelve a validar al reservar.
 import {
-    Avatar, Button, Card, CardBody, Checkbox, Chip, DatePicker, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
+    Avatar, Button, Card, CardBody, Checkbox, Chip, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader,
     Spinner, useDisclosure,
 } from "@heroui/react";
 import { Select, SelectItem } from "@heroui/select";
-import { parseDate, type CalendarDate } from "@internationalized/date";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useState } from "react";
@@ -15,12 +14,11 @@ import { CalendarDaysIcon, ChevronLeftIcon, ClockIcon, MapPinIcon, UsersIcon } f
 import { Navbar } from "@/components/layout/navbar";
 import { InsufficientBalance } from "@/components/shared/insufficient-balance";
 import { Credits } from "@/components/trainer/credits";
-import { useBookClass, useBookClassSeries, usePublicTrainer, useTrainerAvailability, type ClassOption, type ClassPayMode } from "@/hooks/use-classes";
+import { useBookClass, useBookClassSeries, usePublicTrainer, useTrainerAvailability, useTrainerAvailableDays, type ClassOption, type ClassPayMode } from "@/hooks/use-classes";
 import { RecurringPayModal } from "@/components/shared/recurring-pay-modal";
 import { VenueProfileModal } from "@/components/shared/venue-profile-modal";
 import { useMyBalance } from "@/hooks/use-wallet";
-import { todayAr } from "@/lib/ads";
-import { formatDateAr, formatTimeAr } from "@/lib/datetime";
+import { arHourOf, dayParts, formatDateAr, formatTimeAr } from "@/lib/datetime";
 import { formatPoints } from "@/lib/points";
 import { daysLabel, durationLabel, durationsLabel, slotRangeLabel, studentsLabel, WEEKDAYS } from "@/lib/trainers";
 import { useAuthStore } from "@/stores/auth-store";
@@ -39,9 +37,6 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
     const book = useBookClass();
     const confirm = useDisclosure();
 
-    const today = todayAr();
-    const minDate = useMemo(() => parseDate(today).add({ days: 1 }), [today]);
-    const maxDate = useMemo(() => parseDate(today).add({ days: MAX_DAYS }), [today]);
 
     const [sportId, setSportId] = useState<string | null>(null);
     const [minutes, setMinutes] = useState<number | null>(null);
@@ -56,6 +51,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
     const [venueId, setVenueId] = useState<string | null>(null);
 
     const sport = t?.sports.find((s) => s.id === sportId) ?? null;
+    const durationOptions = (sport?.durations ?? []).slice().sort((a, b) => a - b);
 
     // Primer deporte y su duración más corta por defecto (visibles y editables)
     useEffect(() => {
@@ -64,8 +60,32 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
         if (first) { setSportId(first.id); setMinutes(Math.min(...first.durations)); }
     }, [t, sportId]);
 
+    // Días con horarios libres (una sola consulta); el primero queda elegido para ver horas sin tocar nada
+    const { data: daysData, isLoading: loadingDays } = useTrainerAvailableDays(id, sportId, minutes);
+    const days = useMemo(() => daysData ?? [], [daysData]);
+    useEffect(() => {
+        if (!daysData) return;
+        if (!date || !daysData.some((d) => d.date === date)) {
+            setDate(daysData[0]?.date ?? null);
+            setPicked(null);
+        }
+    }, [daysData, date]);
+
     const { data: availability, isFetching: loadingSlots } = useTrainerAvailability(id, date, sportId, minutes);
-    const options = availability?.options ?? [];
+    const options = useMemo(() => availability?.options ?? [], [availability]);
+    // Horas agrupadas por momento del día (hora AR)
+    const dayGroups = useMemo(() => {
+        const groups = [
+            { key: "morning", label: "Mañana", items: [] as ClassOption[] },
+            { key: "afternoon", label: "Tarde", items: [] as ClassOption[] },
+            { key: "night", label: "Noche", items: [] as ClassOption[] },
+        ];
+        for (const o of options) {
+            const h = arHourOf(o.start);
+            groups[h < 12 ? 0 : h < 19 ? 1 : 2].items.push(o);
+        }
+        return groups.filter((g) => g.items.length > 0);
+    }, [options]);
 
     if (isLoading) return <Shell><div className="flex justify-center py-12"><Spinner size="lg" /></div></Shell>;
     if (error || !t) {
@@ -81,6 +101,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
         const s = t.sports.find((x) => x.id === v);
         setSportId(v);
         setMinutes(s ? Math.min(...s.durations) : null);
+        setDate(null);
         setPicked(null);
     };
 
@@ -102,7 +123,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
 
     const enough = !picked || balance >= picked.total;
     // Resumen del encabezado: días en que da clases y precio más bajo por hora
-    const days = [...new Set(t.slots.map((s) => s.dayOfWeek))];
+    const weekdays = [...new Set(t.slots.map((s) => s.dayOfWeek))];
     const prices = t.slots.flatMap((s) => (s.finalGroup != null ? [s.finalIndividual, s.finalGroup] : [s.finalIndividual]));
     const minPrice = prices.length > 0 ? Math.min(...prices) : null;
 
@@ -144,10 +165,10 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                         </div>
                         {t.bio && <p className="mt-3 text-default-500">{t.bio}</p>}
                         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-default-500">
-                            {days.length > 0 && (
+                            {weekdays.length > 0 && (
                                 <li className="flex items-center gap-1.5">
                                     <CalendarDaysIcon className="h-4 w-4" aria-hidden="true" />
-                                    <span className="first-letter:uppercase">{daysLabel(days)}</span>
+                                    <span className="first-letter:uppercase">{daysLabel(weekdays)}</span>
                                 </li>
                             )}
                             <li className="flex items-center gap-1.5">
@@ -247,49 +268,105 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                         <p className="mt-1 text-sm text-default-500">
                             Se reserva con 24 horas de anticipación o más y hasta {MAX_DAYS} días adelante. Podés cancelar hasta 24 horas antes y te devolvemos el 100%.
                         </p>
-                                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
-                            <Select label="Deporte" variant="bordered" disallowEmptySelection
-                                selectedKeys={sportId ? [sportId] : []}
-                                onSelectionChange={(k: any) => onSport(String(Array.from(k)[0]))}>
-                                {t.sports.map((s) => <SelectItem key={s.id}>{s.name}</SelectItem>)}
-                            </Select>
-                            <Select label="Duración" variant="bordered" disallowEmptySelection isDisabled={!sport}
-                                    selectedKeys={minutes ? [String(minutes)] : []}
-                                    onSelectionChange={(k: any) => { setMinutes(Number(Array.from(k)[0])); setPicked(null); }}>
-                                {(sport?.durations ?? []).slice().sort((a, b) => a - b)
-                                        .map((m) => <SelectItem key={String(m)}>{durationLabel(m)}</SelectItem>)}
-                            </Select>
-                            <DatePicker label="Día" variant="bordered"
-                                // Cast: HeroUI trae su copia de @internationalized/date (mismo runtime)
-                                minValue={minDate as any} maxValue={maxDate as any}
-                                value={date ? parseDate(date) as any : null}
-                                onChange={(v) => {
-                                    const d = (v as CalendarDate | null)?.toString() ?? null;
-                                    setDate(d && d >= minDate.toString() && d <= maxDate.toString() ? d : null);
-                                    setPicked(null);
-                                }} />
+                                        {/* Deporte y duración: solo si hay más de una opción */}
+                                        {(t.sports.length > 1 || durationOptions.length > 1) && (
+                                            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                                                {t.sports.length > 1 && (
+                                                    <Select label="Deporte" variant="bordered" disallowEmptySelection
+                                                        selectedKeys={sportId ? [sportId] : []}
+                                                        onSelectionChange={(k: any) => onSport(String(Array.from(k)[0]))}>
+                                                        {t.sports.map((s) => <SelectItem key={s.id}>{s.name}</SelectItem>)}
+                                                    </Select>
+                                                )}
+                                                {durationOptions.length > 1 && (
+                                                    <Select label="Duración" variant="bordered" disallowEmptySelection
+                                                        selectedKeys={minutes ? [String(minutes)] : []}
+                                                        onSelectionChange={(k: any) => { setMinutes(Number(Array.from(k)[0])); setDate(null); setPicked(null); }}>
+                                                        {durationOptions.map((m) => <SelectItem key={String(m)}>{durationLabel(m)}</SelectItem>)}
+                                                    </Select>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {/* 1. Días con horarios libres */}
+                                        <div className="mt-5">
+                                            <div className="flex items-baseline justify-between">
+                                                <h3 className="text-sm font-semibold">Elegí el día</h3>
+                                                {minutes && <span className="text-xs text-default-500">Clases de {durationLabel(minutes)}</span>}
+                                            </div>
+                                            {loadingDays ? (
+                                                <div className="mt-3"><Spinner size="sm" /></div>
+                                            ) : days.length === 0 ? (
+                                                <p className="mt-2 rounded-lg bg-default-100 px-3 py-3 text-sm text-default-500">
+                                                    No tiene horarios libres en los próximos {MAX_DAYS} días.
+                                                </p>
+                                            ) : (
+                                                <ul className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-2" aria-label="Días con horarios libres">
+                                                    {days.map((d) => {
+                                                        const p = dayParts(d.date);
+                                                        const active = d.date === date;
+                                                        return (
+                                                            <li key={d.date} className="shrink-0">
+                                                                <button type="button" aria-pressed={active}
+                                                                    aria-label={`${p.weekday} ${p.day} ${p.month}, ${d.slots} ${d.slots === 1 ? "horario" : "horarios"}`}
+                                                                    onClick={() => { setDate(d.date); setPicked(null); }}
+                                                                    className={`flex w-[4.5rem] flex-col items-center rounded-xl border px-2 py-2.5 ${active
+                                                                        ? "border-primary bg-primary text-white"
+                                                                        : "border-divider bg-background text-foreground hover:border-primary"}`}>
+                                                                    <span className={`text-xs ${active ? "text-white/85" : "text-default-500"}`}>{p.weekday}</span>
+                                                                    <span className={`text-xl font-semibold leading-tight ${active ? "text-white!" : ""}`}>{p.day}</span>
+                                                                    <span className={`text-xs ${active ? "text-white/85" : "text-default-500"}`}>{p.month}</span>
+                                                                    <span className={`mt-1 text-[10px] ${active ? "text-white/85" : "text-primary"}`}>
+                                                                        {d.slots} {d.slots === 1 ? "horario" : "horarios"}
+                                                                    </span>
+                                                                </button>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            )}
                         </div>
 
-                        <div className="mt-4">
-                            {!date ? (
-                                <p className="text-sm text-default-500">Elegí un día para ver los horarios libres.</p>
-                            ) : loadingSlots ? (
-                                <Spinner size="sm" />
-                            ) : options.length === 0 ? (
-                                            <p className="text-sm text-default-500">No hay horarios libres ese día para {sport?.name} de {durationsLabel(minutes ? [minutes] : [])}.</p>
-                            ) : (
-                                <div className="flex flex-wrap gap-2" role="list" aria-label="Horarios libres">
-                                    {options.map((o) => (
-                                        <Button key={o.start} role="listitem" size="sm" isDisabled={o.already}
-                                            variant={picked?.start === o.start ? "solid" : "bordered"} color="primary"
-                                            onPress={() => setPicked(o)}>
-                                            {formatTimeAr(o.start)}
-                                            {o.isGroup && <span className="text-xs">· {o.already ? "ya reservaste" : `${o.spotsLeft} ${o.spotsLeft === 1 ? "lugar" : "lugares"}`}</span>}
-                                        </Button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
+                                        {/* 2. Horas del día elegido, por momento del día */}
+                                        {date && days.length > 0 && (
+                                            <div className="mt-4">
+                                                <h3 className="text-sm font-semibold">Elegí la hora</h3>
+                                                {loadingSlots ? (
+                                                    <div className="mt-3"><Spinner size="sm" /></div>
+                                                ) : options.length === 0 ? (
+                                                        <p className="mt-2 text-sm text-default-500">Ese día ya no tiene horarios libres. Elegí otro.</p>
+                                                    ) : (
+                                                            <div className="mt-2 space-y-3">
+                                                                {dayGroups.map((g) => (
+                                                                    <div key={g.key}>
+                                                                        <p className="mb-1.5 text-xs text-default-500">{g.label}</p>
+                                                                        <ul className="grid grid-cols-3 gap-2" aria-label={`Horarios de la ${g.label.toLowerCase()}`}>
+                                                                            {g.items.map((o) => {
+                                                                                const active = picked?.start === o.start;
+                                                                                return (
+                                                                                    <li key={o.start}>
+                                                                                        <button type="button" aria-pressed={active} disabled={o.already}
+                                                                                            onClick={() => setPicked(o)}
+                                                                                            className={`flex w-full flex-col items-center rounded-lg border px-1 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${active
+                                                                                                ? "border-primary bg-primary text-white"
+                                                                                                : "border-divider bg-background text-foreground hover:border-primary"}`}>
+                                                                                            {formatTimeAr(o.start)}
+                                                                                            {o.isGroup && (
+                                                                                                <span className={`text-[10px] font-normal ${active ? "text-white/85" : "text-default-500"}`}>
+                                                                                                    {o.already ? "ya reservaste" : `${o.spotsLeft} ${o.spotsLeft === 1 ? "lugar" : "lugares"}`}
+                                                                                                </span>
+                                                                                            )}
+                                                                                        </button>
+                                                                                    </li>
+                                                                                );
+                                                                            })}
+                                                                        </ul>
+                                                                    </div>
+                                                                ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
 
                         {picked && (
                                             <div className="mt-5 space-y-4 border-t border-divider pt-5">

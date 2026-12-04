@@ -223,6 +223,25 @@ export function useTrainerAvailability(trainerId: string | null, date: string | 
     })
 }
 
+/** Día con horarios libres (hora AR, "YYYY-MM-DD") y cuántos quedan (migración 085). */
+export interface AvailableDay {
+    date: string
+    slots: number
+}
+
+/** Días de los próximos 30 con al menos un horario libre para ese deporte y duración. */
+export function useTrainerAvailableDays(trainerId: string | null, sportId: string | null, minutes: number | null) {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...CLASSES_KEY, 'available-days', trainerId, sportId, minutes, userId],
+        enabled: !!trainerId && !!sportId && !!minutes,
+        staleTime: 15_000,
+        queryFn: () => rpc<AvailableDay[]>('trainer_available_days', {
+            p_trainer: trainerId, p_sport: sportId, p_minutes: minutes,
+        }),
+    })
+}
+
 function useInvalidateClasses() {
     const queryClient = useQueryClient()
     return () => {

@@ -2612,6 +2612,10 @@ export type Database = {
         }
         Returns: Json
       }
+      trainer_available_days: {
+        Args: { p_minutes: number; p_sport: string; p_trainer: string }
+        Returns: Json
+      }
       trainer_balance_info: {
         Args: { p_trainer: string }
         Returns: Record<string, unknown>

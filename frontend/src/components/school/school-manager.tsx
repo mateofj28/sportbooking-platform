@@ -21,6 +21,7 @@ import { SchoolQuestionsTab } from "./questions-tab";
 import { SchoolAdminTab } from "./admin-tab";
 import { SchoolApplicationsTab } from "./applications-tab";
 import { SchoolStudentsTab } from "./students-tab";
+import { SchoolClassesTab } from "./classes-tab";
 
 export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: string; backHref: string; backLabel: string }) {
     const { data: s, isLoading, error } = useSchoolPanel(schoolId);
@@ -38,6 +39,8 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
     }
 
     const canEdit = s.isPlatformAdmin || s.myKind === "ADMIN";
+    // Asistencia, actividad y observaciones: también los profesores con usuario (F5)
+    const canTrack = canEdit || s.myKind === "TEACHER";
     const meta = SCHOOL_STATUS_META[s.status];
     const onPublish = (p: boolean) => publish.mutate({ schoolId: s.schoolId, publish: p }, {
         onSuccess: () => addToast(p ? "Escuela publicada: los clientes ya la ven" : "Escuela oculta para los clientes"),
@@ -92,8 +95,9 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
             )}
 
             <Tabs aria-label="Secciones de la escuela" variant="underlined" destroyInactiveTabPanel={false}>
+                <Tab key="classes" title="Clases"><SchoolClassesTab school={s} canAdmin={canEdit} /></Tab>
                 <Tab key="applications" title="Postulaciones"><SchoolApplicationsTab school={s} canEdit={canEdit} /></Tab>
-                <Tab key="students" title="Alumnos"><SchoolStudentsTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="students" title="Alumnos"><SchoolStudentsTab school={s} canEdit={canEdit} canTrack={canTrack} /></Tab>
                 <Tab key="divisions" title={`Divisiones (${s.divisions.length})`}><SchoolDivisionsTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="teachers" title={`Profesores (${s.teachers.length})`}><SchoolTeachersTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="members" title={`Miembros (${s.members.length})`}><SchoolMembersTab school={s} canEdit={canEdit} /></Tab>

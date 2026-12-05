@@ -437,5 +437,27 @@ export async function sendSchoolEmail(kind: string, d: { email: string; firstNam
       + btn(`${appUrl}/wallet`, 'Ver mi billetera')
     return send(d.email, `Pagamos tu cuota de ${x.school} - SportBooking`, '✅ Cuota pagada', body, '#10B981')
   }
+  // Seguimiento (migración 090)
+  const [cy, cm, cd] = String(x.date ?? '').split('-').map(Number)
+  const classDay = cy && cm && cd ? `${cd} de ${months[cm - 1]}` : ''
+  const feedBtn = btn(`${appUrl}/mis-alumnos`, 'Ver el seguimiento')
+  if (kind === 'OBSERVATION_SHARED') {
+    const body = p(`${hi} ${x.author ? `<strong>${esc(String(x.author))}</strong>` : 'la escuela'} dejó una observación sobre ${student} en <strong>${school}</strong>:`)
+      + `<div style="margin:0 0 16px;padding:14px;background:#f3f4f6;border-radius:8px;font-size:14px;line-height:1.6;color:#1a1d23;">${esc(String(x.text ?? '')).replace(/\r?\n/g, '<br>')}</div>`
+      + feedBtn
+    return send(d.email, `Novedad de ${x.school} sobre ${x.student} - SportBooking`, '📝 Nueva observación', body, '#2F54D6')
+  }
+  if (kind === 'ACTIVITY_SHARED') {
+    const body = p(`${hi} esto trabajaron en <strong>${esc(String(x.division ?? ''))}</strong> (${school}) el ${classDay}:`)
+      + `<div style="margin:0 0 16px;padding:14px;background:#f3f4f6;border-radius:8px;font-size:14px;line-height:1.6;color:#1a1d23;">${esc(String(x.text ?? '')).replace(/\r?\n/g, '<br>')}</div>`
+      + feedBtn
+    return send(d.email, `Actividad del ${classDay} - ${x.school}`, '⚽ Actividad del día', body, '#2F54D6')
+  }
+  if (kind === 'CLASS_SUSPENDED') {
+    const body = p(`${hi} <strong>${school}</strong> suspendió la clase de <strong>${esc(String(x.division ?? ''))}</strong> del <strong>${classDay}</strong>${x.start ? ` a las ${esc(String(x.start))}` : ''}.`)
+      + (x.reason ? p(`Motivo: ${esc(String(x.reason))}`) : '')
+      + feedBtn
+    return send(d.email, `Clase suspendida el ${classDay} - ${x.school}`, '⛔ Clase suspendida', body, '#F59E0B')
+  }
   console.warn(`sendSchoolEmail: tipo desconocido ${kind}`)
 }

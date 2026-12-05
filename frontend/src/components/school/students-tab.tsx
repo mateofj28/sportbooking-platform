@@ -11,13 +11,15 @@ import { useState } from "react";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { DataTable } from "@/components/shared/data-table";
+import { TrackingModal } from "@/components/school/tracking-modal";
 import { useDropEnrollment, useMoveStudent, useSchoolStudents, type SchoolPanel, type SchoolStudentRow } from "@/hooks/use-schools";
 import { formatDateShortAr } from "@/lib/datetime";
 import { useToastStore } from "@/stores/toast-store";
 
 const ALL = "ALL";
 
-export function SchoolStudentsTab({ school, canEdit }: { school: SchoolPanel; canEdit: boolean }) {
+export function SchoolStudentsTab({ school, canEdit, canTrack = false }: { school: SchoolPanel; canEdit: boolean; canTrack?: boolean }) {
+    const [tracking, setTracking] = useState<SchoolStudentRow | null>(null);
     const addToast = useToastStore((x) => x.addToast);
     const [status, setStatus] = useState<"ACTIVE" | "DROPPED">("ACTIVE");
     const [division, setDivision] = useState<string>(ALL);
@@ -81,19 +83,24 @@ export function SchoolStudentsTab({ school, canEdit }: { school: SchoolPanel; ca
                                 <Chip size="sm" variant="flat" color={r.upToDate ? "success" : "danger"}>{r.upToDate ? "Al día" : `No está al día (${r.overdueFees})`}</Chip>
                             </TableCell>
                             <TableCell className="text-right">
-                                {canEdit && status === "ACTIVE" && (
-                                    <div className="flex justify-end gap-1">
+                                <div className="flex justify-end gap-1">
+                                    {canTrack && <Button size="sm" variant="light" color="primary" onPress={() => setTracking(r)}>Seguimiento</Button>}
+                                    {canEdit && status === "ACTIVE" && (
+                                        <>
                                         <Button size="sm" variant="light" color="primary"
                                             onPress={() => { setMoving(r); setTarget(r.divisionId ?? ""); setMoveError(null); }}>Cambiar división</Button>
                                         <Button size="sm" variant="light" color="danger" onPress={() => setDropping(r)}>Dar de baja</Button>
-                                    </div>
-                                )}
+                                        </>
+                                    )}
+                                </div>
                             </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
             </DataTable>
 
+            <TrackingModal enrollmentId={tracking?.enrollmentId ?? null} canAdmin={canEdit}
+                studentName={tracking ? `${tracking.student.firstName} ${tracking.student.lastName}` : ""} onClose={() => setTracking(null)} />
             <Modal isOpen={!!moving} onClose={() => setMoving(null)} placement="center">
                 <ModalContent>
                     <ModalHeader>Cambiar de división · {moving?.student.firstName}</ModalHeader>

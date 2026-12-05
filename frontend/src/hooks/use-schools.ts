@@ -383,7 +383,8 @@ export function useMySchoolAlerts() {
         queryKey: [...SCHOOLS_KEY, 'alerts', userId],
         enabled: !!userId,
         staleTime: 60_000,
-        queryFn: () => rpc<{ due: number; overdue: number; total: number }>('my_school_alerts'),
+        // news = actividades, observaciones o suspensiones compartidas sin ver (migración 090)
+        queryFn: () => rpc<{ due: number; overdue: number; total: number; news: number }>('my_school_alerts'),
     })
 }
 
@@ -395,4 +396,98 @@ export function usePaySchoolFee() {
 export function useSetSchoolAutoPay() {
     return useEnrollmentMutation<{ enrollmentId: string; autoPay: boolean }>(
         'school_set_auto_pay', (v) => ({ p_enrollment: v.enrollmentId, p_auto: v.autoPay }))
+}
+
+// ---------------------------------------------------------------
+// Etapa 4: clases, asistencia, actividad y observaciones (migración 090)
+// ---------------------------------------------------------------
+
+export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'EXCUSED'
+
+export interface CalendarClass {
+    divisionId: string; divisionName: string; date: string; startTime: string; endTime: string
+    classId: string | null; status: 'NORMAL' | 'SUSPENDED'; suspendReason: string | null
+    hasActivity: boolean; activityShared: boolean; marked: number; present: number; roster: number
+}
+export interface ClassDetail {
+    divisionId: string; divisionName: string; date: string; startTime: string; endTime: string | null
+    classId: string | null; status: 'NORMAL' | 'SUSPENDED'; suspendReason: string | null
+    activity: string | null; activityShared: boolean; activityBy: string | null; activityAt: string | null; isFuture: boolean
+    roster: { enrollmentId: string; firstName: string; lastName: string; age: number; status: AttendanceStatus | null; markedBy: string | null }[]
+}
+export interface AttendanceSummary { present: number; absent: number; excused: number; items: { date: string; startTime: string; status: AttendanceStatus }[] }
+export interface StudentTracking {
+    observations: { id: string; body: string; shared: boolean; author: string | null; mine: boolean; createdAt: string; editedAt: string | null }[]
+    attendance: AttendanceSummary
+}
+export interface SchoolFeed {
+    attendance: AttendanceSummary
+    activities: { date: string; startTime: string; text: string; by: string | null }[]
+    observations: { body: string; author: string | null; createdAt: string }[]
+    suspended: { date: string; startTime: string; reason: string }[]
+}
+
+export function useSchoolCalendar(schoolId: string, from: string, days: number, divisionId: string | null) {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'calendar', schoolId, from, days, divisionId, userId],
+        enabled: !!userId && !!schoolId,
+        placeholderData: keepPreviousData,
+        queryFn: () => rpc<CalendarClass[]>('school_calendar', { p_school: schoolId, p_from: from, p_days: days, p_division: divisionId }),
+    })
+}
+
+export function useClassDetail(key: { divisionId: string; date: string; startTime: string } | null) {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'class', key?.divisionId, key?.date, key?.startTime, userId],
+        enabled: !!userId && !!key,
+        queryFn: () => rpc<ClassDetail>('school_class_detail', { p_division: key!.divisionId, p_date: key!.date, p_start: key!.startTime }),
+    })
+}
+
+type ClassKey = { divisionId: string; date: string; startTime: string }
+export function useMarkAttendance() {
+    return useEnrollmentMutation<ClassKey & { items: { enrollmentId: string; status: AttendanceStatus }[] }>('school_mark_attendance',
+        (v) => ({ p_division: v.divisionId, p_date: v.date, p_start: v.startTime, p_items: v.items }))
+}
+export function useSaveActivity() {
+    return useEnrollmentMutation<ClassKey & { text: string; shared: boolean }>('school_save_activity',
+        (v) => ({ p_division: v.divisionId, p_date: v.date, p_start: v.startTime, p_text: v.text, p_shared: v.shared }))
+}
+export function useSuspendClass() {
+    return useEnrollmentMutation<ClassKey & { suspend: boolean; reason: string | null }>('school_suspend_class',
+        (v) => ({ p_division: v.divisionId, p_date: v.date, p_start: v.startTime, p_suspend: v.suspend, p_reason: v.reason }))
+}
+
+export function useStudentTracking(enrollmentId: string | null) {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'tracking', enrollmentId, userId],
+        enabled: !!userId && !!enrollmentId,
+        queryFn: () => rpc<StudentTracking>('school_student_tracking', { p_enrollment: enrollmentId }),
+    })
+}
+export function useSaveObservation() {
+    return useEnrollmentMutation<{ enrollmentId: string; id: string | null; body: string; shared: boolean }>('school_save_observation',
+        (v) => ({ p_enrollment: v.enrollmentId, p_id: v.id, p_body: v.body, p_shared: v.shared }))
+}
+export function useDeleteObservation() {
+    return useEnrollmentMutation<string>('school_delete_observation', (id) => ({ p_id: id }))
+}
+
+export function useMySchoolFeed(enrollmentId: string | null) {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'feed', enrollmentId, userId],
+        enabled: !!userId && !!enrollmentId,
+        queryFn: () => rpc<SchoolFeed>('my_school_feed', { p_enrollment: enrollmentId }),
+    })
+}
+export function useMarkSchoolFeedSeen() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: () => rpc<void>('mark_school_feed_seen'),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: [...SCHOOLS_KEY, 'alerts'] }),
+    })
 }

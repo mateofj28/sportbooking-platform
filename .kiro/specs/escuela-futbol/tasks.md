@@ -32,10 +32,11 @@
 - [ ] 3.5 Ver en producción la primera corrida del día 1 (enero) y que lleguen los emails
 
 ## Etapa 4 — Seguimiento
-- [ ] 4.1 Migración: `school_classes`, `school_attendance`, `school_observations`
-- [ ] 4.2 Funciones: abrir clase, asistencia (corregible), actividad, suspender clase, observaciones
-- [ ] 4.3 Pantallas: Clases (asistencia y actividad), Observaciones; seguimiento compartido para el padre
-- [ ] 4.4 Emails: observación / actividad compartida, clase suspendida
+- [x] 4.1 Migración 090: `school_classes`, `school_attendance`, `school_observations`, `school_feed_seen`
+- [x] 4.2 Funciones: abrir clase, asistencia (corregible), actividad, suspender clase, observaciones
+- [x] 4.3 Pantallas: Clases (asistencia y actividad), Seguimiento del alumno; novedades para el padre en Mis alumnos
+- [x] 4.4 Emails: observación / actividad compartida, clase suspendida
+- [ ] 4.5 Probar en pantalla (tomar asistencia, corregirla, compartir actividad y observación, suspender, ver como padre)
 
 ## Etapa 5 — Dinero de la escuela y estadísticas
 - [ ] 5.1 Pagos a pedido: solicitudes, pagar, rechazar; Créditos → Solicitudes de pago → Escuelas; Historial global

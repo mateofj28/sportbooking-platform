@@ -93,7 +93,7 @@ export function Navbar() {
     const { data: schoolAlerts } = useMySchoolAlerts();
     const navCtx: NavContext = {
         schools: isSchoolMember || (schoolInvites?.length ?? 0) > 0,
-        schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue > 0,
+        schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0,
     };
     // La campana es de los roles con notificaciones del negocio (los miembros de una escuela no tienen)
     const hasBell = user?.role === "ADMIN" || user?.role === "VENUE_ADMIN" || user?.role === "TRAINER";

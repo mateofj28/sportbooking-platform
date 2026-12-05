@@ -40,7 +40,7 @@ export function MobileDrawer({ isOpen, onClose }: Props) {
     const { data: schoolInvites } = useMySchoolInvitations();
     const { data: schoolAlerts } = useMySchoolAlerts();
     const hasSchools = isSchoolMember || (schoolInvites?.length ?? 0) > 0;
-    const navCtx: NavContext = { schools: hasSchools, schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue > 0 };
+    const navCtx: NavContext = { schools: hasSchools, schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0 };
 
     // Primero lo principal (antes la barra de abajo) y después los grupos
     const groups = useMemo(() => {

@@ -11,6 +11,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { Credits } from "@/components/trainer/credits";
 import { StudentFormModal } from "@/components/school/student-form-modal";
+import { FeedModal } from "@/components/school/feed-modal";
 import {
     useDeleteStudent, useDropEnrollment, useMySchoolAlerts, useMyStudents, usePaySchoolFee, useSetSchoolAutoPay,
     useWithdrawApplication, type MyEnrollment, type MyStudent,
@@ -38,6 +39,7 @@ export default function MyStudentsPage() {
     const form = useDisclosure();
     const [editing, setEditing] = useState<MyStudent | null>(null);
     const [pending, setPending] = useState<Pending>(null);
+    const [feed, setFeed] = useState<{ id: string; title: string } | null>(null);
 
     useEffect(() => { if (isHydrated && !isAuthenticated) router.replace("/login"); }, [isHydrated, isAuthenticated, router]);
 
@@ -115,13 +117,15 @@ export default function MyStudentsPage() {
                                     <p className="text-sm text-default-500">Sin escuelas todavía. <Link href="/escuelas" className="text-primary">Buscá una</Link> y postulalo.</p>
                                 ) : (
                                     <ul className="space-y-3">
-                                        {s.enrollments.map((e) => <EnrollmentItem key={e.enrollmentId} e={e} student={s} onAsk={setPending} />)}
+                                            {s.enrollments.map((e) => <EnrollmentItem key={e.enrollmentId} e={e} student={s} onAsk={setPending}
+                                                onFeed={(id, title) => setFeed({ id, title })} />)}
                                     </ul>
                                 )}
                             </CardBody>
                         </Card>
                     ))}
             </main>
+            <FeedModal enrollmentId={feed?.id ?? null} title={feed?.title ?? ""} onClose={() => setFeed(null)} />
             <StudentFormModal isOpen={form.isOpen} onClose={form.onClose} student={editing}
                 onSaved={() => addToast(editing ? "Datos actualizados" : "Alumno agregado")} />
             <ConfirmModal isOpen={!!pending} onClose={() => setPending(null)} onConfirm={onConfirm}
@@ -132,7 +136,9 @@ export default function MyStudentsPage() {
     );
 }
 
-function EnrollmentItem({ e, student, onAsk }: { e: MyEnrollment; student: MyStudent; onAsk: (p: Pending) => void }) {
+function EnrollmentItem({ e, student, onAsk, onFeed }: {
+    e: MyEnrollment; student: MyStudent; onAsk: (p: Pending) => void; onFeed: (id: string, title: string) => void
+}) {
     const meta = ENROLLMENT_STATUS_META[e.status];
     const open = e.status === "PENDING" || e.status === "WAITLIST";
     const paid = e.fees.filter((f) => f.status !== "VOID");
@@ -169,6 +175,11 @@ function EnrollmentItem({ e, student, onAsk }: { e: MyEnrollment; student: MyStu
                 </div>
             )}
             {e.status === "ACTIVE" && <AutoPaySwitch e={e} />}
+            {(e.status === "ACTIVE" || e.status === "DROPPED") && (
+                <Button size="sm" variant="bordered" className="mt-3" onPress={() => onFeed(e.enrollmentId, `${student.firstName} · ${e.schoolName}`)}>
+                    Ver seguimiento (asistencia y observaciones)
+                </Button>
+            )}
             {paid.length > 0 && (
                 <ul className="mt-3 space-y-2 border-t border-divider pt-3 text-sm">
                     {paid.map((f) => {

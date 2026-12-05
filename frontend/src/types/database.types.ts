@@ -1109,6 +1109,155 @@ export type Database = {
           },
         ]
       }
+      school_attendance: {
+        Row: {
+          class_id: string
+          enrollment_id: string
+          marked_at: string
+          marked_by: string | null
+          status: Database["public"]["Enums"]["school_attendance_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          enrollment_id: string
+          marked_at?: string
+          marked_by?: string | null
+          status: Database["public"]["Enums"]["school_attendance_status"]
+        }
+        Update: {
+          class_id?: string
+          enrollment_id?: string
+          marked_at?: string
+          marked_by?: string | null
+          status?: Database["public"]["Enums"]["school_attendance_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_attendance_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "school_classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_attendance_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "school_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_attendance_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_attendance_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_classes: {
+        Row: {
+          activity: string | null
+          activity_at: string | null
+          activity_by: string | null
+          activity_shared: boolean
+          class_date: string
+          created_at: string
+          created_by: string | null
+          division_id: string
+          end_time: string
+          id: string
+          schedule_id: string | null
+          start_time: string
+          status: Database["public"]["Enums"]["school_class_status"]
+          suspend_reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activity?: string | null
+          activity_at?: string | null
+          activity_by?: string | null
+          activity_shared?: boolean
+          class_date: string
+          created_at?: string
+          created_by?: string | null
+          division_id: string
+          end_time: string
+          id?: string
+          schedule_id?: string | null
+          start_time: string
+          status?: Database["public"]["Enums"]["school_class_status"]
+          suspend_reason?: string | null
+        }
+        Update: {
+          activity?: string | null
+          activity_at?: string | null
+          activity_by?: string | null
+          activity_shared?: boolean
+          class_date?: string
+          created_at?: string
+          created_by?: string | null
+          division_id?: string
+          end_time?: string
+          id?: string
+          schedule_id?: string | null
+          start_time?: string
+          status?: Database["public"]["Enums"]["school_class_status"]
+          suspend_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_classes_activity_by_fkey"
+            columns: ["activity_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_classes_activity_by_fkey"
+            columns: ["activity_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_classes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_classes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_classes_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "school_divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_classes_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "school_division_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_division_schedules: {
         Row: {
           day_of_week: number
@@ -1409,6 +1558,37 @@ export type Database = {
           },
         ]
       }
+      school_feed_seen: {
+        Row: {
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_feed_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_feed_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_fees: {
         Row: {
           base_amount: number
@@ -1674,6 +1854,69 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_observations: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          edited_at: string | null
+          enrollment_id: string
+          id: string
+          school_id: string
+          shared: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          edited_at?: string | null
+          enrollment_id: string
+          id?: string
+          school_id: string
+          shared?: boolean
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          enrollment_id?: string
+          id?: string
+          school_id?: string
+          shared?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_observations_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_observations_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_observations_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "school_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_observations_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
             referencedColumns: ["id"]
           },
         ]
@@ -3375,6 +3618,10 @@ export type Database = {
       is_venue_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       lock_trainer_payouts: { Args: { p_trainer: string }; Returns: undefined }
       lock_venue_payouts: { Args: { p_venue: string }; Returns: undefined }
+      mark_school_feed_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       my_booking_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       my_class_bookings: {
         Args: { p_page?: number; p_scope?: string; p_size?: number }
@@ -3382,6 +3629,7 @@ export type Database = {
       }
       my_recurring_classes: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_alerts: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_school_feed: { Args: { p_enrollment: string }; Returns: Json }
       my_school_invitations: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_kind: {
         Args: { p_school: string }
@@ -3490,7 +3738,24 @@ export type Database = {
         }
         Returns: Json
       }
+      school_attendance_json: {
+        Args: { p_enrollment: string; p_only_shared: boolean }
+        Returns: Json
+      }
+      school_calendar: {
+        Args: {
+          p_days?: number
+          p_division?: string
+          p_from: string
+          p_school: string
+        }
+        Returns: Json
+      }
       school_cancel_invitation: { Args: { p_id: string }; Returns: Json }
+      school_class_detail: {
+        Args: { p_date: string; p_division: string; p_start: string }
+        Returns: Json
+      }
       school_decide: {
         Args: {
           p_approve: boolean
@@ -3501,12 +3766,17 @@ export type Database = {
         Returns: Json
       }
       school_delete_division: { Args: { p_division: string }; Returns: Json }
+      school_delete_observation: { Args: { p_id: string }; Returns: undefined }
       school_delete_schedule: { Args: { p_id: string }; Returns: Json }
       school_delete_teacher: { Args: { p_id: string }; Returns: Json }
       school_division_taken: { Args: { p_division: string }; Returns: number }
       school_drop: { Args: { p_enrollment: string }; Returns: Json }
       school_enrollment_label: {
         Args: { p_enrollment: string }
+        Returns: string
+      }
+      school_ensure_class: {
+        Args: { p_date: string; p_division: string; p_start: string }
         Returns: string
       }
       school_fee_amounts: {
@@ -3542,11 +3812,24 @@ export type Database = {
         Returns: Json
       }
       school_is_public: { Args: { p_school: string }; Returns: boolean }
+      school_mark_attendance: {
+        Args: {
+          p_date: string
+          p_division: string
+          p_items: Json
+          p_start: string
+        }
+        Returns: Json
+      }
       school_move_student: {
         Args: { p_division: string; p_enrollment: string }
         Returns: Json
       }
       school_my_panel: { Args: { p_school: string }; Returns: Json }
+      school_notify_division: {
+        Args: { p_data: Json; p_division: string; p_kind: string }
+        Returns: undefined
+      }
       school_of_division: { Args: { p_division: string }; Returns: string }
       school_panel_json: { Args: { p_school: string }; Returns: Json }
       school_pay_fee: {
@@ -3568,6 +3851,16 @@ export type Database = {
         }
         Returns: number
       }
+      school_save_activity: {
+        Args: {
+          p_date: string
+          p_division: string
+          p_shared: boolean
+          p_start: string
+          p_text: string
+        }
+        Returns: Json
+      }
       school_save_division: {
         Args: {
           p_age_from: number
@@ -3582,6 +3875,15 @@ export type Database = {
           p_teacher_ids: string[]
           p_venue_id: string
           p_whatsapp: string
+        }
+        Returns: Json
+      }
+      school_save_observation: {
+        Args: {
+          p_body: string
+          p_enrollment: string
+          p_id: string
+          p_shared: boolean
         }
         Returns: Json
       }
@@ -3624,12 +3926,23 @@ export type Database = {
         Args: { p_publish: boolean; p_school: string }
         Returns: Json
       }
+      school_student_tracking: { Args: { p_enrollment: string }; Returns: Json }
       school_students: {
         Args: {
           p_division?: string
           p_school: string
           p_search?: string
           p_status?: string
+        }
+        Returns: Json
+      }
+      school_suspend_class: {
+        Args: {
+          p_date: string
+          p_division: string
+          p_reason: string
+          p_start: string
+          p_suspend: boolean
         }
         Returns: Json
       }
@@ -3851,6 +4164,8 @@ export type Database = {
       payment_status: "PENDING" | "PAID"
       payout_request_status: "PENDING" | "PAID" | "REJECTED"
       role: "CLIENT" | "ADMIN" | "VENUE_ADMIN" | "TRAINER"
+      school_attendance_status: "PRESENT" | "ABSENT" | "EXCUSED"
+      school_class_status: "NORMAL" | "SUSPENDED"
       school_enrollment_status:
         | "PENDING"
         | "WAITLIST"
@@ -4034,6 +4349,8 @@ export const Constants = {
       payment_status: ["PENDING", "PAID"],
       payout_request_status: ["PENDING", "PAID", "REJECTED"],
       role: ["CLIENT", "ADMIN", "VENUE_ADMIN", "TRAINER"],
+      school_attendance_status: ["PRESENT", "ABSENT", "EXCUSED"],
+      school_class_status: ["NORMAL", "SUSPENDED"],
       school_enrollment_status: [
         "PENDING",
         "WAITLIST",

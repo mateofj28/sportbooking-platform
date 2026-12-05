@@ -388,3 +388,15 @@ Relación clave:
 - Baja: las cuotas **sin pagar** se anulan; las **vencidas** quedan registradas.
 - Avisos: email de cuota nueva, por vencer, vencida y cobrada automáticamente. En la app: **cartel** en Mis alumnos y
   **punto azul** en "Mis alumnos" del menú (y en el botón del menú del celular) mientras haya cuotas por pagar o vencidas.
+### Escuelas — Etapa 4: seguimiento (migración 090)
+- **Clases**: salen de los horarios de cada división. Se abren al tomar asistencia o cargar actividad
+  (`school_ensure_class`). Pantalla Clases del panel: calendario por semana y división (`school_calendar`).
+- **Asistencia** (`school_mark_attendance`): la toman los miembros de la escuela (administradores y profesores).
+  Presente / ausente / justificado. Se puede **corregir sin límite**, nunca para una fecha futura.
+- **Actividad de la clase** (`school_save_activity`) y **observaciones del alumno** (`school_save_observation`):
+  son **internas**; quien la escribe puede **compartirla** con el padre. Al compartirla se le manda email una sola vez (editarla no reenvía).
+- **Suspender una clase** (`school_suspend_class`): solo los administradores, con motivo. No se puede si ya se tomó
+  asistencia. Se avisa por email a los padres de la división.
+- El padre ve en **Mis alumnos → Novedades** (`my_school_feed`) la asistencia, lo compartido y las clases
+  suspendidas. Lo nuevo prende el **punto azul** del menú hasta que lo ve (`mark_school_feed_seen`).
+- Seguimiento del alumno en el panel (`school_student_tracking`): asistencia, porcentaje y observaciones (todas).

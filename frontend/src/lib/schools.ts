@@ -67,3 +67,22 @@ export function feePeriodLabel(period: string): string {
     const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
     return `${months[(m || 1) - 1]} ${y}`
 }
+
+export const ATTENDANCE_META: Record<'PRESENT' | 'ABSENT' | 'EXCUSED', { label: string; short: string; color: 'success' | 'danger' | 'warning' }> = {
+    PRESENT: { label: 'Presente', short: 'P', color: 'success' },
+    ABSENT: { label: 'Ausente', short: 'A', color: 'danger' },
+    EXCUSED: { label: 'Justificado', short: 'J', color: 'warning' },
+}
+
+/** "2026-12-05" + 3 -> "2026-12-08" (fechas de calendario, sin zona horaria). */
+export function addDays(ymd: string, n: number): string {
+    const [y, m, d] = ymd.split('-').map(Number)
+    return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
+}
+
+/** Lunes de la semana de una fecha de calendario. */
+export function mondayOf(ymd: string): string {
+    const [y, m, d] = ymd.split('-').map(Number)
+    const dow = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7   // 0 = lunes
+    return addDays(ymd, -dow)
+}

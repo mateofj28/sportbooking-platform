@@ -39,7 +39,10 @@
 - [ ] 4.5 Probar en pantalla (tomar asistencia, corregirla, compartir actividad y observación, suspender, ver como padre)
 
 ## Etapa 5 — Dinero de la escuela y estadísticas
-- [ ] 5.1 Pagos a pedido: solicitudes, pagar, rechazar; Créditos → Solicitudes de pago → Escuelas; Historial global
-- [ ] 5.2 Balances: "Pagado a escuelas", "Pendiente de pagar a escuelas", verificación 057 cuadrando
-- [ ] 5.3 Estadísticas de la escuela y del admin general (cantidad y listado de alumnos)
-- [ ] 5.4 Plan de pruebas en `docs/` y verificación de dominio de Resend antes de lanzar
+- [x] 5.1 Pagos a pedido (migraciones 091/092): solicitudes, pagar, rechazar; Créditos → Solicitudes de pago →
+      Escuelas; Historial global; Billetera de la escuela; emails de pago y rechazo
+- [x] 5.2 Balances: "Pagado a escuelas", "Pendiente de pagar a escuelas", verificación 057 cuadrando
+- [x] 5.3 Estadísticas de la escuela y del admin general (cantidad y listado de alumnos)
+- [x] 5.4 Plan de pruebas en `docs/pruebas-escuelas.md` (etapas 1 a 5)
+- [ ] 5.5 Probar en pantalla (plan de pruebas, sección 5)
+- [ ] 5.6 Verificar el dominio de Resend antes de lanzar

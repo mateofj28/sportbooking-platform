@@ -1795,6 +1795,13 @@ export type Database = {
             referencedRelation: "schools"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "school_ledger_settlement_fk"
+            columns: ["settlement_id"]
+            isOneToOne: false
+            referencedRelation: "school_settlements"
+            referencedColumns: ["id"]
+          },
         ]
       }
       school_members: {
@@ -1921,6 +1928,89 @@ export type Database = {
           },
         ]
       }
+      school_payout_requests: {
+        Row: {
+          amount: number
+          id: string
+          reject_reason: string | null
+          requested_at: string
+          requested_by: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          school_id: string
+          settlement_id: string | null
+          status: Database["public"]["Enums"]["payout_request_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          id?: string
+          reject_reason?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          school_id: string
+          settlement_id?: string | null
+          status?: Database["public"]["Enums"]["payout_request_status"]
+        }
+        Update: {
+          amount?: number
+          id?: string
+          reject_reason?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          school_id?: string
+          settlement_id?: string | null
+          status?: Database["public"]["Enums"]["payout_request_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_payout_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_payout_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_payout_requests_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_payout_requests_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_payout_requests_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_payout_requests_settlement_id_fkey"
+            columns: ["settlement_id"]
+            isOneToOne: false
+            referencedRelation: "school_settlements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_questions: {
         Row: {
           id: string
@@ -1947,6 +2037,59 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "school_questions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_settlements: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          receipt_path: string | null
+          school_id: string
+          transfer_ref: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          receipt_path?: string | null
+          school_id: string
+          transfer_ref?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          receipt_path?: string | null
+          school_id?: string
+          transfer_ref?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_settlements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_settlements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_settlements_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
@@ -3218,6 +3361,36 @@ export type Database = {
         Args: { p_page?: number; p_search?: string; p_size?: number }
         Returns: Json
       }
+      admin_school_balances: {
+        Args: { p_page?: number; p_school?: string; p_size?: number }
+        Returns: Json
+      }
+      admin_school_payments: {
+        Args: {
+          p_from?: string
+          p_page?: number
+          p_school?: string
+          p_search?: string
+          p_size?: number
+          p_to?: string
+        }
+        Returns: Json
+      }
+      admin_school_payout_requests: {
+        Args: { p_school?: string }
+        Returns: Json
+      }
+      admin_school_students: {
+        Args: {
+          p_debt?: string
+          p_page?: number
+          p_school?: string
+          p_search?: string
+          p_size?: number
+          p_status?: string
+        }
+        Returns: Json
+      }
       admin_schools: {
         Args: {
           p_page?: number
@@ -3405,6 +3578,7 @@ export type Database = {
         Args: { p_facility_id: string; p_start_datetime: string }
         Returns: Json
       }
+      can_read_school_receipt: { Args: { p_name: string }; Returns: boolean }
       can_see_school: { Args: { p_school: string }; Returns: boolean }
       can_upload_school_folder: { Args: { p_folder: string }; Returns: boolean }
       cancel_booking: {
@@ -3572,6 +3746,15 @@ export type Database = {
       }
       get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_venue_id: { Args: Record<PropertyKey, never>; Returns: string }
+      get_school_stats: {
+        Args: {
+          p_from?: string
+          p_range?: string
+          p_school?: string
+          p_to?: string
+        }
+        Returns: Json
+      }
       get_stats: {
         Args: {
           p_from?: string
@@ -3616,6 +3799,7 @@ export type Database = {
         Returns: boolean
       }
       is_venue_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      lock_school_payouts: { Args: { p_school: string }; Returns: undefined }
       lock_trainer_payouts: { Args: { p_trainer: string }; Returns: undefined }
       lock_venue_payouts: { Args: { p_venue: string }; Returns: undefined }
       mark_school_feed_seen: {
@@ -3664,6 +3848,16 @@ export type Database = {
         Args: { p_expected: number; p_ids: string[]; p_user: string }
         Returns: Json
       }
+      pay_school: {
+        Args: {
+          p_amount: number
+          p_receipt_path: string
+          p_request: string
+          p_school: string
+          p_transfer_ref: string
+        }
+        Returns: Json
+      }
       pay_trainer: {
         Args: {
           p_amount: number
@@ -3689,6 +3883,10 @@ export type Database = {
         Args: { p_facility: string }
         Returns: number
       }
+      queue_school_admins_email: {
+        Args: { p_data: Json; p_kind: string; p_school: string }
+        Returns: undefined
+      }
       record_class_change: {
         Args: {
           p_cancelled: boolean
@@ -3702,6 +3900,10 @@ export type Database = {
           p_user: string
         }
         Returns: undefined
+      }
+      reject_school_payout: {
+        Args: { p_reason: string; p_request: string }
+        Returns: Json
       }
       reject_trainer_payout: {
         Args: { p_reason: string; p_request: string }
@@ -3718,6 +3920,10 @@ export type Database = {
       reprice_slot_class_bookings: {
         Args: { p_old_day: number; p_old_start: string; p_slot: string }
         Returns: number
+      }
+      request_school_payout: {
+        Args: { p_amount?: number; p_school: string }
+        Returns: Json
       }
       request_trainer_payout: { Args: { p_amount?: number }; Returns: Json }
       request_venue_payout: { Args: { p_amount?: number }; Returns: Json }
@@ -3741,6 +3947,10 @@ export type Database = {
       school_attendance_json: {
         Args: { p_enrollment: string; p_only_shared: boolean }
         Returns: Json
+      }
+      school_balance_info: {
+        Args: { p_school: string }
+        Returns: Record<string, unknown>
       }
       school_calendar: {
         Args: {
@@ -3957,6 +4167,17 @@ export type Database = {
         }
         Returns: Json
       }
+      school_wallet: {
+        Args: {
+          p_from?: string
+          p_kind?: string
+          p_page?: number
+          p_school: string
+          p_size?: number
+          p_to?: string
+        }
+        Returns: Json
+      }
       school_withdraw: { Args: { p_enrollment: string }; Returns: Json }
       search_schools: {
         Args: { p_page?: number; p_search?: string; p_size?: number }
@@ -4161,6 +4382,7 @@ export type Database = {
         | "TRAINER_PAYOUT_REQUESTED"
         | "TRAINER_PAYOUT_PAID"
         | "TRAINER_PAYOUT_REJECTED"
+        | "SCHOOL_PAYOUT_REQUESTED"
       payment_status: "PENDING" | "PAID"
       payout_request_status: "PENDING" | "PAID" | "REJECTED"
       role: "CLIENT" | "ADMIN" | "VENUE_ADMIN" | "TRAINER"
@@ -4345,6 +4567,7 @@ export const Constants = {
         "TRAINER_PAYOUT_REQUESTED",
         "TRAINER_PAYOUT_PAID",
         "TRAINER_PAYOUT_REJECTED",
+        "SCHOOL_PAYOUT_REQUESTED",
       ],
       payment_status: ["PENDING", "PAID"],
       payout_request_status: ["PENDING", "PAID", "REJECTED"],

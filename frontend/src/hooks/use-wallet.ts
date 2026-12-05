@@ -65,8 +65,8 @@ export interface PointsUser {
 
 export interface GlobalHistoryItem {
   id: string
-  /** SETTLEMENT = pago a complejo; TRAINER_SETTLEMENT = pago a entrenador (migración 081). */
-  kind: 'TOPUP' | 'ADJUSTMENT' | 'SETTLEMENT' | 'TRAINER_SETTLEMENT'
+  /** SETTLEMENT = pago a complejo; TRAINER_SETTLEMENT = a entrenador (081); SCHOOL_SETTLEMENT = a escuela (092). */
+  kind: 'TOPUP' | 'ADJUSTMENT' | 'SETTLEMENT' | 'TRAINER_SETTLEMENT' | 'SCHOOL_SETTLEMENT'
   amount: number
   detail: string
   reason: string | null
@@ -139,6 +139,10 @@ export interface BalancesSummary {
   paidToTrainers: number
   pendingToTrainers: number
   requestedByTrainers: number
+  /** Escuelas (migración 092). */
+  paidToSchools: number
+  pendingToSchools: number
+  requestedBySchools: number
   balanced: boolean
 }
 

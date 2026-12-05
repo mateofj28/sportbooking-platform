@@ -397,6 +397,26 @@ Relación clave:
   son **internas**; quien la escribe puede **compartirla** con el padre. Al compartirla se le manda email una sola vez (editarla no reenvía).
 - **Suspender una clase** (`school_suspend_class`): solo los administradores, con motivo. No se puede si ya se tomó
   asistencia. Se avisa por email a los padres de la división.
-- El padre ve en **Mis alumnos → Novedades** (`my_school_feed`) la asistencia, lo compartido y las clases
+- El padre ve en **Mis alumnos → Ver seguimiento** (`my_school_feed`) la asistencia, lo compartido y las clases
   suspendidas. Lo nuevo prende el **punto azul** del menú hasta que lo ve (`mark_school_feed_seen`).
 - Seguimiento del alumno en el panel (`school_student_tracking`): asistencia, porcentaje y observaciones (todas).
+### Escuelas — Etapa 5: dinero de la escuela y estadísticas (migraciones 091 y 092)
+- **Saldo de la escuela** = cuotas cobradas (la cuota entera, sin comisión) − pagos recibidos.
+  **Disponible** = saldo − lo ya solicitado.
+- **Pagos a pedido**, igual que complejos y entrenadores: un **administrador de la escuela** (no el profesor) solicita
+  todo lo disponible u otro monto desde **Mi escuela → Billetera** (`request_school_payout`), una solicitud pendiente
+  a la vez. El admin general la paga (`pay_school`, número de transferencia y/o comprobante en
+  `settlement-receipts/schools/<id>/`) o la rechaza con motivo (`reject_school_payout`). También puede pagar sin
+  solicitud, hasta lo disponible. Pantalla: **Créditos → Solicitudes de pago → Escuelas**.
+- Avisos: `SCHOOL_PAYOUT_REQUESTED` in-app al admin general; **email** a los administradores de la escuela cuando se
+  paga o se rechaza (la escuela no tiene centro de notificaciones).
+- **Balances**: "Pagado a escuelas" y "Pendiente de pagar a escuelas" (`paid_to_schools`, `pending_to_schools`);
+  la verificación 057 los incluye y `recaudado = billeteras + gastado` sigue cuadrando. Lo retenido por
+  postulaciones figura en "Pagado en turnos por jugar". El Historial global suma los pagos a escuelas
+  (`SCHOOL_SETTLEMENT`).
+- **Estadísticas** (`get_school_stats`): la escuela (sus administradores; el profesor no) en **Mi escuela →
+  Estadísticas**; el admin general en **Estadísticas → Escuelas** (todas, con comisión y por escuela).
+  Alumnos activos, lista de espera, al día / no al día y cuotas: foto de hoy. Ingresos por **día de pago** (hora AR),
+  asistencia por fecha de clase (las suspendidas no cuentan), altas y bajas del período.
+- **Listado de alumnos** del admin general (`admin_school_students`): escuela, división, activo / baja y si está al
+  día; busca por nombre o DNI del alumno. "No está al día" = tiene alguna cuota vencida.

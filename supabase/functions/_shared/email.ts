@@ -459,5 +459,20 @@ export async function sendSchoolEmail(kind: string, d: { email: string; firstNam
       + feedBtn
     return send(d.email, `Clase suspendida el ${classDay} - ${x.school}`, '⛔ Clase suspendida', body, '#F59E0B')
   }
+  // Pagos a la escuela (migración 092): a sus administradores
+  const walletBtn = btn(`${appUrl}/dashboard/school/${x.schoolId ?? ''}`, 'Ver la billetera de la escuela')
+  if (kind === 'SCHOOL_PAYOUT_PAID') {
+    const body = p(`${hi} SportBooking le pagó a <strong>${school}</strong> <strong>$${n(x.amount)} ARS</strong>${x.transferRef ? ` (transferencia ${esc(String(x.transferRef))})` : ''}.`)
+      + p(x.hasReceipt ? 'El comprobante está en la billetera de la escuela.' : 'El detalle está en la billetera de la escuela.')
+      + walletBtn
+    return send(d.email, `Pago recibido: ${x.school} - SportBooking`, '✅ Pago recibido', body, '#10B981')
+  }
+  if (kind === 'SCHOOL_PAYOUT_REJECTED') {
+    const body = p(`${hi} la solicitud de pago de <strong>${n(x.amount)} créditos</strong> de <strong>${school}</strong> fue rechazada.`)
+      + (x.reason ? p(`Motivo: ${esc(String(x.reason))}`) : '')
+      + p('El monto volvió al disponible: pueden pedirlo de nuevo.')
+      + walletBtn
+    return send(d.email, `Solicitud de pago rechazada: ${x.school} - SportBooking`, 'Solicitud rechazada', body, '#EF4444')
+  }
   console.warn(`sendSchoolEmail: tipo desconocido ${kind}`)
 }

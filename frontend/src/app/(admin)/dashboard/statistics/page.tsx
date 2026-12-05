@@ -3,6 +3,8 @@ import { toAppError } from '@/lib/error-messages'
 
 import { Card, CardBody, CardHeader, Chip, Spinner, Divider, Progress, DatePicker, Tab, Tabs } from "@heroui/react";
 import { TrainerStatsView } from "@/components/trainer/trainer-stats";
+import { SchoolStatsView } from "@/components/school/school-stats";
+import { AdminSchoolStudentsList } from "@/components/school/admin-students-list";
 import { Select, SelectItem } from "@heroui/select";
 import { today, getLocalTimeZone, type CalendarDate } from "@internationalized/date";
 import { useQuery } from "@tanstack/react-query";
@@ -68,17 +70,30 @@ const ALL_KEY = "ALL";
 
 export default function StatisticsPage() {
     const isAdmin = useAuthStore((s) => s.user?.role === "ADMIN");
-    const [view, setView] = useState<"courts" | "trainers">("courts");
-    // El admin de sede no ve nada de entrenadores (E22): solo canchas
+    const [view, setView] = useState<"courts" | "trainers" | "schools">("courts");
+    // El admin de sede no ve nada de entrenadores (E22) ni de escuelas (F26): solo canchas
     if (!isAdmin) return <CourtStatistics />;
     return (
         <div className="space-y-4 min-w-0">
             <Tabs aria-label="Estadísticas de" size="sm" variant="bordered" selectedKey={view}
-                onSelectionChange={(k) => setView(k as "courts" | "trainers")}>
+                onSelectionChange={(k) => setView(k as "courts" | "trainers" | "schools")}>
                 <Tab key="courts" title="Canchas" />
                 <Tab key="trainers" title="Entrenadores" />
+                <Tab key="schools" title="Escuelas" />
             </Tabs>
-            {view === "courts" ? <CourtStatistics /> : (
+            {view === "courts" ? <CourtStatistics /> : view === "schools" ? (
+                <div className="space-y-6">
+                    <div>
+                        <h1 className="text-2xl font-bold">Estadísticas de escuelas</h1>
+                        <p className="text-sm text-default-500 mt-1">Alumnos, cuotas, asistencia, ingresos de las escuelas y comisión de la empresa.</p>
+                    </div>
+                    <SchoolStatsView schoolId={null} />
+                    <section className="space-y-3">
+                        <h2 className="text-lg font-semibold">Alumnos</h2>
+                        <AdminSchoolStudentsList />
+                    </section>
+                </div>
+            ) : (
                 <div className="space-y-6">
                     <div>
                         <h1 className="text-2xl font-bold">Estadísticas de entrenadores</h1>

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import NextLink from "next/link";
 import { Spinner } from "@heroui/react";
-import { AcademicCapIcon, BanknotesIcon, BuildingOffice2Icon, ChartPieIcon, CurrencyDollarIcon, ExclamationTriangleIcon, WalletIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, BanknotesIcon, BuildingOffice2Icon, ChartPieIcon, CurrencyDollarIcon, ExclamationTriangleIcon, TrophyIcon, WalletIcon } from "@heroicons/react/24/outline";
 import { SummaryCard } from "@/components/shared/wallet-ui";
 import { useAdminBalancesSummary } from "@/hooks/use-wallet";
 import { useAuthStore } from "@/stores/auth-store";
@@ -31,7 +31,7 @@ export default function BalancesPage() {
             <div>
                 <h1 className="text-2xl font-bold">Balances</h1>
                 <p className="mt-1 text-sm text-default-500">
-                    Dinero real ingresado por la compra de créditos (1 crédito = $1) y pagos a los complejos.
+                    Dinero real ingresado por la compra de créditos (1 crédito = $1) y pagos a complejos, entrenadores y escuelas.
                 </p>
             </div>
 
@@ -45,12 +45,14 @@ export default function BalancesPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <SummaryCard icon={<BanknotesIcon className="h-5 w-5 text-success" />} label="Recaudado" value={formatPoints(data.collected)} hint="Recargas menos ajustes (dinero real ingresado)" />
                 <SummaryCard icon={<WalletIcon className="h-5 w-5 text-primary" />} label="En billeteras de clientes" value={formatPoints(data.inWallets)} hint="Créditos cargados que todavía no se usaron" />
-                <SummaryCard icon={<ChartPieIcon className="h-5 w-5 text-secondary" />} label="Comisión de la empresa" value={formatPoints(data.commission)} hint="De los turnos jugados y las clases dadas" />
+                <SummaryCard icon={<ChartPieIcon className="h-5 w-5 text-secondary" />} label="Comisión de la empresa" value={formatPoints(data.commission)} hint="De los turnos jugados, las clases dadas y las cuotas de escuelas" />
                 <SummaryCard icon={<CurrencyDollarIcon className="h-5 w-5 text-success" />} label="Pagado a complejos" value={formatPoints(data.paidToVenues)} />
                 <SummaryCard icon={<BuildingOffice2Icon className="h-5 w-5 text-warning" />} label="Pendiente de pagar a complejos" value={formatPoints(data.pendingToVenues)} hint={`${formatPoints(data.requestedByVenues)} ya solicitados`} />
-                <SummaryCard icon={<WalletIcon className="h-5 w-5 text-default-500" />} label="Pagado en turnos por jugar" value={formatPoints(data.spentNotPlayed)} hint="Reservas y clases pagadas que todavía no se usaron" />
+                <SummaryCard icon={<WalletIcon className="h-5 w-5 text-default-500" />} label="Pagado en turnos por jugar" value={formatPoints(data.spentNotPlayed)} hint="Reservas y clases pagadas sin usar, y créditos retenidos por postulaciones a escuelas" />
                 <SummaryCard icon={<CurrencyDollarIcon className="h-5 w-5 text-success" />} label="Pagado a entrenadores" value={formatPoints(data.paidToTrainers)} />
                 <SummaryCard icon={<AcademicCapIcon className="h-5 w-5 text-warning" />} label="Pendiente de pagar a entrenadores" value={formatPoints(data.pendingToTrainers)} hint={`${formatPoints(data.requestedByTrainers)} ya solicitados`} />
+                <SummaryCard icon={<CurrencyDollarIcon className="h-5 w-5 text-success" />} label="Pagado a escuelas" value={formatPoints(data.paidToSchools)} />
+                <SummaryCard icon={<TrophyIcon className="h-5 w-5 text-warning" />} label="Pendiente de pagar a escuelas" value={formatPoints(data.pendingToSchools)} hint={`${formatPoints(data.requestedBySchools)} ya solicitados`} />
             </div>
 
             <p className="text-sm text-default-500">

@@ -22,6 +22,8 @@ import { SchoolAdminTab } from "./admin-tab";
 import { SchoolApplicationsTab } from "./applications-tab";
 import { SchoolStudentsTab } from "./students-tab";
 import { SchoolClassesTab } from "./classes-tab";
+import { SchoolWalletTab } from "./wallet-tab";
+import { SchoolStatsView } from "./school-stats";
 
 export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: string; backHref: string; backLabel: string }) {
     const { data: s, isLoading, error } = useSchoolPanel(schoolId);
@@ -103,6 +105,8 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
                 <Tab key="members" title={`Miembros (${s.members.length})`}><SchoolMembersTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="profile" title="Perfil"><SchoolProfileTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="questions" title="Preguntas"><SchoolQuestionsTab school={s} canEdit={canEdit} /></Tab>
+                {canEdit && <Tab key="wallet" title="Billetera"><SchoolWalletTab schoolId={s.schoolId} isPlatformAdmin={s.isPlatformAdmin} /></Tab>}
+                {canEdit && <Tab key="stats" title="Estadísticas"><div className="pt-2"><SchoolStatsView schoolId={s.schoolId} /></div></Tab>}
                 {s.isPlatformAdmin && <Tab key="admin" title="Administración"><SchoolAdminTab school={s} /></Tab>}
             </Tabs>
         </div>

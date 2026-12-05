@@ -12,6 +12,7 @@ import { PointsAmount } from "@/components/shared/points-amount";
 import { LedgerTotals, ReceiptButton } from "@/components/shared/wallet-ui";
 import { PayoutRequestsPanel } from "@/components/shared/payout-panel";
 import { TrainerPayoutsPanel } from "@/components/shared/trainer-payouts";
+import { SchoolPayoutsPanel } from "@/components/shared/school-payouts";
 import { PointsInput } from "@/components/shared/points-input";
 import { LedgerFilters, LedgerPagination, type LedgerFilterValue } from "@/components/shared/ledger-filters";
 import { useAdjustPoints, useAdminPendingPayoutCount, useAdminPointsUsers, useAdminWalletHistory, type PointsUser } from "@/hooks/use-wallet";
@@ -28,6 +29,7 @@ const HISTORY_KINDS = [
     { key: "ADJUSTMENT", label: "Ajustes (restas)" },
     { key: "SETTLEMENT", label: "Pagos a complejos" },
     { key: "TRAINER_SETTLEMENT", label: "Pagos a entrenadores" },
+    { key: "SCHOOL_SETTLEMENT", label: "Pagos a escuelas" },
 ];
 
 /** Gestión de créditos (admin general): cargar/ajustar créditos y ver el historial global. */
@@ -306,20 +308,24 @@ function HistoryTab() {
     );
 }
 
-/** Solicitudes de pago: complejos o entrenadores (spec entrenadores, Req. 11.3). */
+type PayoutSource = "venues" | "trainers" | "schools";
+
+/** Solicitudes de pago: complejos, entrenadores (Req. 11.3) o escuelas (escuela-futbol, Req. 12). */
 function PayoutsBySource() {
-    const [source, setSource] = useState<"venues" | "trainers">("venues");
+    const [source, setSource] = useState<PayoutSource>("venues");
     useEffect(() => {
-        if (new URLSearchParams(window.location.search).get("source") === "trainers") setSource("trainers");
+        const s = new URLSearchParams(window.location.search).get("source");
+        if (s === "trainers" || s === "schools") setSource(s);
     }, []);
     return (
         <div className="space-y-4">
             <Tabs aria-label="A quién se paga" size="sm" variant="bordered" selectedKey={source}
-                onSelectionChange={(k) => setSource(k as "venues" | "trainers")}>
+                onSelectionChange={(k) => setSource(k as PayoutSource)}>
                 <Tab key="venues" title="Complejos" />
                 <Tab key="trainers" title="Entrenadores" />
+                <Tab key="schools" title="Escuelas" />
             </Tabs>
-            {source === "venues" ? <PayoutRequestsPanel /> : <TrainerPayoutsPanel />}
+            {source === "venues" ? <PayoutRequestsPanel /> : source === "trainers" ? <TrainerPayoutsPanel /> : <SchoolPayoutsPanel />}
         </div>
     );
 }

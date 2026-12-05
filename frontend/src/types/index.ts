@@ -188,7 +188,8 @@ export type NotificationType =
     | "CLASS_REMINDER"
     | "TRAINER_PAYOUT_REQUESTED"
     | "TRAINER_PAYOUT_PAID"
-    | "TRAINER_PAYOUT_REJECTED";
+    | "TRAINER_PAYOUT_REJECTED"
+    | "SCHOOL_PAYOUT_REQUESTED";
 
 export interface AppNotification {
     id: string;

@@ -47,13 +47,18 @@ export function whatsappTopupUrl(points?: number | null, email?: string | null):
 }
 
 /** Tipos de movimiento de la billetera del cliente (enum wallet_tx_kind). */
-export type WalletTxKind = "TOPUP" | "ADJUSTMENT" | "BOOKING_PAYMENT" | "BOOKING_REFUND";
+export type WalletTxKind = "TOPUP" | "ADJUSTMENT" | "BOOKING_PAYMENT" | "BOOKING_REFUND"
+    | "SCHOOL_HOLD" | "SCHOOL_HOLD_REFUND" | "SCHOOL_FEE_PAYMENT";
 
 export const WALLET_TX_LABEL: Record<WalletTxKind, string> = {
     TOPUP: "Recarga",
     ADJUSTMENT: "Ajuste",
     BOOKING_PAYMENT: "Reserva",
     BOOKING_REFUND: "Devolución",
+    // Escuelas de fútbol (migración 088)
+    SCHOOL_HOLD: "Reserva de lugar en escuela",
+    SCHOOL_HOLD_REFUND: "Devolución de escuela",
+    SCHOOL_FEE_PAYMENT: "Cuota de escuela",
 };
 
 /** Tipos de movimiento de la sede (enum venue_ledger_kind). */

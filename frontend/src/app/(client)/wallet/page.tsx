@@ -53,6 +53,9 @@ const KINDS = [
     { key: "ADJUSTMENT", label: "Ajustes" },
     { key: "BOOKING_PAYMENT", label: "Reservas" },
     { key: "BOOKING_REFUND", label: "Devoluciones" },
+    { key: "SCHOOL_HOLD", label: "Reservas de lugar en escuelas" },
+    { key: "SCHOOL_HOLD_REFUND", label: "Devoluciones de escuelas" },
+    { key: "SCHOOL_FEE_PAYMENT", label: "Cuotas de escuelas" },
 ];
 const PAGE_SIZE = 20;
 const MAX_TOPUP = 10_000_000;
@@ -166,7 +169,7 @@ export default function WalletPage() {
                                             <TableCell>
                                                 <p className="font-medium">{WALLET_TX_LABEL[t.kind]}</p>
                                                 <p className="max-w-[420px] truncate text-xs text-default-400">
-                                                    {t.kind === "TOPUP" || t.kind === "ADJUSTMENT" ? (t.reason ?? t.detail) : t.detail.replace(/^(Reserva|Devolución) — /, "")}
+                                                    {t.kind === "TOPUP" || t.kind === "ADJUSTMENT" ? (t.reason ?? t.detail) : t.detail.replace(/^(Reserva|Devolución|Reserva de lugar|Devolución de reserva de lugar|Devolución de la diferencia de la primera cuota|Diferencia de la primera cuota) — /, "")}
                                                 </p>
                                             </TableCell>
                                             <TableCell className="text-right"><PointsAmount amount={t.amount} /></TableCell>

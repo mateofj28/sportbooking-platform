@@ -19,6 +19,8 @@ import { SchoolTeachersTab } from "./teachers-tab";
 import { SchoolMembersTab } from "./members-tab";
 import { SchoolQuestionsTab } from "./questions-tab";
 import { SchoolAdminTab } from "./admin-tab";
+import { SchoolApplicationsTab } from "./applications-tab";
+import { SchoolStudentsTab } from "./students-tab";
 
 export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: string; backHref: string; backLabel: string }) {
     const { data: s, isLoading, error } = useSchoolPanel(schoolId);
@@ -90,6 +92,8 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
             )}
 
             <Tabs aria-label="Secciones de la escuela" variant="underlined" destroyInactiveTabPanel={false}>
+                <Tab key="applications" title="Postulaciones"><SchoolApplicationsTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="students" title="Alumnos"><SchoolStudentsTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="divisions" title={`Divisiones (${s.divisions.length})`}><SchoolDivisionsTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="teachers" title={`Profesores (${s.teachers.length})`}><SchoolTeachersTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="members" title={`Miembros (${s.members.length})`}><SchoolMembersTab school={s} canEdit={canEdit} /></Tab>

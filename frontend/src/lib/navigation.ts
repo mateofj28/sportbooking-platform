@@ -14,7 +14,7 @@
 // ============================================================
 
 import {
-    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, FireIcon, FlagIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
+    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, FireIcon, FlagIcon, UserGroupIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
 } from "@heroicons/react/24/outline";
 import {
     CalendarIcon as CalendarSolid, HomeIcon as HomeSolid, MapPinIcon as MapPinSolid, WalletIcon as WalletSolid,
@@ -70,6 +70,8 @@ export const NAV_SECTIONS: NavSection[] = [
     // Escuelas de fútbol (spec escuela-futbol): buscador y perfil público
     { key: "escuela", label: "Escuela de fútbol", href: "/escuelas", icon: AcademicCapIcon, group: "activity", available: true },
     // Escuelas donde soy administrador o profesor, e invitaciones pendientes. Solo si tiene alguna.
+    // Hijos del adulto responsable y sus escuelas (Etapa 2)
+    { key: "mis-alumnos", label: "Mis alumnos", href: "/mis-alumnos", icon: UserGroupIcon, group: "account", available: true },
     { key: "mis-escuelas", label: "Mis escuelas", href: "/mis-escuelas", icon: FlagIcon, group: "account", available: true, onlyWith: "schools" },
 ];
 

@@ -16,11 +16,13 @@
 - [ ] 1.8 Probar en pantalla el flujo completo (crear, invitar, aceptar, armar, publicar, ver como cliente)
 
 ## Etapa 2 — Alumnos, postulación y primera cuota
-- [ ] 2.1 Migración: `students`, `school_enrollments`, tipos nuevos de billetera, `school_ledger`
-- [ ] 2.2 `guardian_save_student`, `school_apply` (retención), `school_withdraw`, `school_decide` (cobro, prorrateo,
-      acreditación, cupo con bloqueo), `school_move_student`, `school_drop`
-- [ ] 2.3 Pantallas: `/mis-alumnos` (hijos, postular, retirar, baja) y panel Postulaciones / Lista de espera / Alumnos
-- [ ] 2.4 Emails: postulación nueva, aprobada, rechazada
+- [x] 2.1 Migraciones 087/088: `students`, `school_enrollments`, `school_fees`, `school_ledger`, tipos de billetera,
+      Balances (gastado / jugado / pendiente a escuelas)
+- [x] 2.2 `guardian_save_student`, `school_apply` (retención), `school_withdraw`, `school_decide` (cobro, prorrateo,
+      diferencia, acreditación, cupo con bloqueo), `school_move_student`, `school_drop`
+- [x] 2.3 Pantallas: `/mis-alumnos`, postular desde `/escuelas/[id]`, panel Postulaciones y Alumnos
+- [x] 2.4 Emails: postulación nueva, aprobada, rechazada, faltan créditos
+- [ ] 2.5 Probar en pantalla (postular, aprobar proporcional, lista de espera, rechazar, retirar, baja)
 
 ## Etapa 3 — Cuotas mensuales
 - [ ] 3.1 Migración: `school_fees`; crons `school_generate_fees` (día 1), `school_autopay_fees` (1–10),

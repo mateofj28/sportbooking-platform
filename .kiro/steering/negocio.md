@@ -352,3 +352,25 @@ Relación clave:
   Suspender es solo del admin general (con motivo); reactivar vuelve a borrador.
 - Vista de cliente: `/escuelas` (publicadas) y `/escuelas/[id]` (divisiones, horarios, lugar con modal del complejo,
   cuota, profes). La postulación y el pago llegan en la Etapa 2. El admin de sede no ve nada de escuelas.
+
+### Escuelas — Etapa 2: alumnos, postulación y primera cuota (migraciones 087/088)
+
+- El **adulto responsable** carga a sus hijos en **Mis alumnos** (nombre, fecha de nacimiento, DNI, contacto de
+  emergencia). Un DNI de alumno existe **una sola vez** en la app. Los datos los ve solo la escuela donde lo postula.
+- **Postular** (perfil de la escuela): elige hijo, división y responde las preguntas. Se **retienen** los créditos del
+  **mes completo** (cuota + comisión) de la división propuesta (`SCHOOL_HOLD`). Sin saldo no se postula.
+  Con lugar queda **Esperando aprobación**; división llena, **lista de espera** (orden de llegada). Las postulaciones
+  no ocupan cupo: solo los alumnos activos.
+- La escuela (administradores) **aprueba eligiendo la división** o **rechaza** (motivo opcional). Rechazar o que el padre
+  **retire** la postulación devuelve el **100%** (`SCHOOL_HOLD_REFUND`).
+- **Aprobar** cobra la **primera cuota del mes actual** con lo retenido: mes completo o proporcional
+  (`round(cuota × días que faltan / días del mes)`, según la escuela). Lo que sobra vuelve en el momento; si la división
+  es más cara, la diferencia sale del saldo (`SCHOOL_FEE_PAYMENT`) y si no alcanza **no se aprueba** y se le avisa al
+  padre por email. A la escuela se le acredita la **cuota entera apenas se paga** (`school_ledger`, comisión aparte).
+- **Baja** (padre o escuela): sin devolución. **Cambio de división**: con lugar; desde el mes siguiente paga la cuota
+  nueva. Una división con alumnos no se borra (se desactiva) y su cupo no baja de los activos.
+- Grupos de WhatsApp (general y de la división): los ve el padre con el alumno **activo**, aunque no esté al día.
+- Emails (cola `school_email_queue`, cron `cron-school-invitations`): postulación nueva (a los administradores),
+  aprobada, rechazada y "te faltan créditos" (al padre).
+- Balances: los movimientos de escuela cuentan como **gastado** y la cuota acreditada como **jugado** (y su comisión);
+  `recaudado = billeteras + gastado` sigue cuadrando. "Pendiente de pagar a escuelas" queda en `pending_to_schools`.

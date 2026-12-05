@@ -2,7 +2,9 @@
 
 // Perfil público de una escuela de fútbol (Req. 14.1): divisiones con horarios, lugar (modal del
 // complejo si es uno registrado), cuota y profesores. La postulación llega en la Etapa 2.
-import { Avatar, Button, Card, CardBody, Chip, Spinner } from "@heroui/react";
+import { Avatar, Button, Card, CardBody, Chip, Spinner, useDisclosure } from "@heroui/react";
+import { ApplyModal } from "@/components/school/apply-modal";
+import { useAuthStore } from "@/stores/auth-store";
 import Link from "next/link";
 import { use, useState } from "react";
 import { ChatBubbleLeftRightIcon, ChevronLeftIcon, ClockIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/outline";
@@ -26,6 +28,10 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
     const { id } = use(params);
     const { data: s, isLoading, error } = usePublicSchool(id);
     const [venueId, setVenueId] = useState<string | null>(null);
+    const isAuthenticated = useAuthStore((x) => x.isAuthenticated);
+    const applyModal = useDisclosure();
+    const [applyDivision, setApplyDivision] = useState<string | null>(null);
+    const openApply = (divisionId: string | null) => { setApplyDivision(divisionId); applyModal.onOpen(); };
 
     if (isLoading) return <Shell><div className="flex justify-center py-12"><Spinner size="lg" /></div></Shell>;
     if (error || !s) {
@@ -100,9 +106,17 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
                                                 </ul>
                                                 {d.teachers.length > 0 && <p className="text-xs text-default-500">Profes: {d.teachers.join(", ")}</p>}
                                             </div>
-                                            <div className="shrink-0 border-t border-divider pt-3 sm:border-0 sm:pt-0 sm:text-right">
-                                                <p className="text-xs text-default-500">Cuota mensual</p>
-                                                <p><Credits amount={d.finalFee} className="text-lg font-semibold" /></p>
+                                            <div className="shrink-0 space-y-2 border-t border-divider pt-3 sm:border-0 sm:pt-0 sm:text-right">
+                                                <div>
+                                                    <p className="text-xs text-default-500">Cuota mensual</p>
+                                                    <p><Credits amount={d.finalFee} className="text-lg font-semibold" /></p>
+                                                    <p className={`text-xs ${d.spotsLeft > 0 ? "text-success" : "text-warning"}`}>
+                                                        {d.spotsLeft > 0 ? `${d.spotsLeft} ${d.spotsLeft === 1 ? "lugar libre" : "lugares libres"}` : "Llena · lista de espera"}
+                                                    </p>
+                                                </div>
+                                                {isAuthenticated && s.status === "PUBLISHED" && (
+                                                    <Button size="sm" variant="flat" color="primary" onPress={() => openApply(d.id)}>Postular</Button>
+                                                )}
                                             </div>
                                         </CardBody>
                                     </Card>
@@ -135,8 +149,13 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
                         <CardBody className="gap-3 p-5">
                             <h2 id="inscripcion" className="text-lg font-semibold">Inscripción</h2>
                             <p className="text-sm text-default-500">
-                                Muy pronto vas a poder postular a tu hijo y pagar la cuota con tus créditos desde la app.
+                                Postulá a tu hijo: se retiene la primera cuota y la escuela lo aprueba. Si no lo aprueban, te devolvemos todo.
                             </p>
+                            {s.status === "PUBLISHED" && s.divisions.length > 0 && (
+                                isAuthenticated
+                                    ? <Button color="primary" className="w-full sm:w-full" onPress={() => openApply(null)}>Postular a mi hijo</Button>
+                                    : <Button as={Link} href="/login" color="primary" className="w-full sm:w-full">Iniciá sesión para postular</Button>
+                            )}
                             {contact && (
                                 <Button as="a" href={contact} target="_blank" rel="noopener noreferrer" variant="bordered" className="w-full sm:w-full"
                                     startContent={<ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden="true" />}>
@@ -148,6 +167,7 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
                 </aside>
             </div>
             <VenueProfileModal venueId={venueId} onClose={() => setVenueId(null)} />
+            {isAuthenticated && <ApplyModal school={s} divisionId={applyDivision} isOpen={applyModal.isOpen} onClose={applyModal.onClose} />}
         </Shell>
     );
 }

@@ -5,7 +5,7 @@
 // ============================================================
 import { formatClock } from '@/lib/datetime'
 import { WEEKDAYS } from '@/lib/trainers'
-import type { FirstFeeMode, SchoolMemberKind, SchoolSchedule, SchoolStatus } from '@/hooks/use-schools'
+import type { EnrollmentStatus, FeeStatus, FirstFeeMode, SchoolMemberKind, SchoolSchedule, SchoolStatus } from '@/hooks/use-schools'
 
 export const SCHOOL_LIMITS = {
     nameMin: 2, nameMax: 80, description: 600, phone: 30,
@@ -42,4 +42,28 @@ export function agesLabel(from: number | null, to: number | null): string {
     if (from != null) return `Desde ${from} años`
     if (to != null) return `Hasta ${to} años`
     return ''
+}
+
+
+export const ENROLLMENT_STATUS_META: Record<EnrollmentStatus, { label: string; color: 'success' | 'warning' | 'danger' | 'default' | 'primary' }> = {
+    PENDING: { label: 'Esperando aprobación', color: 'warning' },
+    WAITLIST: { label: 'En lista de espera', color: 'primary' },
+    ACTIVE: { label: 'Inscripto', color: 'success' },
+    REJECTED: { label: 'No aprobada', color: 'danger' },
+    WITHDRAWN: { label: 'Retirada', color: 'default' },
+    DROPPED: { label: 'Dado de baja', color: 'default' },
+}
+
+export const FEE_STATUS_META: Record<FeeStatus, { label: string; color: 'success' | 'warning' | 'danger' | 'default' }> = {
+    PENDING: { label: 'Por pagar', color: 'warning' },
+    PAID: { label: 'Pagada', color: 'success' },
+    OVERDUE: { label: 'Vencida', color: 'danger' },
+    VOID: { label: 'Anulada', color: 'default' },
+}
+
+/** "2026-12-01" -> "Diciembre 2026" (período de una cuota). */
+export function feePeriodLabel(period: string): string {
+    const [y, m] = period.split('-').map(Number)
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+    return `${months[(m || 1) - 1]} ${y}`
 }

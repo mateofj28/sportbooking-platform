@@ -237,10 +237,12 @@ export interface PublicSchoolCard {
 export interface PublicSchool {
     schoolId: string; name: string; description: string | null; logoUrl: string | null; phone: string | null
     sportName: string; status: SchoolStatus
+    /** Preguntas propias para postular (migración 088). */
+    questions: { id: string; text: string; required: boolean }[]
     teachers: { id: string; firstName: string; lastName: string; photoUrl: string | null; divisions: string[] }[]
     divisions: {
         id: string; name: string; ageFrom: number | null; ageTo: number | null; venueId: string | null; location: string
-        finalFee: number; capacity: number; schedules: Omit<SchoolSchedule, 'id'>[]; teachers: string[]
+        finalFee: number; capacity: number; spotsLeft: number; schedules: Omit<SchoolSchedule, 'id'>[]; teachers: string[]
     }[]
 }
 
@@ -258,4 +260,112 @@ export function usePublicSchool(schoolId: string) {
         enabled: !!schoolId,
         queryFn: () => rpc<PublicSchool>('school_public_profile', { p_school: schoolId }),
     })
+}
+
+// ---------------------------------------------------------------
+// Etapa 2: alumnos, postulaciones e inscripciones (migración 088)
+// ---------------------------------------------------------------
+
+export type EnrollmentStatus = 'PENDING' | 'WAITLIST' | 'ACTIVE' | 'REJECTED' | 'WITHDRAWN' | 'DROPPED'
+export type FeeStatus = 'PENDING' | 'PAID' | 'OVERDUE' | 'VOID'
+
+export interface StudentPerson {
+    firstName: string; lastName: string; birthDate: string; age: number; dni: string; emergencyName: string; emergencyPhone: string
+}
+export interface MyEnrollment {
+    enrollmentId: string; schoolId: string; schoolName: string; schoolLogoUrl: string | null; status: EnrollmentStatus
+    divisionName: string | null; requestedDivisionName: string | null; holdAmount: number
+    requestedAt: string; decidedAt: string | null; rejectReason: string | null; endedAt: string | null
+    waitlistPosition: number | null; whatsappSchool: string | null; whatsappDivision: string | null
+    fees: { feeId: string; period: string; total: number; status: FeeStatus; dueDate: string; paidAt: string | null }[]
+}
+export interface MyStudent extends StudentPerson { studentId: string; enrollments: MyEnrollment[] }
+
+export interface SchoolApplication {
+    enrollmentId: string; status: 'PENDING' | 'WAITLIST'; requestedAt: string; holdAmount: number
+    requestedDivisionId: string | null; requestedDivisionName: string | null
+    student: StudentPerson; guardian: { name: string | null; email: string | null; phone: string | null }
+    answers: { question: string; answer: string }[]
+}
+export interface SchoolStudentRow {
+    enrollmentId: string; status: 'ACTIVE' | 'DROPPED'; divisionId: string | null; divisionName: string | null
+    since: string | null; endedAt: string | null; student: StudentPerson
+    guardian: { name: string | null; email: string | null; phone: string | null }; overdueFees: number; upToDate: boolean
+}
+
+export function useMyStudents() {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'students', 'mine', userId],
+        enabled: !!userId,
+        queryFn: () => rpc<MyStudent[]>('my_students'),
+    })
+}
+
+/** Mutación del padre o de la escuela: refresca alumnos, postulaciones, perfil público y billetera. */
+function useEnrollmentMutation<V, R = unknown>(fn: string, toParams: (v: V) => Record<string, unknown>) {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (v: V) => rpc<R>(fn, toParams(v)),
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: SCHOOLS_KEY })
+            queryClient.invalidateQueries({ queryKey: ['wallet'] })
+        },
+    })
+}
+
+export interface StudentInput {
+    id: string | null; firstName: string; lastName: string; birthDate: string; dni: string; emergencyName: string; emergencyPhone: string
+}
+export function useSaveStudent() {
+    return useEnrollmentMutation<StudentInput, string>('guardian_save_student', (v) => ({
+        p_id: v.id, p_first_name: v.firstName, p_last_name: v.lastName, p_birth_date: v.birthDate, p_dni: v.dni,
+        p_emergency_name: v.emergencyName, p_emergency_phone: v.emergencyPhone,
+    }))
+}
+export function useDeleteStudent() {
+    return useEnrollmentMutation<string>('guardian_delete_student', (id) => ({ p_id: id }))
+}
+
+export function useApplyToSchool() {
+    return useEnrollmentMutation<{ studentId: string; divisionId: string; answers: Record<string, string>; expected: number },
+        { enrollmentId: string; status: 'PENDING' | 'WAITLIST'; held: number }>(
+            'school_apply', (v) => ({ p_student: v.studentId, p_division: v.divisionId, p_answers: v.answers, p_expected: v.expected }))
+}
+export function useWithdrawApplication() {
+    return useEnrollmentMutation<string, { refunded: number }>('school_withdraw', (id) => ({ p_enrollment: id }))
+}
+export function useDropEnrollment() {
+    return useEnrollmentMutation<string>('school_drop', (id) => ({ p_enrollment: id }))
+}
+
+export function useSchoolApplications(schoolId: string | null) {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'applications', schoolId, userId],
+        enabled: !!userId && !!schoolId,
+        queryFn: () => rpc<SchoolApplication[]>('school_applications', { p_school: schoolId }),
+    })
+}
+
+export interface DecideResult { approved: boolean; rejected?: boolean; needsCredits?: boolean; missing?: number; charged?: number; refunded?: number; extra?: number }
+export function useDecideApplication() {
+    return useEnrollmentMutation<{ enrollmentId: string; approve: boolean; divisionId: string | null; reason: string | null }, DecideResult>(
+        'school_decide', (v) => ({ p_enrollment: v.enrollmentId, p_approve: v.approve, p_division: v.divisionId, p_reason: v.reason }))
+}
+
+export function useSchoolStudents(schoolId: string | null, divisionId: string | null, status: 'ACTIVE' | 'DROPPED', search: string) {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'school-students', schoolId, divisionId, status, search, userId],
+        enabled: !!userId && !!schoolId,
+        placeholderData: keepPreviousData,
+        queryFn: () => rpc<SchoolStudentRow[]>('school_students', {
+            p_school: schoolId, p_division: divisionId, p_status: status, p_search: search || null,
+        }),
+    })
+}
+export function useMoveStudent() {
+    return useEnrollmentMutation<{ enrollmentId: string; divisionId: string }>('school_move_student',
+        (v) => ({ p_enrollment: v.enrollmentId, p_division: v.divisionId }))
 }

@@ -29,7 +29,7 @@ Argentina, emails por Resend y el panel `/dashboard`.
 | F13 | Primera cuota | Se cobra **al aprobar**. Si se aprueba a mitad de mes: **mes completo** o **proporcional a los días** que faltan, según lo que elija el admin general para cada escuela. |
 | F14 | Cobro | El padre elige **automático** (se descuenta solo, se reintenta cada día del 1 al 10) o **manual** (botón Pagar, con aviso de vencimiento). |
 | F15 | Cuota vencida | Aviso en la app y por email. El alumno **sigue** en la escuela, marcado **"No está al día"**. La escuela puede **darlo de baja**. |
-| F16 | Comisión | % por escuela, **10% por defecto**, lo edita el admin general. *(Ver pregunta abierta P1.)* |
+| F16 | Comisión | % por escuela, **10% por defecto**, lo edita el admin general. El padre paga **cuota + comisión** (redondeada al peso) y la escuela recibe la cuota entera, como canchas y entrenadores. |
 | F17 | Ingreso de la escuela | Se acredita **apenas el padre paga** (no espera a fin de mes). **Sin devolución**: se avisa antes de pagar. |
 | F18 | Pago a la escuela | A pedido, como complejos y entrenadores: la escuela solicita, el admin general paga (transferencia o comprobante) o rechaza con motivo. |
 | F19 | Baja | La dan la escuela o el padre. **No se devuelve** la cuota pagada; se avisa antes de confirmar. |
@@ -41,18 +41,16 @@ Argentina, emails por Resend y el panel `/dashboard`.
 | F25 | Estadísticas | Escuela: alumnos activos por división, asistencia, cuotas al día / vencidas, ingresos. Admin general: cantidad de alumnos y listado (escuela, división, activo, cuota al día). |
 | F26 | Admin de sede | No ve nada de escuelas. |
 
-### Preguntas abiertas (antes de programar)
+| F27 | Retención en espera | Los créditos quedan **retenidos también en lista de espera**. El padre puede **retirar** la postulación cuando quiera y se le devuelve todo. |
+| F28 | WhatsApp y deuda | Los links de grupos los ven todos los padres con alumno **activo**, aunque no esté al día. |
+| F29 | Cálculo proporcional | Se retiene el **mes completo** (cuota + comisión) de la división propuesta. Al aprobar, la primera cuota es la del **mes de aprobación** con el precio vigente: completo, o `round(cuota × días que faltan, contando el de aprobación / días del mes)` + comisión sobre eso. Lo retenido que sobra **vuelve a la billetera en el mismo momento**. Ej.: cuota 20,000, 10%: se retienen 22,000; aprobado el 20/12 (12 de 31 días) se cobran 7,742 + 774 = 8,516 y vuelven 13,484. |
+| F30 | Invitación sin cuenta | El admin carga **DNI + email**; la invitación se manda al email y aparece al registrarse con ese DNI. |
+| F31 | DNI del alumno | Un DNI de alumno existe **una sola vez** en la app, cargado por un solo adulto responsable. |
 
-- **P1. ¿La comisión se suma o se descuenta?** a) el padre paga **cuota + comisión** y la escuela recibe la cuota entera
-  (como canchas y entrenadores); b) el padre paga **la cuota** y a la escuela se le **descuenta** la comisión.
-- **P2. Lista de espera y créditos retenidos:** ¿la retención también rige mientras espera (puede ser mucho tiempo)?
-  Propuesta: sí, y el padre puede **retirar** la postulación cuando quiera y se le devuelve todo.
-- **P3. Grupos de WhatsApp:** ¿los ven todos los padres con alumno **activo**, aunque no estén al día? Propuesta: sí.
-- **P4. Proporcional:** ¿la cuenta es `cuota × días que faltan (contando el de aprobación) / días del mes`, redondeado
-  al peso? La retención es por el mes completo y al aprobar se devuelve la diferencia.
-- **P5. Invitación a quien no tiene cuenta:** el DNI solo no alcanza para mandar un email: ¿el admin carga **DNI + email**?
-- **P6. DNI del alumno:** ¿un mismo chico (mismo DNI) puede estar cargado por dos adultos distintos? Propuesta: no;
-  un DNI de alumno existe una sola vez en la app.
+### Pregunta abierta (antes de programar)
+
+- **P7. Aprobar en una división más cara que la propuesta:** propuesta: se cobra la diferencia del saldo del padre; si
+  no le alcanza, no se puede aprobar en esa división (sí en una igual o más barata) y se avisa al padre que cargue créditos.
 
 ---
 

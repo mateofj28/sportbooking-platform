@@ -26,6 +26,10 @@ import { useToastStore } from "@/stores/toast-store";
 
 /** Se reserva hasta 30 días adelante (E12). */
 const MAX_DAYS = 30;
+/** Desde cuántas horas libres en el día se separan en Mañana / Tarde / Noche. */
+const GROUP_HOURS_FROM = 7;
+/** Día u hora elegidos: azul intenso también en modo oscuro (el primary oscuro es claro y el blanco se lee poco). */
+const SELECTED = "border-primary bg-primary text-white dark:border-blue-600 dark:bg-blue-600";
 
 export default function TrainerProfilePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
@@ -80,6 +84,8 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
             { key: "afternoon", label: "Tarde", items: [] as ClassOption[] },
             { key: "night", label: "Noche", items: [] as ClassOption[] },
         ];
+        // Con pocas horas, una sola grilla sin títulos (partirlas se ve fragmentado)
+        if (options.length <= GROUP_HOURS_FROM - 1) return [{ key: "all", label: "", items: options }];
         for (const o of options) {
             const h = arHourOf(o.start);
             groups[h < 12 ? 0 : h < 19 ? 1 : 2].items.push(o);
@@ -292,7 +298,10 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                         <div className="mt-5">
                                             <div className="flex items-baseline justify-between">
                                                 <h3 className="text-sm font-semibold">Elegí el día</h3>
-                                                {minutes && <span className="text-xs text-default-500">Clases de {durationLabel(minutes)}</span>}
+                                                {/* Si hay selector de duración, ya se ve ahí: no se repite */}
+                                                {minutes && durationOptions.length <= 1 && (
+                                                    <span className="text-xs text-default-500">Clases de {durationLabel(minutes)}</span>
+                                                )}
                                             </div>
                                             {loadingDays ? (
                                                 <div className="mt-3"><Spinner size="sm" /></div>
@@ -311,7 +320,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                                                     aria-label={`${p.weekday} ${p.day} ${p.month}, ${d.slots} ${d.slots === 1 ? "horario" : "horarios"}`}
                                                                     onClick={() => { setDate(d.date); setPicked(null); }}
                                                                     className={`flex w-[4.5rem] flex-col items-center rounded-xl border px-2 py-2.5 ${active
-                                                                        ? "border-primary bg-primary text-white"
+                                                                        ? SELECTED
                                                                         : "border-divider bg-background text-foreground hover:border-primary"}`}>
                                                                     <span className={`text-xs ${active ? "text-white/85" : "text-default-500"}`}>{p.weekday}</span>
                                                                     <span className={`text-xl font-semibold leading-tight ${active ? "text-white!" : ""}`}>{p.day}</span>
@@ -339,8 +348,8 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                                             <div className="mt-2 space-y-3">
                                                                 {dayGroups.map((g) => (
                                                                     <div key={g.key}>
-                                                                        <p className="mb-1.5 text-xs text-default-500">{g.label}</p>
-                                                                        <ul className="grid grid-cols-3 gap-2" aria-label={`Horarios de la ${g.label.toLowerCase()}`}>
+                                                                        {g.label && <p className="mb-1.5 text-xs text-default-500">{g.label}</p>}
+                                                                        <ul className="grid grid-cols-3 gap-2" aria-label={g.label ? `Horarios de la ${g.label.toLowerCase()}` : "Horarios libres"}>
                                                                             {g.items.map((o) => {
                                                                                 const active = picked?.start === o.start;
                                                                                 return (
@@ -348,7 +357,7 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                                                                         <button type="button" aria-pressed={active} disabled={o.already}
                                                                                             onClick={() => setPicked(o)}
                                                                                             className={`flex w-full flex-col items-center rounded-lg border px-1 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${active
-                                                                                                ? "border-primary bg-primary text-white"
+                                                                                                ? SELECTED
                                                                                                 : "border-divider bg-background text-foreground hover:border-primary"}`}>
                                                                                             {formatTimeAr(o.start)}
                                                                                             {o.isGroup && (

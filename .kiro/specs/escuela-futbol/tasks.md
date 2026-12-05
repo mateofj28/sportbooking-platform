@@ -1,6 +1,6 @@
 # Tareas — Escuela de fútbol
 
-> P1 a P6 respondidas (F16, F27 a F31). Falta P7 (afecta la Etapa 2, no la 1).
+> Todas las preguntas respondidas (F1 a F32).
 > Cada etapa: migración probada en `BEGIN…ROLLBACK`, aplicada, tipos regenerados, `tsc` + `next build`,
 > commit y push a `origin` y `sportarg`, y `negocio.md` actualizado.
 

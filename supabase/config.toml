@@ -64,3 +64,8 @@ schedule = "*/10 * * * *"  # cada 10 minutos
 verify_jwt = false
 [functions.cron-notify-price-changes.cron]
 schedule = "*/5 * * * *"  # cada 5 minutos (el job real está en pg_cron, migración 029)
+
+[functions.cron-school-invitations]
+verify_jwt = false
+[functions.cron-school-invitations.cron]
+schedule = "*/5 * * * *"  # cada 5 minutos (el job real está en pg_cron, migración 086)

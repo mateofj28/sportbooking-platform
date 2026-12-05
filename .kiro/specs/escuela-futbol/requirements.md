@@ -47,10 +47,7 @@ Argentina, emails por Resend y el panel `/dashboard`.
 | F30 | Invitación sin cuenta | El admin carga **DNI + email**; la invitación se manda al email y aparece al registrarse con ese DNI. |
 | F31 | DNI del alumno | Un DNI de alumno existe **una sola vez** en la app, cargado por un solo adulto responsable. |
 
-### Pregunta abierta (antes de programar)
-
-- **P7. Aprobar en una división más cara que la propuesta:** propuesta: se cobra la diferencia del saldo del padre; si
-  no le alcanza, no se puede aprobar en esa división (sí en una igual o más barata) y se avisa al padre que cargue créditos.
+| F32 | División más cara | Si la escuela aprueba en una división más cara que la propuesta, se cobra la diferencia del saldo del padre. Si no le alcanza, no se puede aprobar en esa división (sí en una igual o más barata) y se le avisa al padre que cargue créditos. |
 
 ---
 

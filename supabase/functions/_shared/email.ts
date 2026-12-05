@@ -348,3 +348,24 @@ export async function sendClassReminder(d: ClassEmailData, toTrainer: boolean): 
     <table width="100%" style="border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;">${classRows({ ...d, total: undefined })}</table>`
   await send(d.email, 'Recordatorio de tu clase - SportBooking', '⏰ Tu clase es pronto', body, '#3B82F6')
 }
+
+/** Invitación a ser administrador o profesor de una escuela de fútbol (migración 086). */
+export async function sendSchoolInvitation(d: {
+  email: string; firstName: string | null; schoolName: string; kind: 'ADMIN' | 'TEACHER'; invitedBy: string | null; hasAccount: boolean
+}): Promise<void> {
+  const appUrl = Deno.env.get('APP_URL') || 'https://sportbooking-platform-6gnu.vercel.app'
+  const role = d.kind === 'ADMIN' ? 'administrador' : 'profesor'
+  const link = d.hasAccount ? `${appUrl}/mis-escuelas` : `${appUrl}/register`
+  const steps = d.hasAccount
+    ? 'Entrá a SportBooking, abrí <strong>Mis escuelas</strong> y aceptá la invitación.'
+    : 'Todavía no tenés cuenta: registrate con tu DNI y después aceptá la invitación en <strong>Mis escuelas</strong>.'
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#6b7280;">
+      Hola${d.firstName ? ` ${esc(d.firstName)}` : ''}, ${d.invitedBy ? `<strong>${esc(d.invitedBy)}</strong>` : 'la escuela'}
+      te invitó a ser <strong>${role}</strong> de <strong>${esc(d.schoolName)}</strong>.
+    </p>
+    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#6b7280;">${steps}</p>
+    <p style="margin:0;"><a href="${link}" style="display:inline-block;background:#2F54D6;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;">
+      ${d.hasAccount ? 'Ver la invitación' : 'Crear mi cuenta'}</a></p>`
+  await send(d.email, `Te invitaron a ${d.schoolName} - SportBooking`, '⚽ Invitación a una escuela', body, '#2F54D6')
+}

@@ -1103,6 +1103,446 @@ export type Database = {
           },
         ]
       }
+      school_division_schedules: {
+        Row: {
+          day_of_week: number
+          division_id: string
+          end_time: string
+          id: string
+          start_time: string
+        }
+        ComputedFields: never
+        Insert: {
+          day_of_week: number
+          division_id: string
+          end_time: string
+          id?: string
+          start_time: string
+        }
+        Update: {
+          day_of_week?: number
+          division_id?: string
+          end_time?: string
+          id?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_division_schedules_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "school_divisions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_division_teachers: {
+        Row: {
+          division_id: string
+          teacher_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          division_id: string
+          teacher_id: string
+        }
+        Update: {
+          division_id?: string
+          teacher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_division_teachers_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "school_divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_division_teachers_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "school_teachers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_divisions: {
+        Row: {
+          age_from: number | null
+          age_to: number | null
+          capacity: number
+          created_at: string
+          id: string
+          is_active: boolean
+          location: string
+          monthly_fee: number
+          name: string
+          school_id: string
+          updated_at: string
+          venue_id: string | null
+          whatsapp_group_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          age_from?: number | null
+          age_to?: number | null
+          capacity: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          location: string
+          monthly_fee: number
+          name: string
+          school_id: string
+          updated_at?: string
+          venue_id?: string | null
+          whatsapp_group_url?: string | null
+        }
+        Update: {
+          age_from?: number | null
+          age_to?: number | null
+          capacity?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          location?: string
+          monthly_fee?: number
+          name?: string
+          school_id?: string
+          updated_at?: string
+          venue_id?: string | null
+          whatsapp_group_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_divisions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_divisions_venue_id_fkey"
+            columns: ["venue_id"]
+            isOneToOne: false
+            referencedRelation: "venues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_invitations: {
+        Row: {
+          answered_at: string | null
+          created_at: string
+          dni: string
+          email: string | null
+          email_sent_at: string | null
+          id: string
+          invited_by: string | null
+          kind: Database["public"]["Enums"]["school_member_kind"]
+          school_id: string
+          status: Database["public"]["Enums"]["school_invitation_status"]
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          created_at?: string
+          dni: string
+          email?: string | null
+          email_sent_at?: string | null
+          id?: string
+          invited_by?: string | null
+          kind: Database["public"]["Enums"]["school_member_kind"]
+          school_id: string
+          status?: Database["public"]["Enums"]["school_invitation_status"]
+          user_id?: string | null
+        }
+        Update: {
+          answered_at?: string | null
+          created_at?: string
+          dni?: string
+          email?: string | null
+          email_sent_at?: string | null
+          id?: string
+          invited_by?: string | null
+          kind?: Database["public"]["Enums"]["school_member_kind"]
+          school_id?: string
+          status?: Database["public"]["Enums"]["school_invitation_status"]
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_invitations_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_invitations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_invitations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_members: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          kind: Database["public"]["Enums"]["school_member_kind"]
+          school_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          kind: Database["public"]["Enums"]["school_member_kind"]
+          school_id: string
+          user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          kind?: Database["public"]["Enums"]["school_member_kind"]
+          school_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_members_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_members_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_members_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_questions: {
+        Row: {
+          id: string
+          position: number
+          required: boolean
+          school_id: string
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          position: number
+          required?: boolean
+          school_id: string
+          text: string
+        }
+        Update: {
+          id?: string
+          position?: number
+          required?: boolean
+          school_id?: string
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_questions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_teachers: {
+        Row: {
+          created_at: string
+          first_name: string
+          id: string
+          last_name: string
+          member_user_id: string | null
+          phone: string | null
+          photo_url: string | null
+          school_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_name: string
+          id?: string
+          last_name: string
+          member_user_id?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          school_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          member_user_id?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          school_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_teachers_member_user_id_fkey"
+            columns: ["member_user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_teachers_member_user_id_fkey"
+            columns: ["member_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_teachers_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schools: {
+        Row: {
+          commission_percent: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          first_fee_mode: Database["public"]["Enums"]["school_first_fee_mode"]
+          id: string
+          logo_url: string | null
+          name: string
+          phone: string | null
+          published_at: string | null
+          sport_id: string
+          status: Database["public"]["Enums"]["school_status"]
+          suspended_at: string | null
+          suspended_reason: string | null
+          updated_at: string
+          whatsapp_group_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          commission_percent?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          first_fee_mode?: Database["public"]["Enums"]["school_first_fee_mode"]
+          id?: string
+          logo_url?: string | null
+          name: string
+          phone?: string | null
+          published_at?: string | null
+          sport_id: string
+          status?: Database["public"]["Enums"]["school_status"]
+          suspended_at?: string | null
+          suspended_reason?: string | null
+          updated_at?: string
+          whatsapp_group_url?: string | null
+        }
+        Update: {
+          commission_percent?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          first_fee_mode?: Database["public"]["Enums"]["school_first_fee_mode"]
+          id?: string
+          logo_url?: string | null
+          name?: string
+          phone?: string | null
+          published_at?: string | null
+          sport_id?: string
+          status?: Database["public"]["Enums"]["school_status"]
+          suspended_at?: string | null
+          suspended_reason?: string | null
+          updated_at?: string
+          whatsapp_group_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schools_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schools_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schools_sport_id_fkey"
+            columns: ["sport_id"]
+            isOneToOne: false
+            referencedRelation: "sports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sports: {
         Row: {
           billing_type: Database["public"]["Enums"]["billing_type"]
@@ -2118,6 +2558,17 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_create_school: {
+        Args: {
+          p_commission: number
+          p_description: string
+          p_first_fee_mode: string
+          p_name: string
+          p_phone: string
+          p_sport: string
+        }
+        Returns: Json
+      }
       admin_list_bookings: {
         Args: {
           p_from?: string
@@ -2140,6 +2591,27 @@ export type Database = {
       admin_payout_requests: { Args: { p_venue?: string }; Returns: Json }
       admin_points_users: {
         Args: { p_page?: number; p_search?: string; p_size?: number }
+        Returns: Json
+      }
+      admin_schools: {
+        Args: {
+          p_page?: number
+          p_search?: string
+          p_size?: number
+          p_status?: string
+        }
+        Returns: Json
+      }
+      admin_set_school_money: {
+        Args: {
+          p_commission: number
+          p_first_fee_mode: string
+          p_school: string
+        }
+        Returns: Json
+      }
+      admin_set_school_status: {
+        Args: { p_reason: string; p_school: string; p_suspend: boolean }
         Returns: Json
       }
       admin_set_slot_commission: {
@@ -2307,6 +2779,8 @@ export type Database = {
         Args: { p_facility_id: string; p_start_datetime: string }
         Returns: Json
       }
+      can_see_school: { Args: { p_school: string }; Returns: boolean }
+      can_upload_school_folder: { Args: { p_folder: string }; Returns: boolean }
       cancel_booking: {
         Args: { p_booking: string; p_by: string; p_reason: string }
         Returns: Json
@@ -2328,6 +2802,18 @@ export type Database = {
         Returns: Json
       }
       claim_class_reminders: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_school_invitation_emails: {
+        Args: { p_limit?: number }
+        Returns: {
+          email: string
+          first_name: string
+          has_account: boolean
+          invitation_id: string
+          invited_by: string
+          kind: string
+          school_name: string
+        }[]
+      }
       class_actor_role: {
         Args: { p_by: string; p_owner: string; p_trainer: string }
         Returns: string
@@ -2490,6 +2976,12 @@ export type Database = {
         Returns: Json
       }
       my_recurring_classes: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_school_invitations: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_school_kind: {
+        Args: { p_school: string }
+        Returns: Database["public"]["Enums"]["school_member_kind"]
+      }
+      my_schools: { Args: Record<PropertyKey, never>; Returns: Json }
       my_wallet_history: {
         Args: {
           p_from?: string
@@ -2574,7 +3066,111 @@ export type Database = {
       }
       request_trainer_payout: { Args: { p_amount?: number }; Returns: Json }
       request_venue_payout: { Args: { p_amount?: number }; Returns: Json }
+      require_school_admin: { Args: { p_school: string }; Returns: string }
+      require_school_member: { Args: { p_school: string }; Returns: string }
       require_trainer: { Args: Record<PropertyKey, never>; Returns: string }
+      school_answer_invitation: {
+        Args: { p_accept: boolean; p_id: string }
+        Returns: Json
+      }
+      school_cancel_invitation: { Args: { p_id: string }; Returns: Json }
+      school_delete_division: { Args: { p_division: string }; Returns: Json }
+      school_delete_schedule: { Args: { p_id: string }; Returns: Json }
+      school_delete_teacher: { Args: { p_id: string }; Returns: Json }
+      school_final_fee: {
+        Args: { p_fee: number; p_percent: number }
+        Returns: number
+      }
+      school_image_ok: {
+        Args: { p_school: string; p_url: string }
+        Returns: boolean
+      }
+      school_invite_member: {
+        Args: {
+          p_dni: string
+          p_email: string
+          p_kind: string
+          p_school: string
+        }
+        Returns: Json
+      }
+      school_is_public: { Args: { p_school: string }; Returns: boolean }
+      school_my_panel: { Args: { p_school: string }; Returns: Json }
+      school_of_division: { Args: { p_division: string }; Returns: string }
+      school_panel_json: { Args: { p_school: string }; Returns: Json }
+      school_public_profile: { Args: { p_school: string }; Returns: Json }
+      school_publish_problems: { Args: { p_school: string }; Returns: string[] }
+      school_recheck_published: {
+        Args: { p_school: string }
+        Returns: undefined
+      }
+      school_save_division: {
+        Args: {
+          p_age_from: number
+          p_age_to: number
+          p_capacity: number
+          p_id: string
+          p_is_active: boolean
+          p_location: string
+          p_monthly_fee: number
+          p_name: string
+          p_school: string
+          p_teacher_ids: string[]
+          p_venue_id: string
+          p_whatsapp: string
+        }
+        Returns: Json
+      }
+      school_save_questions: {
+        Args: { p_questions: Json; p_school: string }
+        Returns: Json
+      }
+      school_save_schedule: {
+        Args: {
+          p_day: number
+          p_division: string
+          p_end: string
+          p_id: string
+          p_start: string
+        }
+        Returns: Json
+      }
+      school_save_teacher: {
+        Args: {
+          p_division_ids: string[]
+          p_first_name: string
+          p_id: string
+          p_last_name: string
+          p_member_user_id: string
+          p_phone: string
+          p_photo_url: string
+          p_school: string
+        }
+        Returns: Json
+      }
+      school_set_member: {
+        Args: { p_kind: string; p_school: string; p_user: string }
+        Returns: Json
+      }
+      school_set_published: {
+        Args: { p_publish: boolean; p_school: string }
+        Returns: Json
+      }
+      school_update_profile: {
+        Args: {
+          p_description: string
+          p_logo_url: string
+          p_name: string
+          p_phone: string
+          p_school: string
+          p_whatsapp: string
+        }
+        Returns: Json
+      }
+      search_schools: {
+        Args: { p_page?: number; p_search?: string; p_size?: number }
+        Returns: Json
+      }
       search_trainers: {
         Args: {
           p_dow?: number
@@ -2735,6 +3331,7 @@ export type Database = {
         }
         Returns: number
       }
+      whatsapp_group_ok: { Args: { p_url: string }; Returns: boolean }
     }
     Enums: {
       billing_type: "PER_SESSION" | "MONTHLY"
@@ -2764,6 +3361,14 @@ export type Database = {
       payment_status: "PENDING" | "PAID"
       payout_request_status: "PENDING" | "PAID" | "REJECTED"
       role: "CLIENT" | "ADMIN" | "VENUE_ADMIN" | "TRAINER"
+      school_first_fee_mode: "FULL" | "PRORATED"
+      school_invitation_status:
+        | "PENDING"
+        | "ACCEPTED"
+        | "REJECTED"
+        | "CANCELLED"
+      school_member_kind: "ADMIN" | "TEACHER"
+      school_status: "DRAFT" | "PUBLISHED" | "SUSPENDED"
       trainer_ledger_kind: "CLASS_CREDIT" | "SETTLEMENT"
       trainer_status: "DRAFT" | "PUBLISHED" | "SUSPENDED"
       venue_ledger_kind: "BOOKING_CREDIT" | "SETTLEMENT"
@@ -2927,6 +3532,15 @@ export const Constants = {
       payment_status: ["PENDING", "PAID"],
       payout_request_status: ["PENDING", "PAID", "REJECTED"],
       role: ["CLIENT", "ADMIN", "VENUE_ADMIN", "TRAINER"],
+      school_first_fee_mode: ["FULL", "PRORATED"],
+      school_invitation_status: [
+        "PENDING",
+        "ACCEPTED",
+        "REJECTED",
+        "CANCELLED",
+      ],
+      school_member_kind: ["ADMIN", "TEACHER"],
+      school_status: ["DRAFT", "PUBLISHED", "SUSPENDED"],
       trainer_ledger_kind: ["CLASS_CREDIT", "SETTLEMENT"],
       trainer_status: ["DRAFT", "PUBLISHED", "SUSPENDED"],
       venue_ledger_kind: ["BOOKING_CREDIT", "SETTLEMENT"],

@@ -3,12 +3,10 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Spinner } from "@heroui/react";
-import { AdminSidebar, canOpenPanelRoute } from "@/components/layout/admin-sidebar";
+import { AdminSidebar, canOpenPanelRoute, panelHome } from "@/components/layout/admin-sidebar";
 import { Navbar } from "@/components/layout/navbar";
 import { useAuthStore } from "@/stores/auth-store";
-
-/** Roles con panel: admin general, admin de sede y entrenador (spec entrenadores E9). */
-const PANEL_ROLES = ["ADMIN", "VENUE_ADMIN", "TRAINER"];
+import { usePanelAccess } from "@/hooks/use-panel-access";
 
 export default function DashboardLayout({
     children,
@@ -17,18 +15,20 @@ export default function DashboardLayout({
 }) {
     const router = useRouter();
     const pathname = usePathname() ?? "/dashboard";
-    const { isAuthenticated, isHydrated, user } = useAuthStore();
-    const hasPanel = !!user && PANEL_ROLES.includes(user.role);
-    // Cada rol entra solo a sus pantallas (la autorización real está en la base)
-    const allowed = hasPanel && canOpenPanelRoute(user?.role, pathname);
+    const { isAuthenticated, isHydrated } = useAuthStore();
+    // Panel por rol (admins, entrenador) o por ser miembro de una escuela (hooks/use-panel-access.ts)
+    const { roles, hasPanel, loading } = usePanelAccess();
+    // Cada uno entra solo a sus pantallas (la autorización real está en la base)
+    const allowed = hasPanel && canOpenPanelRoute(roles, pathname);
+    const ready = isHydrated && !(isAuthenticated && loading);
 
     useEffect(() => {
-        if (!isHydrated) return;
+        if (!ready) return;
         if (!isAuthenticated || !hasPanel) router.replace("/login");
-        else if (!allowed) router.replace("/dashboard");
-    }, [isHydrated, isAuthenticated, hasPanel, allowed, router]);
+        else if (!allowed) router.replace(panelHome(roles));
+    }, [ready, isAuthenticated, hasPanel, allowed, roles, router]);
 
-    if (!isHydrated || (isAuthenticated && hasPanel && !allowed)) {
+    if (!ready || (isAuthenticated && hasPanel && !allowed)) {
         return (
             <div className="flex min-h-screen items-center justify-center">
                 <Spinner size="lg" />

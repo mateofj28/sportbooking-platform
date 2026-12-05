@@ -27,6 +27,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { MobileDrawer } from "@/components/layout/mobile-drawer";
+import { usePanelAccess } from "@/hooks/use-panel-access";
+import { useMySchoolInvitations } from "@/hooks/use-schools";
 import { groupedSections } from "@/lib/navigation";
 import { ArrowRightStartOnRectangleIcon, Bars3Icon, CalendarIcon, CheckIcon, ChevronLeftIcon, ComputerDesktopIcon, EyeIcon, MoonIcon, Squares2X2Icon, SunIcon, TrophyIcon, WalletIcon } from "@heroicons/react/24/outline";
 import { useMyBalance } from "@/hooks/use-wallet";
@@ -85,8 +87,12 @@ export function Navbar() {
     // Los administradores también pueden usar la app como clientes (ver canchas, reservar, ver
     // sus propias reservas). El contexto lo define la ruta: /dashboard = gestión; el resto = cliente.
     // Usuarios con panel (/dashboard): admins y entrenadores. Con el entrenador, "Mi panel".
-    const isAdminUser = user?.role === "ADMIN" || user?.role === "VENUE_ADMIN" || user?.role === "TRAINER";
-    const panelLabel = user?.role === "TRAINER" ? "Mi panel" : "Panel de administración";
+    // Panel por rol o por ser miembro de una escuela (escuela de fútbol): mismo criterio que el layout
+    const { hasPanel: isAdminUser, panelLabel, isSchoolMember } = usePanelAccess();
+    const { data: schoolInvites } = useMySchoolInvitations();
+    const navCtx = { schools: isSchoolMember || (schoolInvites?.length ?? 0) > 0 };
+    // La campana es de los roles con notificaciones del negocio (los miembros de una escuela no tienen)
+    const hasBell = user?.role === "ADMIN" || user?.role === "VENUE_ADMIN" || user?.role === "TRAINER";
     const showClientLinks = !(isAdminUser && inDashboard);
 
     return (
@@ -178,7 +184,7 @@ export function Navbar() {
                 )}
                     {/* Campana de notificaciones: administradores, y solo dentro del panel (/dashboard).
                     En la vista de cliente no hay notificaciones del negocio: el contexto lo define la ruta. */}
-                    {isAuthenticated && inDashboard && isAdminUser && (
+                    {isAuthenticated && inDashboard && hasBell && (
                     <NavbarItem>
                         <NotificationBell />
                     </NavbarItem>
@@ -230,7 +236,7 @@ export function Navbar() {
                                             <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" />
                                             <MenuItem href="/wallet" icon={<WalletIcon className="h-4 w-4" />} label="Mi billetera" />
                                             {/* Mi Perfil, Notificaciones y las secciones nuevas (lib/navigation.ts) */}
-                                            {groupedSections(user?.role).flatMap((g) => g.items).map((s) => {
+                                                {groupedSections(user?.role, navCtx).flatMap((g) => g.items).map((s) => {
                                                 const Icon = s.icon;
                                                 return <MenuItem key={s.key} href={s.href} icon={<Icon className="h-4 w-4" />} label={s.label} />;
                                             })}

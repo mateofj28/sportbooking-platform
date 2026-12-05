@@ -14,7 +14,7 @@
 // ============================================================
 
 import {
-    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, FireIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
+    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, FireIcon, FlagIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
 } from "@heroicons/react/24/outline";
 import {
     CalendarIcon as CalendarSolid, HomeIcon as HomeSolid, MapPinIcon as MapPinSolid, WalletIcon as WalletSolid,
@@ -41,6 +41,8 @@ export interface NavSection {
     available: boolean;
     /** Rutas que cuentan como esta sección (por defecto, href y sus subrutas). */
     match?: (path: string) => boolean;
+    /** Solo se muestra si el usuario tiene eso (ej. "schools": es miembro o tiene invitaciones). */
+    onlyWith?: keyof NavContext;
 }
 
 export const NAV_GROUPS: { key: NavGroupKey; label: string }[] = [
@@ -65,14 +67,21 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "estadisticas", label: "Estadísticas", href: "/estadisticas", icon: ChartBarIcon, group: "activity", available: true },
     // Clases con entrenadores (spec entrenadores, E21: antes "Entrenamientos")
     { key: "entrenadores", label: "Entrenadores", href: "/entrenadores", icon: FireIcon, group: "activity", available: true },
-    { key: "escuela", label: "Escuela de fútbol", href: "/escuela-de-futbol", icon: AcademicCapIcon, group: "activity", available: false },
+    // Escuelas de fútbol (spec escuela-futbol): buscador y perfil público
+    { key: "escuela", label: "Escuela de fútbol", href: "/escuelas", icon: AcademicCapIcon, group: "activity", available: true },
+    // Escuelas donde soy administrador o profesor, e invitaciones pendientes. Solo si tiene alguna.
+    { key: "mis-escuelas", label: "Mis escuelas", href: "/mis-escuelas", icon: FlagIcon, group: "account", available: true, onlyWith: "schools" },
 ];
+
+/** Datos del usuario que habilitan secciones condicionales (onlyWith). */
+export interface NavContext { schools?: boolean }
 
 /** Desde cuántas opciones la hoja "Más" muestra un buscador. */
 export const MORE_SEARCH_FROM = 9;
 
-function visibleFor(s: NavSection, role: string | undefined): boolean {
-    return s.available && (!s.roles || s.roles.includes((role ?? "CLIENT") as NavRole));
+function visibleFor(s: NavSection, role: string | undefined, ctx: NavContext = {}): boolean {
+    return s.available && (!s.roles || s.roles.includes((role ?? "CLIENT") as NavRole))
+        && (!s.onlyWith || !!ctx[s.onlyWith]);
 }
 
 /** ¿La ruta actual pertenece a esta sección? */
@@ -86,8 +95,8 @@ export function tabSections(role: string | undefined): NavSection[] {
 }
 
 /** Secciones de "Más" / menú del avatar, agrupadas y sin grupos vacíos. */
-export function groupedSections(role: string | undefined): { key: NavGroupKey; label: string; items: NavSection[] }[] {
+export function groupedSections(role: string | undefined, ctx: NavContext = {}): { key: NavGroupKey; label: string; items: NavSection[] }[] {
     return NAV_GROUPS
-        .map((g) => ({ ...g, items: NAV_SECTIONS.filter((s) => s.group === g.key && visibleFor(s, role)) }))
+        .map((g) => ({ ...g, items: NAV_SECTIONS.filter((s) => s.group === g.key && visibleFor(s, role, ctx)) }))
         .filter((g) => g.items.length > 0);
 }

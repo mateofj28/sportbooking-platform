@@ -20,6 +20,8 @@ import {
 import { useAuthStore } from "@/stores/auth-store";
 import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
+import { usePanelAccess } from "@/hooks/use-panel-access";
+import { useMySchoolInvitations } from "@/hooks/use-schools";
 import { groupedSections, isSectionActive, MORE_SEARCH_FROM, tabSections, type NavSection } from "@/lib/navigation";
 
 interface Props {
@@ -33,18 +35,20 @@ export function MobileDrawer({ isOpen, onClose }: Props) {
     const { logout } = useAuth();
     const { isDark, toggleTheme } = useTheme();
     const [query, setQuery] = useState("");
-    const isAdminUser = user?.role === "ADMIN" || user?.role === "VENUE_ADMIN" || user?.role === "TRAINER";
-    const panelLabel = user?.role === "TRAINER" ? "Mi panel" : "Panel de administración";
+    // Panel por rol o por ser miembro de una escuela (hooks/use-panel-access.ts)
+    const { hasPanel: isAdminUser, panelLabel, isSchoolMember } = usePanelAccess();
+    const { data: schoolInvites } = useMySchoolInvitations();
+    const hasSchools = isSchoolMember || (schoolInvites?.length ?? 0) > 0;
 
     // Primero lo principal (antes la barra de abajo) y después los grupos
     const groups = useMemo(() => {
         const main = tabSections(user?.role);
-        const rest = groupedSections(user?.role);
+        const rest = groupedSections(user?.role, { schools: hasSchools });
         return [
             ...(main.length ? [{ key: "main", label: "", items: main }] : []),
             ...rest,
         ] as { key: string; label: string; items: NavSection[] }[];
-    }, [user?.role]);
+    }, [user?.role, hasSchools]);
     const total = groups.reduce((n, g) => n + g.items.length, 0);
     const showSearch = total >= MORE_SEARCH_FROM;
 

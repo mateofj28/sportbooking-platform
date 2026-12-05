@@ -5,14 +5,15 @@
 > commit y push a `origin` y `sportarg`, y `negocio.md` actualizado.
 
 ## Etapa 1 — Escuela y estructura (sin dinero)
-- [ ] 1.1 Migración: `schools`, `school_members`, `school_invitations`, `school_teachers`, `school_divisions`,
-      horarios, profesores por división, preguntas; RLS y helper `require_school_member`
-- [ ] 1.2 Funciones del admin general (alta, edición, estados, comisión, modo de primera cuota)
-- [ ] 1.3 Invitaciones por DNI (aceptar / rechazar) + email de invitación
-- [ ] 1.4 Funciones de la escuela: divisiones, horarios, profesores, preguntas, WhatsApp
-- [ ] 1.5 Admin general: pantalla Escuelas (lista, alta, detalle)
-- [ ] 1.6 Panel "Mi escuela": selector, Divisiones, Profesores, Miembros, Configuración
-- [ ] 1.7 Vista de cliente: `/escuelas` y `/escuelas/[id]` (solo lectura)
+- [x] 1.1 Migración 086: `schools`, `school_members`, `school_invitations`, `school_teachers`, `school_divisions`,
+      horarios, profesores por división, preguntas; RLS y helpers `require_school_admin` / `require_school_member`
+- [x] 1.2 Funciones del admin general (alta, estados, comisión, modo de primera cuota, lista)
+- [x] 1.3 Invitaciones por DNI (aceptar / rechazar) + email de invitación (`cron-school-invitations`)
+- [x] 1.4 Funciones de la escuela: perfil, publicar, divisiones, horarios, profesores, preguntas, WhatsApp
+- [x] 1.5 Admin general: pantalla Escuelas (lista, alta, detalle con pestaña Administración)
+- [x] 1.6 Panel "Mi escuela": selector, Divisiones, Profesores, Miembros, Perfil, Preguntas (`usePanelAccess`)
+- [x] 1.7 Vista de cliente: `/escuelas`, `/escuelas/[id]` (solo lectura) y `/mis-escuelas` (invitaciones)
+- [ ] 1.8 Probar en pantalla el flujo completo (crear, invitar, aceptar, armar, publicar, ver como cliente)
 
 ## Etapa 2 — Alumnos, postulación y primera cuota
 - [ ] 2.1 Migración: `students`, `school_enrollments`, tipos nuevos de billetera, `school_ledger`

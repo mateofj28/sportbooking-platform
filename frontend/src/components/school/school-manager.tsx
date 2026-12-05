@@ -1,0 +1,102 @@
+"use client";
+
+// ============================================================
+// components/school/school-manager.tsx
+// Gestión de una escuela de fútbol (spec escuela-futbol, Etapa 1). La usan el administrador de la
+// escuela (/dashboard/school/[id]) y el admin general (/dashboard/schools/[id]).
+// El profesor la ve en solo lectura. La base valida cada permiso.
+// ============================================================
+
+import { Avatar, Button, Card, CardBody, Chip, Spinner, Tab, Tabs } from "@heroui/react";
+import Link from "next/link";
+import { ArrowLeftIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
+import { SCHOOL_STATUS_META } from "@/lib/schools";
+import { useToastStore } from "@/stores/toast-store";
+import { SchoolProfileTab } from "./profile-tab";
+import { SchoolDivisionsTab } from "./divisions-tab";
+import { SchoolTeachersTab } from "./teachers-tab";
+import { SchoolMembersTab } from "./members-tab";
+import { SchoolQuestionsTab } from "./questions-tab";
+import { SchoolAdminTab } from "./admin-tab";
+
+export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: string; backHref: string; backLabel: string }) {
+    const { data: s, isLoading, error } = useSchoolPanel(schoolId);
+    const publish = useSetSchoolPublished();
+    const addToast = useToastStore((x) => x.addToast);
+
+    if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
+    if (error || !s) {
+        return (
+            <div className="space-y-3">
+                <p className="text-sm text-danger">{error?.message || "No encontramos esta escuela."}</p>
+                <Button as={Link} href={backHref} variant="bordered">{backLabel}</Button>
+            </div>
+        );
+    }
+
+    const canEdit = s.isPlatformAdmin || s.myKind === "ADMIN";
+    const meta = SCHOOL_STATUS_META[s.status];
+    const onPublish = (p: boolean) => publish.mutate({ schoolId: s.schoolId, publish: p }, {
+        onSuccess: () => addToast(p ? "Escuela publicada: los clientes ya la ven" : "Escuela oculta para los clientes"),
+        onError: (e) => addToast(e.message),
+    });
+
+    return (
+        <div className="space-y-6">
+            <Button as={Link} href={backHref} variant="light" size="sm" startContent={<ArrowLeftIcon className="h-4 w-4" />}>
+                {backLabel}
+            </Button>
+
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-4">
+                    <Avatar src={s.logoUrl ?? undefined} name={s.name} className="h-16 w-16 shrink-0" radius="lg" />
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h1 className="text-2xl font-bold">{s.name}</h1>
+                            <Chip size="sm" variant="flat" color={meta.color}>{meta.label}</Chip>
+                        </div>
+                        <p className="text-sm text-default-500">
+                            {s.sportName} · {s.divisions.filter((d) => d.isActive).length} divisiones · {s.members.length} miembros
+                            {!canEdit && " · Ves la escuela como profesor"}
+                        </p>
+                    </div>
+                </div>
+                {canEdit && s.status !== "SUSPENDED" && (
+                    s.status === "PUBLISHED"
+                        ? <Button variant="bordered" isLoading={publish.isPending} onPress={() => onPublish(false)}>Ocultar</Button>
+                        : <Button color="primary" isLoading={publish.isPending} isDisabled={s.publishProblems.length > 0} onPress={() => onPublish(true)}>Publicar</Button>
+                )}
+            </div>
+
+            {s.status === "SUSPENDED" && (
+                <Card shadow="none" className="border-danger-200 bg-danger-50">
+                    <CardBody className="flex-row items-start gap-3 text-sm">
+                        <ExclamationTriangleIcon className="h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
+                        <div>
+                            <p className="font-semibold text-danger!">La administración suspendió esta escuela</p>
+                            {s.suspendedReason && <p className="mt-0.5">Motivo: {s.suspendedReason}</p>}
+                        </div>
+                    </CardBody>
+                </Card>
+            )}
+            {canEdit && s.status === "DRAFT" && s.publishProblems.length > 0 && (
+                <Card shadow="none" className="border-warning/40">
+                    <CardBody className="text-sm">
+                        <p className="font-semibold">Para publicarla falta:</p>
+                        <ul className="mt-1 list-disc pl-5 text-default-600">{s.publishProblems.map((p) => <li key={p}>{p}</li>)}</ul>
+                    </CardBody>
+                </Card>
+            )}
+
+            <Tabs aria-label="Secciones de la escuela" variant="underlined" destroyInactiveTabPanel={false}>
+                <Tab key="divisions" title={`Divisiones (${s.divisions.length})`}><SchoolDivisionsTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="teachers" title={`Profesores (${s.teachers.length})`}><SchoolTeachersTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="members" title={`Miembros (${s.members.length})`}><SchoolMembersTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="profile" title="Perfil"><SchoolProfileTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="questions" title="Preguntas"><SchoolQuestionsTab school={s} canEdit={canEdit} /></Tab>
+                {s.isPlatformAdmin && <Tab key="admin" title="Administración"><SchoolAdminTab school={s} /></Tab>}
+            </Tabs>
+        </div>
+    );
+}

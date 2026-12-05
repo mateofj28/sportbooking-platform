@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
-type StorageBucket = "venues" | "facilities" | "avatars";
+type StorageBucket = "venues" | "facilities" | "avatars" | "schools";
 
 interface ImageUploadProps {
     /** URL actual de la imagen (si ya hay una). */
@@ -17,7 +17,7 @@ interface ImageUploadProps {
     /** Bucket de Supabase Storage donde se sube. */
     bucket?: StorageBucket;
     label?: string;
-    /** Solo avatars: sube a la carpeta de este usuario (el admin general edita la foto de otro). */
+    /** avatars: carpeta de este usuario (el admin general edita la foto de otro). schools: id de la escuela. */
     ownerId?: string;
     /** Alto de la vista previa (por defecto h-40). */
     heightClass?: string;
@@ -63,7 +63,8 @@ export function ImageUpload({
             // - avatars: "{user_id}/{timestamp}.ext"   (RLS scope por usuario)
             // - venues/facilities: "{scope_id}/{timestamp}.ext"
             const ext = file.name.split(".").pop() ?? "jpg";
-            const prefix = (bucket === "avatars" ? ownerId : undefined) ?? userId ?? "unknown";
+            // avatars y schools: carpeta del dueño (usuario o escuela, migración 086)
+            const prefix = (bucket === "avatars" || bucket === "schools" ? ownerId : undefined) ?? userId ?? "unknown";
             const path = `${prefix}/${Date.now()}.${ext}`;
 
             // Subir el archivo

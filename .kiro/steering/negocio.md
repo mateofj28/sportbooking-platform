@@ -333,3 +333,22 @@ Relación clave:
 - Las franjas viejas con varias duraciones se conservan hasta que el entrenador las edite: al abrirlas no queda
   ninguna marcada y tiene que elegir una. Las fechas sin pagar de clases fijas con la duración que deja de
   ofrecerse se cancelan solas (E23), como cualquier cambio de duración.
+
+## Escuelas de fútbol (spec `.kiro/specs/escuela-futbol`) — Etapa 1: escuela y estructura
+
+- La crea **solo el admin general** (Panel → Escuelas). Define deporte, **% de comisión** (10 por defecto, solo él lo
+  edita) y si la **primera cuota** es de mes completo o proporcional.
+- **Sin rol nuevo:** ser **administrador** o **profesor** de una escuela es pertenecer a ella (`school_members`). Una
+  persona puede estar en varias escuelas y además ser cliente y entrenador. Quien pertenece a alguna ve "Mi escuela"
+  (panel `/dashboard/school`) y "Mis escuelas" en la vista de cliente.
+- **Miembros por DNI con invitación que hay que aceptar** (Mis escuelas). Si el DNI no tiene cuenta, se carga también el
+  email y se le manda la invitación (cron `cron-school-invitations`); al registrarse con ese DNI la ve y la acepta. La
+  escuela nunca queda sin administradores.
+- La escuela arma **divisiones** (nombre, edades informativas, lugar = complejo registrado vinculado u otro lugar, cuota
+  mensual, cupo, grupo de WhatsApp), **horarios semanales** (en punto o y media, sin pisarse en la división),
+  **profesores** (lista pública; con o sin usuario) y **preguntas propias** (hasta 10).
+- El padre paga **cuota + comisión** (redondeada al peso); la escuela recibe la cuota entera.
+- **Publicar** exige una división activa con horario y un administrador; si deja de cumplirse, vuelve a borrador.
+  Suspender es solo del admin general (con motivo); reactivar vuelve a borrador.
+- Vista de cliente: `/escuelas` (publicadas) y `/escuelas/[id]` (divisiones, horarios, lugar con modal del complejo,
+  cuota, profes). La postulación y el pago llegan en la Etapa 2. El admin de sede no ve nada de escuelas.

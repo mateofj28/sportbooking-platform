@@ -4,11 +4,13 @@ import { Link, Button } from "@heroui/react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
-import { AcademicCapIcon, ArrowLeftIcon, ArrowRightStartOnRectangleIcon, BellIcon, BuildingLibraryIcon, CalendarDaysIcon, CalendarIcon, ChartBarIcon, CircleStackIcon, ClockIcon, CurrencyDollarIcon, MapPinIcon, MegaphoneIcon, NoSymbolIcon, QuestionMarkCircleIcon, Squares2X2Icon, TrophyIcon, UserIcon, UsersIcon, WalletIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { usePanelAccess, type PanelRole } from "@/hooks/use-panel-access";
+import { AcademicCapIcon, ArrowLeftIcon, ArrowRightStartOnRectangleIcon, BellIcon, BuildingLibraryIcon, CalendarDaysIcon, CalendarIcon, ChartBarIcon, CircleStackIcon, ClockIcon, CurrencyDollarIcon, FlagIcon, MapPinIcon, MegaphoneIcon, NoSymbolIcon, QuestionMarkCircleIcon, Squares2X2Icon, TrophyIcon, UserIcon, UsersIcon, WalletIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect } from "react";
 import { useSidebarStore } from "@/stores/sidebar-store";
 
-type Role = "ADMIN" | "VENUE_ADMIN" | "TRAINER";
+// SCHOOL = miembro de alguna escuela de fútbol (no es un rol, ver hooks/use-panel-access.ts)
+type Role = PanelRole;
 const ADMINS: Role[] = ["ADMIN", "VENUE_ADMIN"];
 
 // Cada ítem dice explícitamente qué roles lo ven: un rol nuevo no ve nada por defecto.
@@ -27,6 +29,7 @@ export const PANEL_MENU: { href: string; label: string; icon: typeof Squares2X2I
     { href: "/dashboard/pricing", label: "Precios", icon: CurrencyDollarIcon, roles: ADMINS },
     { href: "/dashboard/blocked-slots", label: "Bloqueos", icon: NoSymbolIcon, roles: ADMINS },
     { href: "/dashboard/trainers", label: "Entrenadores", icon: AcademicCapIcon, roles: ["ADMIN"] },
+    { href: "/dashboard/schools", label: "Escuelas", icon: FlagIcon, roles: ["ADMIN"] },
     { href: "/dashboard/classes", label: "Clases", icon: CalendarDaysIcon, roles: ["ADMIN"] },
     { href: "/dashboard/users", label: "Usuarios", icon: UsersIcon, roles: ["ADMIN"] },
     { href: "/dashboard/sports", label: "Deportes", icon: TrophyIcon, roles: ["ADMIN"] },
@@ -39,30 +42,41 @@ export const PANEL_MENU: { href: string; label: string; icon: typeof Squares2X2I
     { href: "/dashboard/trainer/profile", label: "Mi perfil de entrenador", icon: UserIcon, roles: ["TRAINER"] },
     { href: "/dashboard/trainer/wallet", label: "Billetera", icon: WalletIcon, roles: ["TRAINER"] },
     { href: "/dashboard/trainer/stats", label: "Estadísticas", icon: ChartBarIcon, roles: ["TRAINER"] },
+    // Escuela de fútbol (spec escuela-futbol): administradores y profesores de una escuela
+    { href: "/dashboard/school", label: "Mi escuela", icon: FlagIcon, roles: ["SCHOOL"] },
     { href: "/dashboard/notifications", label: "Notificaciones", icon: BellIcon, roles: ["ADMIN", "VENUE_ADMIN", "TRAINER"] },
-    { href: "/dashboard/support", label: "Ayuda y soporte", icon: QuestionMarkCircleIcon, roles: ["ADMIN", "VENUE_ADMIN", "TRAINER"] },
+    { href: "/dashboard/support", label: "Ayuda y soporte", icon: QuestionMarkCircleIcon, roles: ["ADMIN", "VENUE_ADMIN", "TRAINER", "SCHOOL"] },
 ];
 
-/** ¿Este rol puede abrir esta ruta del panel? (la ruta o una subruta de un ítem suyo) */
-export function canOpenPanelRoute(role: string | undefined, path: string): boolean {
-    return PANEL_MENU.some((i) => i.roles.includes(role as Role)
+/** ¿Estos roles de panel pueden abrir esta ruta? (la ruta o una subruta de un ítem suyo) */
+export function canOpenPanelRoute(roles: PanelRole[], path: string): boolean {
+    return PANEL_MENU.some((i) => i.roles.some((r) => roles.includes(r))
         && (path === i.href || (i.href !== "/dashboard" && path.startsWith(i.href + "/"))));
+}
+
+/** Primera pantalla del panel para estos roles (el inicio, o "Mi escuela" si solo es miembro). */
+export function panelHome(roles: PanelRole[]): string {
+    return canOpenPanelRoute(roles, "/dashboard") ? "/dashboard" : "/dashboard/school";
 }
 
 function SidebarContent({ onClose }: { onClose?: () => void }) {
     const pathname = usePathname();
     const { logout } = useAuth();
     const { user } = useAuthStore();
+    const { roles } = usePanelAccess();
     const isTrainer = user?.role === "TRAINER";
-    const visibleItems = PANEL_MENU.filter((item) => item.roles.includes(user?.role as Role));
+    const schoolOnly = roles.length === 1 && roles[0] === "SCHOOL";
+    const visibleItems = PANEL_MENU.filter((item) => item.roles.some((r) => roles.includes(r)));
 
     return (
       <div className="flex h-full flex-col">
           <div className="mb-6 flex items-center justify-between px-3 pt-2">
               <div>
                     {/* text-white! porque globals.css fuerza el color de h2 / .font-bold */}
-                    <h2 className="text-lg font-bold text-white! dark:text-foreground!">{isTrainer ? "Mi panel" : "Admin Panel"}</h2>
-                    <p className="text-xs text-white/80 dark:text-default-500">{isTrainer ? "Entrenador en SportBooking" : "Gestión de SportBooking"}</p>
+                    <h2 className="text-lg font-bold text-white! dark:text-foreground!">{schoolOnly ? "Mi escuela" : isTrainer ? "Mi panel" : "Admin Panel"}</h2>
+                    <p className="text-xs text-white/80 dark:text-default-500">
+                        {schoolOnly ? "Escuela de fútbol en SportBooking" : isTrainer ? "Entrenador en SportBooking" : "Gestión de SportBooking"}
+                    </p>
               </div>
               {onClose && (
                     <button onClick={onClose} aria-label="Cerrar menú" className="lg:hidden p-1 rounded-lg hover:bg-white/10 dark:hover:bg-default-100">

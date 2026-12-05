@@ -369,3 +369,42 @@ export async function sendSchoolInvitation(d: {
       ${d.hasAccount ? 'Ver la invitación' : 'Crear mi cuenta'}</a></p>`
   await send(d.email, `Te invitaron a ${d.schoolName} - SportBooking`, '⚽ Invitación a una escuela', body, '#2F54D6')
 }
+
+/** Emails de postulaciones a escuelas (migración 088, cola school_email_queue). */
+export async function sendSchoolEmail(kind: string, d: { email: string; firstName: string | null; data: Record<string, any> }): Promise<void> {
+  const appUrl = Deno.env.get('APP_URL') || 'https://sportbooking-platform-6gnu.vercel.app'
+  const hi = `Hola${d.firstName ? ` ${esc(d.firstName)}` : ''},`
+  const x = d.data ?? {}
+  const n = (v: unknown) => Math.round(Number(v ?? 0)).toLocaleString('en-US')
+  const p = (s: string) => `<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#6b7280;">${s}</p>`
+  const btn = (href: string, label: string) => `<p style="margin:8px 0 0;"><a href="${href}" style="display:inline-block;background:#2F54D6;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;">${label}</a></p>`
+  const student = esc(String(x.student ?? ''))
+  const school = esc(String(x.school ?? ''))
+
+  if (kind === 'APPLICATION_NEW') {
+    const body = p(`${hi} hay una postulación nueva en <strong>${school}</strong>: ${student}.`)
+      + p(x.waitlist ? 'La división está llena: quedó en lista de espera.' : 'Revisala y aprobala o rechazala desde el panel.')
+      + btn(`${appUrl}/dashboard/school/${x.schoolId ?? ''}`, 'Ver postulaciones')
+    return send(d.email, `Postulación nueva en ${x.school} - SportBooking`, '⚽ Postulación nueva', body, '#2F54D6')
+  }
+  if (kind === 'APPLICATION_APPROVED') {
+    const body = p(`${hi} <strong>${school}</strong> aprobó la inscripción de ${student}${x.division ? ` en <strong>${esc(String(x.division))}</strong>` : ''}.`)
+      + p(`Se cobró la primera cuota: <strong>${n(x.charged)} créditos</strong>${Number(x.refunded) > 0 ? ` y te devolvimos ${n(x.refunded)} créditos de lo retenido` : ''}. No tiene devolución.`)
+      + btn(`${appUrl}/mis-alumnos`, 'Ver mis alumnos')
+    return send(d.email, `Inscripción aprobada en ${x.school} - SportBooking`, '✅ Inscripción aprobada', body, '#10B981')
+  }
+  if (kind === 'APPLICATION_REJECTED') {
+    const body = p(`${hi} <strong>${school}</strong> no aprobó la postulación de ${student}.`)
+      + (x.reason ? p(`Motivo: ${esc(String(x.reason))}`) : '')
+      + p(`Te devolvimos los <strong>${n(x.refunded)} créditos</strong> retenidos.`)
+      + btn(`${appUrl}/mis-alumnos`, 'Ver mis alumnos')
+    return send(d.email, `Postulación no aprobada en ${x.school} - SportBooking`, 'Postulación no aprobada', body, '#6B7280')
+  }
+  if (kind === 'APPROVAL_NEEDS_CREDITS') {
+    const body = p(`${hi} <strong>${school}</strong> quiere inscribir a ${student} en <strong>${esc(String(x.division ?? ''))}</strong>, que tiene una cuota mayor.`)
+      + p(`Para completar la inscripción te faltan <strong>${n(x.missing)} créditos</strong>. Cargá créditos y avisale a la escuela.`)
+      + btn(`${appUrl}/wallet`, 'Cargar créditos')
+    return send(d.email, `Te faltan créditos para ${x.school} - SportBooking`, '💳 Faltan créditos', body, '#F59E0B')
+  }
+  console.warn(`sendSchoolEmail: tipo desconocido ${kind}`)
+}

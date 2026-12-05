@@ -43,6 +43,8 @@ export interface NavSection {
     match?: (path: string) => boolean;
     /** Solo se muestra si el usuario tiene eso (ej. "schools": es miembro o tiene invitaciones). */
     onlyWith?: keyof NavContext;
+    /** Punto azul (sin número) cuando el usuario tiene eso pendiente (ej. cuotas por pagar). */
+    dot?: keyof NavContext;
 }
 
 export const NAV_GROUPS: { key: NavGroupKey; label: string }[] = [
@@ -71,12 +73,12 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "escuela", label: "Escuela de fútbol", href: "/escuelas", icon: AcademicCapIcon, group: "activity", available: true },
     // Escuelas donde soy administrador o profesor, e invitaciones pendientes. Solo si tiene alguna.
     // Hijos del adulto responsable y sus escuelas (Etapa 2)
-    { key: "mis-alumnos", label: "Mis alumnos", href: "/mis-alumnos", icon: UserGroupIcon, group: "account", available: true },
+    { key: "mis-alumnos", label: "Mis alumnos", href: "/mis-alumnos", icon: UserGroupIcon, group: "account", available: true, dot: "schoolDue" },
     { key: "mis-escuelas", label: "Mis escuelas", href: "/mis-escuelas", icon: FlagIcon, group: "account", available: true, onlyWith: "schools" },
 ];
 
 /** Datos del usuario que habilitan secciones condicionales (onlyWith). */
-export interface NavContext { schools?: boolean }
+export interface NavContext { schools?: boolean; schoolDue?: boolean }
 
 /** Desde cuántas opciones la hoja "Más" muestra un buscador. */
 export const MORE_SEARCH_FROM = 9;

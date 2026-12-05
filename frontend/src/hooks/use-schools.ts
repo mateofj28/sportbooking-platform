@@ -275,6 +275,8 @@ export interface StudentPerson {
 export interface MyEnrollment {
     enrollmentId: string; schoolId: string; schoolName: string; schoolLogoUrl: string | null; status: EnrollmentStatus
     divisionName: string | null; requestedDivisionName: string | null; holdAmount: number
+    /** Cobro automático de la cuota (migración 089). */
+    autoPay: boolean
     requestedAt: string; decidedAt: string | null; rejectReason: string | null; endedAt: string | null
     waitlistPosition: number | null; whatsappSchool: string | null; whatsappDivision: string | null
     fees: { feeId: string; period: string; total: number; status: FeeStatus; dueDate: string; paidAt: string | null }[]
@@ -368,4 +370,29 @@ export function useSchoolStudents(schoolId: string | null, divisionId: string | 
 export function useMoveStudent() {
     return useEnrollmentMutation<{ enrollmentId: string; divisionId: string }>('school_move_student',
         (v) => ({ p_enrollment: v.enrollmentId, p_division: v.divisionId }))
+}
+
+// ---------------------------------------------------------------
+// Etapa 3: cuotas mensuales (migración 089)
+// ---------------------------------------------------------------
+
+/** Cuotas por pagar y vencidas del padre (cartel y punto azul). */
+export function useMySchoolAlerts() {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...SCHOOLS_KEY, 'alerts', userId],
+        enabled: !!userId,
+        staleTime: 60_000,
+        queryFn: () => rpc<{ due: number; overdue: number; total: number }>('my_school_alerts'),
+    })
+}
+
+export function usePaySchoolFee() {
+    return useEnrollmentMutation<{ feeId: string; expected: number }, { paid: boolean; total: number }>(
+        'school_pay_fee', (v) => ({ p_fee: v.feeId, p_expected: v.expected }))
+}
+
+export function useSetSchoolAutoPay() {
+    return useEnrollmentMutation<{ enrollmentId: string; autoPay: boolean }>(
+        'school_set_auto_pay', (v) => ({ p_enrollment: v.enrollmentId, p_auto: v.autoPay }))
 }

@@ -21,8 +21,8 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { usePanelAccess } from "@/hooks/use-panel-access";
-import { useMySchoolInvitations } from "@/hooks/use-schools";
-import { groupedSections, isSectionActive, MORE_SEARCH_FROM, tabSections, type NavSection } from "@/lib/navigation";
+import { useMySchoolAlerts, useMySchoolInvitations } from "@/hooks/use-schools";
+import { groupedSections, isSectionActive, MORE_SEARCH_FROM, tabSections, type NavContext, type NavSection } from "@/lib/navigation";
 
 interface Props {
     isOpen: boolean;
@@ -38,12 +38,14 @@ export function MobileDrawer({ isOpen, onClose }: Props) {
     // Panel por rol o por ser miembro de una escuela (hooks/use-panel-access.ts)
     const { hasPanel: isAdminUser, panelLabel, isSchoolMember } = usePanelAccess();
     const { data: schoolInvites } = useMySchoolInvitations();
+    const { data: schoolAlerts } = useMySchoolAlerts();
     const hasSchools = isSchoolMember || (schoolInvites?.length ?? 0) > 0;
+    const navCtx: NavContext = { schools: hasSchools, schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue > 0 };
 
     // Primero lo principal (antes la barra de abajo) y después los grupos
     const groups = useMemo(() => {
         const main = tabSections(user?.role);
-        const rest = groupedSections(user?.role, { schools: hasSchools });
+        const rest = groupedSections(user?.role, { schools: hasSchools });   // el punto azul se lee de navCtx al dibujar
         return [
             ...(main.length ? [{ key: "main", label: "", items: main }] : []),
             ...rest,
@@ -112,6 +114,9 @@ export function MobileDrawer({ isOpen, onClose }: Props) {
                                                 >
                                                     <Icon className="h-6 w-6 flex-shrink-0" aria-hidden="true" />
                                                     <span className="leading-tight">{s.label}</span>
+                                                    {s.dot && navCtx[s.dot] && (
+                                                        <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="status" aria-label="Tenés algo pendiente" />
+                                                    )}
                                                 </NextLink>
                                             </li>
                                         );

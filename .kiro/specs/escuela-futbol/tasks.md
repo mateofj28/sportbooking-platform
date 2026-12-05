@@ -25,11 +25,11 @@
 - [ ] 2.5 Probar en pantalla (postular, aprobar proporcional, lista de espera, rechazar, retirar, baja)
 
 ## Etapa 3 — Cuotas mensuales
-- [ ] 3.1 Migración: `school_fees`; crons `school_generate_fees` (día 1), `school_autopay_fees` (1–10),
-      `school_mark_overdue` (11) — idempotentes
-- [ ] 3.2 `school_pay_fee` (con `expected_total`), `school_set_auto_pay`
-- [ ] 3.3 Pantallas: cuotas en `/mis-alumnos`, "No está al día" en el panel, cartel + punto azul
-- [ ] 3.4 Emails: cuota generada, por vencer, vencida
+- [x] 3.1 Migración 089: `school_fees_daily` (genera día 1, cobro automático 1–10, recordatorio, vence el 11), pg_cron cada hora
+- [x] 3.2 `school_pay_fee` (con `expected_total`), `school_set_auto_pay`, `my_school_alerts`
+- [x] 3.3 Pantallas: cuotas y Pagar en `/mis-alumnos`, cobro automático, "No está al día" en el panel, cartel + punto azul
+- [x] 3.4 Emails: cuota generada, por vencer, vencida, cobrada automáticamente
+- [ ] 3.5 Ver en producción la primera corrida del día 1 (enero) y que lleguen los emails
 
 ## Etapa 4 — Seguimiento
 - [ ] 4.1 Migración: `school_classes`, `school_attendance`, `school_observations`

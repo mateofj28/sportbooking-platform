@@ -374,3 +374,17 @@ Relación clave:
   aprobada, rechazada y "te faltan créditos" (al padre).
 - Balances: los movimientos de escuela cuentan como **gastado** y la cuota acreditada como **jugado** (y su comisión);
   `recaudado = billeteras + gastado` sigue cuadrando. "Pendiente de pagar a escuelas" queda en `pending_to_schools`.
+
+### Escuelas — Etapa 3: cuotas mensuales (migración 089)
+
+- `school_fees_daily()` (pg_cron cada hora, idempotente; cuenta "hoy" en hora AR):
+  - **día 1**: genera la cuota del mes de cada alumno activo con la **cuota vigente de su división** y la **comisión
+    vigente** de la escuela (cuota + comisión), vence el **10**. Quien se aprobó en el mes ya tiene la suya.
+  - **del 1 al 10**: **cobro automático** si el padre lo activó (solo si le alcanza el saldo; si no, se reintenta).
+  - **2 días antes de vencer**: recordatorio (una vez).
+  - **desde el 11**: sin pagar queda **vencida**. El alumno sigue, marcado **"No está al día"**; se puede pagar igual.
+- **Pago manual** (`school_pay_fee`): solo el adulto responsable, con `expected_total`. Sin devolución (se avisa).
+- Al pagarse (manual o automático) se acredita la cuota a la escuela en el momento (`school_ledger`).
+- Baja: las cuotas **sin pagar** se anulan; las **vencidas** quedan registradas.
+- Avisos: email de cuota nueva, por vencer, vencida y cobrada automáticamente. En la app: **cartel** en Mis alumnos y
+  **punto azul** en "Mis alumnos" del menú (y en el botón del menú del celular) mientras haya cuotas por pagar o vencidas.

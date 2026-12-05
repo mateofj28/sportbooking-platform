@@ -1419,8 +1419,10 @@ export type Database = {
           enrollment_id: string
           id: string
           is_first: boolean
+          overdue_notified_at: string | null
           paid_at: string | null
           period: string
+          reminded_at: string | null
           school_id: string
           status: Database["public"]["Enums"]["school_fee_status"]
           total_amount: number
@@ -1435,8 +1437,10 @@ export type Database = {
           enrollment_id: string
           id?: string
           is_first?: boolean
+          overdue_notified_at?: string | null
           paid_at?: string | null
           period: string
+          reminded_at?: string | null
           school_id: string
           status?: Database["public"]["Enums"]["school_fee_status"]
           total_amount: number
@@ -1450,8 +1454,10 @@ export type Database = {
           enrollment_id?: string
           id?: string
           is_first?: boolean
+          overdue_notified_at?: string | null
           paid_at?: string | null
           period?: string
+          reminded_at?: string | null
           school_id?: string
           status?: Database["public"]["Enums"]["school_fee_status"]
           total_amount?: number
@@ -3375,6 +3381,7 @@ export type Database = {
         Returns: Json
       }
       my_recurring_classes: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_school_alerts: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_invitations: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_kind: {
         Args: { p_school: string }
@@ -3511,6 +3518,12 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      school_fee_do_pay: {
+        Args: { p_by: string; p_fee: string }
+        Returns: number
+      }
+      school_fee_email_data: { Args: { p_fee: string }; Returns: Json }
+      school_fees_daily: { Args: Record<PropertyKey, never>; Returns: Json }
       school_final_fee: {
         Args: { p_fee: number; p_percent: number }
         Returns: number
@@ -3536,6 +3549,10 @@ export type Database = {
       school_my_panel: { Args: { p_school: string }; Returns: Json }
       school_of_division: { Args: { p_division: string }; Returns: string }
       school_panel_json: { Args: { p_school: string }; Returns: Json }
+      school_pay_fee: {
+        Args: { p_expected: number; p_fee: string }
+        Returns: Json
+      }
       school_public_profile: { Args: { p_school: string }; Returns: Json }
       school_publish_problems: { Args: { p_school: string }; Returns: string[] }
       school_recheck_published: {
@@ -3593,6 +3610,10 @@ export type Database = {
           p_photo_url: string
           p_school: string
         }
+        Returns: Json
+      }
+      school_set_auto_pay: {
+        Args: { p_auto: boolean; p_enrollment: string }
         Returns: Json
       }
       school_set_member: {

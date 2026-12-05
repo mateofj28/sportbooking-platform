@@ -406,5 +406,36 @@ export async function sendSchoolEmail(kind: string, d: { email: string; firstNam
       + btn(`${appUrl}/wallet`, 'Cargar créditos')
     return send(d.email, `Te faltan créditos para ${x.school} - SportBooking`, '💳 Faltan créditos', body, '#F59E0B')
   }
+  // Cuotas mensuales (migración 089)
+  const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+  const [py, pm] = String(x.period ?? '').split('-').map(Number)
+  const period = py && pm ? `${months[pm - 1]} ${py}` : ''
+  const [dy, dm, dd] = String(x.dueDate ?? '').split('-').map(Number)
+  const due = dy && dm && dd ? `${dd} de ${months[dm - 1]}` : 'el 10'
+  const payBtn = btn(`${appUrl}/mis-alumnos`, 'Ver y pagar')
+  if (kind === 'FEE_GENERATED') {
+    const body = p(`${hi} ya está la cuota de <strong>${period}</strong> de ${student} en <strong>${school}</strong>: <strong>${n(x.total)} créditos</strong>.`)
+      + p(x.autoPay ? 'Tenés el cobro automático activado: la descontamos de tu saldo hasta el 10 (cargá créditos si te faltan).' : `Pagala hasta el ${due}.`)
+      + payBtn
+    return send(d.email, `Cuota de ${period} - ${x.school}`, '⚽ Nueva cuota', body, '#2F54D6')
+  }
+  if (kind === 'FEE_DUE_SOON') {
+    const body = p(`${hi} la cuota de <strong>${period}</strong> de ${student} en <strong>${school}</strong> vence el <strong>${due}</strong>: ${n(x.total)} créditos.`)
+      + p(x.autoPay ? 'Tenés el cobro automático, pero tu saldo no alcanza: cargá créditos para que se descuente.' : 'Pagala antes de que venza.')
+      + payBtn
+    return send(d.email, `Tu cuota de ${x.school} vence pronto - SportBooking`, '⏰ Cuota por vencer', body, '#F59E0B')
+  }
+  if (kind === 'FEE_OVERDUE') {
+    const body = p(`${hi} la cuota de <strong>${period}</strong> de ${student} en <strong>${school}</strong> está <strong>vencida</strong> (${n(x.total)} créditos).`)
+      + p('Tu hijo sigue en la escuela, pero figura como "No está al día". Podés pagarla igual desde la app.')
+      + payBtn
+    return send(d.email, `Cuota vencida en ${x.school} - SportBooking`, '⚠️ Cuota vencida', body, '#EF4444')
+  }
+  if (kind === 'FEE_PAID') {
+    const body = p(`${hi} descontamos de tu saldo la cuota de <strong>${period}</strong> de ${student} en <strong>${school}</strong>: <strong>${n(x.total)} créditos</strong>.`)
+      + p('Es el cobro automático que elegiste. No tiene devolución.')
+      + btn(`${appUrl}/wallet`, 'Ver mi billetera')
+    return send(d.email, `Pagamos tu cuota de ${x.school} - SportBooking`, '✅ Cuota pagada', body, '#10B981')
+  }
   console.warn(`sendSchoolEmail: tipo desconocido ${kind}`)
 }

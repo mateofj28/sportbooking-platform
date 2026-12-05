@@ -2,25 +2,27 @@
 
 // "Mis alumnos" (adulto responsable, spec escuela-futbol Etapa 2): sus hijos, postulaciones (con lo
 // retenido y la posición en lista de espera), inscripciones, cuotas pagadas y grupos de WhatsApp.
-import { Avatar, Button, Card, CardBody, Chip, Spinner, useDisclosure } from "@heroui/react";
+import { Avatar, Button, Card, CardBody, Chip, Spinner, Switch, useDisclosure } from "@heroui/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChatBubbleLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserGroupIcon } from "@heroicons/react/24/outline";
+import { ChatBubbleLeftRightIcon, ExclamationTriangleIcon, PencilIcon, PlusIcon, TrashIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { Credits } from "@/components/trainer/credits";
 import { StudentFormModal } from "@/components/school/student-form-modal";
 import {
-    useDeleteStudent, useDropEnrollment, useMyStudents, useWithdrawApplication, type MyEnrollment, type MyStudent,
+    useDeleteStudent, useDropEnrollment, useMySchoolAlerts, useMyStudents, usePaySchoolFee, useSetSchoolAutoPay,
+    useWithdrawApplication, type MyEnrollment, type MyStudent,
 } from "@/hooks/use-schools";
+import { useMyBalance } from "@/hooks/use-wallet";
 import { formatDateShortAr } from "@/lib/datetime";
 import { ENROLLMENT_STATUS_META, FEE_STATUS_META, feePeriodLabel } from "@/lib/schools";
 import { formatPoints } from "@/lib/points";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
-type Pending = { kind: "withdraw" | "drop" | "delete"; id: string; label: string; amount?: number } | null;
+type Pending = { kind: "withdraw" | "drop" | "delete" | "pay"; id: string; label: string; amount?: number } | null;
 
 export default function MyStudentsPage() {
     const router = useRouter();
@@ -30,6 +32,9 @@ export default function MyStudentsPage() {
     const withdraw = useWithdrawApplication();
     const drop = useDropEnrollment();
     const remove = useDeleteStudent();
+    const pay = usePaySchoolFee();
+    const { data: alerts } = useMySchoolAlerts();
+    const { data: balance = 0 } = useMyBalance();
     const form = useDisclosure();
     const [editing, setEditing] = useState<MyStudent | null>(null);
     const [pending, setPending] = useState<Pending>(null);
@@ -42,8 +47,11 @@ export default function MyStudentsPage() {
         if (pending.kind === "withdraw") withdraw.mutate(pending.id, done(`Postulación retirada: te devolvimos ${formatPoints(pending.amount ?? 0)}`));
         if (pending.kind === "drop") drop.mutate(pending.id, done("Baja confirmada"));
         if (pending.kind === "delete") remove.mutate(pending.id, done("Alumno borrado"));
+        if (pending.kind === "pay") pay.mutate({ feeId: pending.id, expected: pending.amount ?? 0 }, done(`Cuota pagada: ${formatPoints(pending.amount ?? 0)}`));
     };
-    const confirmText = !pending ? "" : pending.kind === "withdraw"
+    const confirmText = !pending ? "" : pending.kind === "pay"
+        ? `Pagás la ${pending.label} con ${formatPoints(pending.amount ?? 0)} de tu saldo (tenés ${formatPoints(balance)}). La cuota no tiene devolución.`
+        : pending.kind === "withdraw"
         ? `Se retira la postulación de ${pending.label} y te devolvemos los ${formatPoints(pending.amount ?? 0)} retenidos.`
         : pending.kind === "drop"
             ? `${pending.label} deja de estar inscripto. La cuota ya pagada no se devuelve.`
@@ -63,6 +71,20 @@ export default function MyStudentsPage() {
                         <Button color="primary" startContent={<PlusIcon className="h-4 w-4" />} onPress={() => { setEditing(null); form.onOpen(); }}>Agregar hijo</Button>
                     </div>
                 </div>
+
+                {alerts && (alerts.due > 0 || alerts.overdue > 0) && (
+                    <Card shadow="none" className={alerts.overdue > 0 ? "border-danger-200 bg-danger-50" : "border-warning/40"} role="status">
+                        <CardBody className="flex-row items-start gap-3 p-4 text-sm">
+                            <ExclamationTriangleIcon className={`h-5 w-5 shrink-0 ${alerts.overdue > 0 ? "text-danger" : "text-warning"}`} aria-hidden="true" />
+                            <p>
+                                {alerts.overdue > 0
+                                    ? <><strong>Tenés {alerts.overdue} {alerts.overdue === 1 ? "cuota vencida" : "cuotas vencidas"}.</strong> Tu hijo figura como &quot;No está al día&quot;. </>
+                                    : <><strong>Tenés {alerts.due} {alerts.due === 1 ? "cuota por pagar" : "cuotas por pagar"}</strong> (se pagan del 1 al 10). </>}
+                                Total: {formatPoints(alerts.total)}. Pagalas abajo{balance < alerts.total ? " (cargá créditos: tu saldo no alcanza)" : ""}.
+                            </p>
+                        </CardBody>
+                    </Card>
+                )}
 
                 {isLoading ? <div className="flex justify-center py-12"><Spinner size="lg" /></div>
                     : (students ?? []).length === 0 ? (
@@ -103,8 +125,9 @@ export default function MyStudentsPage() {
             <StudentFormModal isOpen={form.isOpen} onClose={form.onClose} student={editing}
                 onSaved={() => addToast(editing ? "Datos actualizados" : "Alumno agregado")} />
             <ConfirmModal isOpen={!!pending} onClose={() => setPending(null)} onConfirm={onConfirm}
-                title={pending?.kind === "withdraw" ? "Retirar postulación" : pending?.kind === "drop" ? "Dar de baja" : "Borrar alumno"}
-                message={confirmText} confirmLabel="Confirmar" isLoading={withdraw.isPending || drop.isPending || remove.isPending} />
+                title={pending?.kind === "pay" ? "Pagar cuota" : pending?.kind === "withdraw" ? "Retirar postulación" : pending?.kind === "drop" ? "Dar de baja" : "Borrar alumno"}
+                message={confirmText} confirmLabel={pending?.kind === "pay" ? "Pagar" : "Confirmar"}
+                isLoading={withdraw.isPending || drop.isPending || remove.isPending || pay.isPending} />
         </div>
     );
 }
@@ -145,15 +168,27 @@ function EnrollmentItem({ e, student, onAsk }: { e: MyEnrollment; student: MyStu
                         startContent={<ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden="true" />}>Grupo general</Button>}
                 </div>
             )}
+            {e.status === "ACTIVE" && <AutoPaySwitch e={e} />}
             {paid.length > 0 && (
-                <ul className="mt-3 space-y-1 border-t border-divider pt-3 text-sm">
-                    {paid.map((f) => (
-                        <li key={f.feeId} className="flex items-center justify-between gap-2">
-                            <span>Cuota {feePeriodLabel(f.period)}</span>
-                            <span className="flex items-center gap-2"><Credits amount={f.total} />
-                                <Chip size="sm" variant="flat" color={FEE_STATUS_META[f.status].color}>{FEE_STATUS_META[f.status].label}</Chip></span>
-                        </li>
-                    ))}
+                <ul className="mt-3 space-y-2 border-t border-divider pt-3 text-sm">
+                    {paid.map((f) => {
+                        const unpaid = f.status === "PENDING" || f.status === "OVERDUE";
+                        return (
+                            <li key={f.feeId} className="flex flex-wrap items-center justify-between gap-2">
+                                <span>Cuota {feePeriodLabel(f.period)}{unpaid && <span className="text-xs text-default-500"> · vence {formatDateShortAr(`${f.dueDate}T12:00:00-03:00`)}</span>}</span>
+                                <span className="flex items-center gap-2">
+                                    <Credits amount={f.total} />
+                                    <Chip size="sm" variant="flat" color={FEE_STATUS_META[f.status].color}>{FEE_STATUS_META[f.status].label}</Chip>
+                                    {unpaid && (
+                                        <Button size="sm" color="primary" variant={f.status === "OVERDUE" ? "solid" : "flat"}
+                                            onPress={() => onAsk({ kind: "pay", id: f.feeId, label: `cuota de ${feePeriodLabel(f.period)} de ${student.firstName}`, amount: f.total })}>
+                                            Pagar
+                                        </Button>
+                                    )}
+                                </span>
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
             {(open || e.status === "ACTIVE") && (
@@ -168,5 +203,25 @@ function EnrollmentItem({ e, student, onAsk }: { e: MyEnrollment; student: MyStu
                 </div>
             )}
         </li>
+    );
+}
+
+/** Cobro automático de la cuota (F14): se descuenta del saldo del 1 al 10; si no alcanza, se reintenta. */
+function AutoPaySwitch({ e }: { e: MyEnrollment }) {
+    const addToast = useToastStore((x) => x.addToast);
+    const set = useSetSchoolAutoPay();
+    return (
+        <div className="mt-3 rounded-lg bg-default-100 px-3 py-2">
+            <Switch size="sm" isSelected={e.autoPay} isDisabled={set.isPending}
+                onValueChange={(v) => set.mutate({ enrollmentId: e.enrollmentId, autoPay: v }, {
+                    onSuccess: () => addToast(v ? "Cobro automático activado" : "Cobro automático desactivado: pagás cada cuota con el botón Pagar"),
+                    onError: (err) => addToast(err.message),
+                })}>
+                <span className="text-sm">Cobro automático de la cuota</span>
+            </Switch>
+            <p className="mt-1 text-xs text-default-500">
+                {e.autoPay ? "La descontamos de tu saldo del 1 al 10 de cada mes. Si no alcanza, te avisamos." : "Te avisamos cada mes y la pagás vos (del 1 al 10)."}
+            </p>
+        </div>
     );
 }

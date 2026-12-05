@@ -28,8 +28,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { MobileDrawer } from "@/components/layout/mobile-drawer";
 import { usePanelAccess } from "@/hooks/use-panel-access";
-import { useMySchoolInvitations } from "@/hooks/use-schools";
-import { groupedSections } from "@/lib/navigation";
+import { useMySchoolAlerts, useMySchoolInvitations } from "@/hooks/use-schools";
+import { groupedSections, type NavContext } from "@/lib/navigation";
 import { ArrowRightStartOnRectangleIcon, Bars3Icon, CalendarIcon, CheckIcon, ChevronLeftIcon, ComputerDesktopIcon, EyeIcon, MoonIcon, Squares2X2Icon, SunIcon, TrophyIcon, WalletIcon } from "@heroicons/react/24/outline";
 import { useMyBalance } from "@/hooks/use-wallet";
 import { formatPoints, formatPointsNumber } from "@/lib/points";
@@ -90,7 +90,11 @@ export function Navbar() {
     // Panel por rol o por ser miembro de una escuela (escuela de fútbol): mismo criterio que el layout
     const { hasPanel: isAdminUser, panelLabel, isSchoolMember } = usePanelAccess();
     const { data: schoolInvites } = useMySchoolInvitations();
-    const navCtx = { schools: isSchoolMember || (schoolInvites?.length ?? 0) > 0 };
+    const { data: schoolAlerts } = useMySchoolAlerts();
+    const navCtx: NavContext = {
+        schools: isSchoolMember || (schoolInvites?.length ?? 0) > 0,
+        schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue > 0,
+    };
     // La campana es de los roles con notificaciones del negocio (los miembros de una escuela no tienen)
     const hasBell = user?.role === "ADMIN" || user?.role === "VENUE_ADMIN" || user?.role === "TRAINER";
     const showClientLinks = !(isAdminUser && inDashboard);
@@ -121,9 +125,10 @@ export function Navbar() {
                             aria-label="Abrir menú"
                             aria-haspopup="dialog"
                             aria-expanded={drawerOpen}
-                            className="flex items-center justify-center rounded-lg p-1 text-white hover:bg-white/10 sm:hidden"
+                                className="relative flex items-center justify-center rounded-lg p-1 text-white hover:bg-white/10 sm:hidden"
                         >
                             <Bars3Icon className="h-6 w-6" aria-hidden="true" />
+                                {navCtx.schoolDue && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[#2F54D6]" aria-hidden="true" />}
                         </button>
                 ) : null}
                 <NavbarBrand>
@@ -238,7 +243,7 @@ export function Navbar() {
                                             {/* Mi Perfil, Notificaciones y las secciones nuevas (lib/navigation.ts) */}
                                                 {groupedSections(user?.role, navCtx).flatMap((g) => g.items).map((s) => {
                                                 const Icon = s.icon;
-                                                return <MenuItem key={s.key} href={s.href} icon={<Icon className="h-4 w-4" />} label={s.label} />;
+                                                    return <MenuItem key={s.key} href={s.href} icon={<Icon className="h-4 w-4" />} label={s.label} dot={!!s.dot && !!navCtx[s.dot]} />;
                                             })}
                                             {isAdminUser && (
                                                 inDashboard
@@ -330,7 +335,7 @@ export function Navbar() {
 }
 
 /** Item de menú reutilizable para el popover del usuario */
-function MenuItem({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
+function MenuItem({ href, icon, label, dot }: { href: string; icon: React.ReactNode; label: string; dot?: boolean }) {
     return (
         <NextLink
             href={href}
@@ -338,6 +343,7 @@ function MenuItem({ href, icon, label }: { href: string; icon: React.ReactNode; 
         >
             <span className="flex-shrink-0 text-default-500">{icon}</span>
             {label}
+            {dot && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="status" aria-label="Tenés algo pendiente" />}
         </NextLink>
     );
 }

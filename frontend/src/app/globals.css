@@ -172,3 +172,20 @@ input[type="number"]::-webkit-outer-spin-button {
     }
 }
 
+
+/*
+ * Pestañas (Tabs de HeroUI) que no entran en pantalla: HeroUI arma la barra con
+ * `inline-flex` sin ancho máximo, así que en celular se estira más que la pantalla
+ * y el contenedor la recorta (no se puede deslizar). Con el ancho limitado al
+ * contenedor, la lista de pestañas usa su propio scroll horizontal (se desliza con el dedo).
+ */
+[data-slot="base"]:has(> [data-slot="tabList"]),
+[data-slot="tabList"] {
+    max-width: 100%;
+}
+
+[data-slot="tabList"] {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}

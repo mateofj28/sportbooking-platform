@@ -101,6 +101,8 @@ Estas reglas aplican a cualquier pantalla o componente nuevo y a las correccione
   La única excepción es el cambio de contexto "Panel de administración" / "Vista de cliente" (negocio.md).
 - En celular el botón de menú (arriba a la izquierda) abre el drawer del cliente; en el panel (`/dashboard`) abre el menú lateral del panel.
 - Navegar siempre con `next/link` (sin recargar la página), nunca con `<a href>` para rutas internas.
+- **Pestañas (`Tabs`)**: si no entran en el ancho (celular), la barra se desliza de costado con el dedo. Está
+  resuelto globalmente en `globals.css` (la barra no pasa del ancho del contenedor); no hace falta repetirlo por pantalla.
 - La barra superior no puede desbordar en 360 px. Orden a la derecha: **saldo y después la campana**.
   En celular el saldo va con el **número completo** sin la palabra ("98,764,000"); solo desde mil millones se
   acorta ("1.2B"). Desde 640 px: "98,764,000 créditos". El nombre de la marca se oculta por debajo de 420 px.

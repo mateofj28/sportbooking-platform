@@ -241,10 +241,19 @@ export function Navbar() {
                                             <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" />
                                             <MenuItem href="/wallet" icon={<WalletIcon className="h-4 w-4" />} label="Mi billetera" />
                                             {/* Mi Perfil, Notificaciones y las secciones nuevas (lib/navigation.ts) */}
-                                                {groupedSections(user?.role, navCtx).flatMap((g) => g.items).map((s) => {
-                                                const Icon = s.icon;
-                                                    return <MenuItem key={s.key} href={s.href} icon={<Icon className="h-4 w-4" />} label={s.label} dot={!!s.dot && !!navCtx[s.dot]} />;
-                                            })}
+                                                {groupedSections(user?.role, navCtx).map((g) => (
+                                                    <div key={g.key} role="group" aria-label={g.label}>
+                                                        {/* Solo los grupos con categoría propia llevan título (ej. "Escuela de fútbol") */}
+                                                        {g.key === "school" && (
+                                                            <p className="mt-1 border-t border-divider px-4 pb-1 pt-2 text-xs font-medium text-default-500">{g.label}</p>
+                                                        )}
+                                                        {g.items.map((s) => {
+                                                            const Icon = s.icon;
+                                                            return <MenuItem key={s.key} href={s.href} icon={<Icon className="h-4 w-4" />} label={s.label} dot={!!s.dot && !!navCtx[s.dot]} />;
+                                                        })}
+                                                        {g.key === "school" && <div className="mb-1 border-b border-divider" />}
+                                                    </div>
+                                                ))}
                                             {isAdminUser && (
                                                 inDashboard
                                                     ? <MenuItem href="/inicio" icon={<EyeIcon className="h-4 w-4" />} label="Vista de cliente" />

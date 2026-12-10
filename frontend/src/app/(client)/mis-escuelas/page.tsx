@@ -33,7 +33,8 @@ export default function MySchoolsPage() {
             <Navbar />
             <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">
                 <div>
-                    <h1 className="text-2xl font-bold">Mis escuelas</h1>
+                    <p className="text-xs font-medium text-default-500">Escuela de fútbol</p>
+                    <h1 className="text-2xl font-bold">Escuelas donde trabajo</h1>
                     <p className="mt-1 text-sm text-default-500">Escuelas de fútbol donde sos administrador o profesor.</p>
                 </div>
 

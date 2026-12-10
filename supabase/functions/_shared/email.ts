@@ -357,8 +357,8 @@ export async function sendSchoolInvitation(d: {
   const role = d.kind === 'ADMIN' ? 'administrador' : 'profesor'
   const link = d.hasAccount ? `${appUrl}/mis-escuelas` : `${appUrl}/register`
   const steps = d.hasAccount
-    ? 'Entrá a SportBooking, abrí <strong>Mis escuelas</strong> y aceptá la invitación.'
-    : 'Todavía no tenés cuenta: registrate con tu DNI y después aceptá la invitación en <strong>Mis escuelas</strong>.'
+    ? 'Entrá a SportBooking, abrí <strong>Escuela de fútbol → Escuelas donde trabajo</strong> y aceptá la invitación.'
+    : 'Todavía no tenés cuenta: registrate con tu DNI y después aceptá la invitación en <strong>Escuela de fútbol → Escuelas donde trabajo</strong>.'
   const body = `
     <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#6b7280;">
       Hola${d.firstName ? ` ${esc(d.firstName)}` : ''}, ${d.invitedBy ? `<strong>${esc(d.invitedBy)}</strong>` : 'la escuela'}
@@ -390,14 +390,14 @@ export async function sendSchoolEmail(kind: string, d: { email: string; firstNam
   if (kind === 'APPLICATION_APPROVED') {
     const body = p(`${hi} <strong>${school}</strong> aprobó la inscripción de ${student}${x.division ? ` en <strong>${esc(String(x.division))}</strong>` : ''}.`)
       + p(`Se cobró la primera cuota: <strong>${n(x.charged)} créditos</strong>${Number(x.refunded) > 0 ? ` y te devolvimos ${n(x.refunded)} créditos de lo retenido` : ''}. No tiene devolución.`)
-      + btn(`${appUrl}/mis-alumnos`, 'Ver mis alumnos')
+      + btn(`${appUrl}/mis-alumnos`, 'Ver mis hijos')
     return send(d.email, `Inscripción aprobada en ${x.school} - SportBooking`, '✅ Inscripción aprobada', body, '#10B981')
   }
   if (kind === 'APPLICATION_REJECTED') {
     const body = p(`${hi} <strong>${school}</strong> no aprobó la postulación de ${student}.`)
       + (x.reason ? p(`Motivo: ${esc(String(x.reason))}`) : '')
       + p(`Te devolvimos los <strong>${n(x.refunded)} créditos</strong> retenidos.`)
-      + btn(`${appUrl}/mis-alumnos`, 'Ver mis alumnos')
+      + btn(`${appUrl}/mis-alumnos`, 'Ver mis hijos')
     return send(d.email, `Postulación no aprobada en ${x.school} - SportBooking`, 'Postulación no aprobada', body, '#6B7280')
   }
   if (kind === 'APPROVAL_NEEDS_CREDITS') {

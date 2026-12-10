@@ -93,7 +93,7 @@ export function SchoolMembersTab({ school, canEdit }: { school: SchoolPanel; can
                                 <div>
                                     <p className="font-medium">{i.name || `DNI ${i.dni}`} · {MEMBER_KIND_LABEL[i.kind]}</p>
                                     <p className="text-xs text-default-500">
-                                        {i.hasAccount ? "Tiene cuenta: la ve en Mis escuelas" : `Sin cuenta: le mandamos un email a ${i.email}`} · {formatDateShortAr(i.createdAt)}
+                                        {i.hasAccount ? "Tiene cuenta: la ve en Escuelas donde trabajo" : `Sin cuenta: le mandamos un email a ${i.email}`} · {formatDateShortAr(i.createdAt)}
                                     </p>
                                 </div>
                                 {canEdit && (

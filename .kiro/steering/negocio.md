@@ -340,8 +340,8 @@ Relación clave:
   edita) y si la **primera cuota** es de mes completo o proporcional.
 - **Sin rol nuevo:** ser **administrador** o **profesor** de una escuela es pertenecer a ella (`school_members`). Una
   persona puede estar en varias escuelas y además ser cliente y entrenador. Quien pertenece a alguna ve "Mi escuela"
-  (panel `/dashboard/school`) y "Mis escuelas" en la vista de cliente.
-- **Miembros por DNI con invitación que hay que aceptar** (Mis escuelas). Si el DNI no tiene cuenta, se carga también el
+  (panel `/dashboard/school`) y "Escuelas donde trabajo" en la vista de cliente.
+- **Miembros por DNI con invitación que hay que aceptar** (Escuelas donde trabajo). Si el DNI no tiene cuenta, se carga también el
   email y se le manda la invitación (cron `cron-school-invitations`); al registrarse con ese DNI la ve y la acepta. La
   escuela nunca queda sin administradores.
 - La escuela arma **divisiones** (nombre, edades informativas, lugar = complejo registrado vinculado u otro lugar, cuota
@@ -355,7 +355,7 @@ Relación clave:
 
 ### Escuelas — Etapa 2: alumnos, postulación y primera cuota (migraciones 087/088)
 
-- El **adulto responsable** carga a sus hijos en **Mis alumnos** (nombre, fecha de nacimiento, DNI, contacto de
+- El **adulto responsable** carga a sus hijos en **Mis hijos** (nombre, fecha de nacimiento, DNI, contacto de
   emergencia). Un DNI de alumno existe **una sola vez** en la app. Los datos los ve solo la escuela donde lo postula.
 - **Postular** (perfil de la escuela): elige hijo, división y responde las preguntas. Se **retienen** los créditos del
   **mes completo** (cuota + comisión) de la división propuesta (`SCHOOL_HOLD`). Sin saldo no se postula.
@@ -386,8 +386,8 @@ Relación clave:
 - **Pago manual** (`school_pay_fee`): solo el adulto responsable, con `expected_total`. Sin devolución (se avisa).
 - Al pagarse (manual o automático) se acredita la cuota a la escuela en el momento (`school_ledger`).
 - Baja: las cuotas **sin pagar** se anulan; las **vencidas** quedan registradas.
-- Avisos: email de cuota nueva, por vencer, vencida y cobrada automáticamente. En la app: **cartel** en Mis alumnos y
-  **punto azul** en "Mis alumnos" del menú (y en el botón del menú del celular) mientras haya cuotas por pagar o vencidas.
+- Avisos: email de cuota nueva, por vencer, vencida y cobrada automáticamente. En la app: **cartel** en Mis hijos y
+  **punto azul** en "Mis hijos" del menú (y en el botón del menú del celular) mientras haya cuotas por pagar o vencidas.
 ### Escuelas — Etapa 4: seguimiento (migración 090)
 - **Clases**: salen de los horarios de cada división. Se abren al tomar asistencia o cargar actividad
   (`school_ensure_class`). Pantalla Clases del panel: calendario por semana y división (`school_calendar`).
@@ -397,7 +397,7 @@ Relación clave:
   son **internas**; quien la escribe puede **compartirla** con el padre. Al compartirla se le manda email una sola vez (editarla no reenvía).
 - **Suspender una clase** (`school_suspend_class`): solo los administradores, con motivo. No se puede si ya se tomó
   asistencia. Se avisa por email a los padres de la división.
-- El padre ve en **Mis alumnos → Ver seguimiento** (`my_school_feed`) la asistencia, lo compartido y las clases
+- El padre ve en **Mis hijos → Ver seguimiento** (`my_school_feed`) la asistencia, lo compartido y las clases
   suspendidas. Lo nuevo prende el **punto azul** del menú hasta que lo ve (`mark_school_feed_seen`).
 - Seguimiento del alumno en el panel (`school_student_tracking`): asistencia, porcentaje y observaciones (todas).
 ### Escuelas — Etapa 5: dinero de la escuela y estadísticas (migraciones 091 y 092)

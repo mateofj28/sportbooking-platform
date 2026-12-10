@@ -22,7 +22,7 @@ import {
 import type { IconComponent } from "@/lib/icon-type";
 
 export type NavRole = "CLIENT" | "ADMIN" | "VENUE_ADMIN" | "TRAINER";
-export type NavGroupKey = "account" | "activity";
+export type NavGroupKey = "account" | "activity" | "school";
 
 export interface NavSection {
     key: string;
@@ -50,6 +50,8 @@ export interface NavSection {
 export const NAV_GROUPS: { key: NavGroupKey; label: string }[] = [
     { key: "account", label: "Mi cuenta" },
     { key: "activity", label: "Actividad" },
+    // Todo lo de escuelas junto, bajo su propio título, para que se entienda que es de esa categoría
+    { key: "school", label: "Escuela de fútbol" },
 ];
 
 export const NAV_SECTIONS: NavSection[] = [
@@ -69,12 +71,13 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "estadisticas", label: "Estadísticas", href: "/estadisticas", icon: ChartBarIcon, group: "activity", available: true },
     // Clases con entrenadores (spec entrenadores, E21: antes "Entrenamientos")
     { key: "entrenadores", label: "Entrenadores", href: "/entrenadores", icon: FireIcon, group: "activity", available: true },
-    // Escuelas de fútbol (spec escuela-futbol): buscador y perfil público
-    { key: "escuela", label: "Escuela de fútbol", href: "/escuelas", icon: AcademicCapIcon, group: "activity", available: true },
+    // Grupo "Escuela de fútbol" (spec escuela-futbol)
+    // Buscador y perfil público de las escuelas
+    { key: "escuela", label: "Buscar escuelas", href: "/escuelas", icon: AcademicCapIcon, group: "school", available: true },
+    // Hijos del adulto responsable y sus inscripciones (la ruta sigue siendo /mis-alumnos: la usan los emails)
+    { key: "mis-alumnos", label: "Mis hijos", href: "/mis-alumnos", icon: UserGroupIcon, group: "school", available: true, dot: "schoolDue" },
     // Escuelas donde soy administrador o profesor, e invitaciones pendientes. Solo si tiene alguna.
-    // Hijos del adulto responsable y sus escuelas (Etapa 2)
-    { key: "mis-alumnos", label: "Mis alumnos", href: "/mis-alumnos", icon: UserGroupIcon, group: "account", available: true, dot: "schoolDue" },
-    { key: "mis-escuelas", label: "Mis escuelas", href: "/mis-escuelas", icon: FlagIcon, group: "account", available: true, onlyWith: "schools" },
+    { key: "mis-escuelas", label: "Escuelas donde trabajo", href: "/mis-escuelas", icon: FlagIcon, group: "school", available: true, onlyWith: "schools" },
 ];
 
 /** Datos del usuario que habilitan secciones condicionales (onlyWith). */

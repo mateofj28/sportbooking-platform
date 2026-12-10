@@ -1,6 +1,6 @@
 "use client";
 
-// "Mis alumnos" (adulto responsable, spec escuela-futbol Etapa 2): sus hijos, postulaciones (con lo
+// "Mis hijos" (antes "Mis alumnos"; adulto responsable, spec escuela-futbol Etapa 2): sus hijos, postulaciones (con lo
 // retenido y la posición en lista de espera), inscripciones, cuotas pagadas y grupos de WhatsApp.
 import { Avatar, Button, Card, CardBody, Chip, Spinner, Switch, useDisclosure } from "@heroui/react";
 import Link from "next/link";
@@ -65,8 +65,9 @@ export default function MyStudentsPage() {
             <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold">Mis alumnos</h1>
-                        <p className="mt-1 text-sm text-default-500">Tus hijos y sus escuelas de fútbol.</p>
+                        <p className="text-xs font-medium text-default-500">Escuela de fútbol</p>
+                        <h1 className="text-2xl font-bold">Mis hijos</h1>
+                        <p className="mt-1 text-sm text-default-500">Inscribí a tus hijos en una escuela y seguí sus cuotas, asistencia y novedades.</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <Button as={Link} href="/escuelas" variant="bordered">Buscar escuelas</Button>

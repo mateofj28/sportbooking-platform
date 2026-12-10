@@ -96,6 +96,10 @@ Estas reglas aplican a cualquier pantalla o componente nuevo y a las correccione
   La monta el `Navbar`.
 - En celular, fuera del panel, el avatar de arriba no se muestra (lo reemplaza el drawer).
 - **Computadora**: la barra de arriba queda igual; las secciones nuevas van en el menú del avatar.
+- **Categorías con varias secciones van juntas bajo su título** (grupo propio en `lib/navigation.ts`), en el drawer y en
+  el menú del avatar. Ej. **"Escuela de fútbol"**: "Buscar escuelas", "Mis hijos" (el padre inscribe a sus hijos) y
+  "Escuelas donde trabajo" (administradores y profesores). Los nombres dicen **quién** es el usuario en esa pantalla:
+  nunca "Mis alumnos" para el padre (suena a profesor).
 - **Cada contexto muestra solo sus acciones.** En la vista de cliente no aparece nada de gestión aunque el usuario
   sea admin (campana y notificaciones del negocio, estadísticas del complejo, etc.): eso vive en `/dashboard`.
   La única excepción es el cambio de contexto "Panel de administración" / "Vista de cliente" (negocio.md).

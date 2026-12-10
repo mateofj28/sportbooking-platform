@@ -14,7 +14,7 @@ Cada paso tiene tres partes:
 Marcá cada paso con `[x]` cuando dé lo esperado. Si algo falla, anotá el número del paso, qué hiciste y qué viste
 (una captura ayuda mucho) y pasámelo.
 
-Los textos entre comillas ("Publicar", "Mis alumnos") son los que aparecen en pantalla tal cual.
+Los textos entre comillas ("Publicar", "Mis hijos") son los que aparecen en pantalla tal cual.
 
 ---
 
@@ -56,7 +56,7 @@ Las cuentas de escuela (ESC-ADM y PROF) tienen que tener el **DNI cargado en su 
   **"Pendiente de pagar a escuelas"**. Si hay datos de otras pruebas, en la sección 5 vas a comparar contra estos números.
 
 ### 0.5 Dónde están los menús
-- **Vista de cliente, computadora:** las secciones ("Escuela de fútbol", "Mis alumnos", "Mis escuelas") están en el
+- **Vista de cliente, computadora:** las secciones (grupo **"Escuela de fútbol"**: "Buscar escuelas", "Mis hijos" y "Escuelas donde trabajo") están en el
   **menú del avatar** (arriba a la derecha).
 - **Vista de cliente, celular:** en el **menú lateral** (botón de arriba).
 - **Panel** (`/dashboard`): menú lateral azul. El admin general ve **"Escuelas"**; quien es de una escuela ve **"Mi escuela"**.
@@ -93,11 +93,11 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
   - ✅ Error "Ese DNI no tiene cuenta en la app: cargá también su email para mandarle la invitación".
 - [ ] **1.5 Hacé:** invitá a **ESC-ADM** como **"Administrador"** con su DNI. Después invitá a **PROF** como **"Profesor"** con su DNI. 📧
   - ✅ Toast "Invitación enviada: la persona tiene que aceptarla". En **"Invitaciones pendientes"** aparecen los dos
-    con "Tiene cuenta: la ve en Mis escuelas".
+    con "Tiene cuenta: la ve en Escuelas donde trabajo".
   - ✅ Si invitás otra vez el mismo DNI: "Ya hay una invitación pendiente para ese DNI".
 
 ### Aceptar la invitación (ESC-ADM y PROF)
-- [ ] **1.6 Hacé:** entrá como **ESC-ADM**. En el menú (avatar o menú lateral) buscá **"Mis escuelas"** → en
+- [ ] **1.6 Hacé:** entrá como **ESC-ADM**. En el menú (avatar o menú lateral) buscá **"Escuelas donde trabajo"** → en
   **"Invitaciones"** tocá **"Aceptar"**. Repetí como **PROF**.
   - ✅ Toast `Ya sos parte de Escuelita Prueba. Entrá desde "Mi escuela".`
   - ✅ En el panel (`/dashboard`) aparece **"Mi escuela"** en el menú lateral y abre directo la escuela.
@@ -131,7 +131,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
     "Escuela publicada: los clientes ya la ven". El chip pasa a **"Publicada"**.
 
 ### Lo que ven los demás
-- [ ] **1.12 Hacé:** como **PADRE-1**, en la vista de cliente entrá a **"Escuela de fútbol"**. Buscá "Escuelita".
+- [ ] **1.12 Hacé:** como **PADRE-1**, en la vista de cliente entrá a **Escuela de fútbol → "Buscar escuelas"**. Buscá "Escuelita".
   Abrí la escuela.
   - ✅ La escuela aparece con "Cuota desde" **22,000** por mes. Adentro: las dos divisiones con horario, lugar,
     "Cupo de 2 alumnos" / "Cupo de 10 alumnos", **"2 lugares libres"** / **"10 lugares libres"**, el profesor y el botón **"Postular"**.
@@ -143,7 +143,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
 ### Suspender y reactivar (ADMIN)
 - [ ] **1.14 Hacé:** en la escuela, pestaña **"Administración" → "Suspender escuela"**, motivo "Prueba" → **"Suspender"**.
   - ✅ Toast "Escuela suspendida". ESC-ADM ve el cartel rojo "La administración suspendió esta escuela" con el motivo
-    y no tiene el botón "Publicar". PADRE-1 ya no la encuentra en "Escuela de fútbol".
+    y no tiene el botón "Publicar". PADRE-1 ya no la encuentra en "Buscar escuelas".
 - [ ] **1.15 Hacé:** **"Reactivar"**. Después, como **ESC-ADM**, tocá **"Publicar"**.
   - ✅ Toast "Escuela reactivada: queda en borrador" y queda en **"Borrador"** hasta que ESC-ADM la publica de nuevo.
   - ❌ Al reactivar queda publicada sola.
@@ -152,7 +152,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
 ## 2. Etapa 2 — Hijos, postulación y primera cuota
 
 ### Cargar a los hijos
-- [ ] **2.1 Hacé:** como **PADRE-1**, menú → **"Mis alumnos" → "Agregar hijo"**. Cargá a **Juan** (nombre, apellido,
+- [ ] **2.1 Hacé:** como **PADRE-1**, menú → **"Mis hijos" → "Agregar hijo"**. Cargá a **Juan** (nombre, apellido,
   fecha de nacimiento, DNI, contacto de emergencia). Repetí con **Sofía** y **Mateo**.
   - ✅ Toast "Alumno agregado". Cada tarjeta muestra "{edad} años · DNI … · Emergencia: …" y
     "Sin escuelas todavía".
@@ -161,7 +161,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
   - ✅ Error "Ese DNI ya está cargado en la app por otra persona". Con un DNI propio se guarda.
 
 ### Saldo insuficiente (PADRE-2, tiene 5,000)
-- [ ] **2.3 Hacé:** como **PADRE-2**, **"Escuela de fútbol" → Escuelita Prueba → "Postular"** en Sub 10.
+- [ ] **2.3 Hacé:** como **PADRE-2**, **Escuela de fútbol → "Buscar escuelas" → Escuelita Prueba → "Postular"** en Sub 10.
   - ✅ El resumen dice "Se retienen ahora 22,000" y "Tu saldo 5,000"; aparece el aviso de saldo insuficiente y el
     botón **"Postular"** está deshabilitado.
   - ❌ Deja postular o descuenta algo del saldo.
@@ -169,7 +169,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
 ### Postular y aprobar con mes completo (PADRE-1 y ESC-ADM)
 - [ ] **2.4 Hacé:** como **PADRE-1**, postulá a **Juan** a **Sub 10**. Dejá vacía la pregunta "Obra social" y tocá **"Postular"**.
   - ✅ Error "Respondé: Obra social". Completala y postulá.
-  - ✅ Toast "¡Postulación enviada! La escuela la va a revisar." y te lleva a **Mis alumnos**: chip
+  - ✅ Toast "¡Postulación enviada! La escuela la va a revisar." y te lleva a **Mis hijos**: chip
     **"Esperando aprobación"** y "Tenés 22,000 retenidos hasta que la escuela decida". Saldo: **78,000**. 📧 (a ESC-ADM)
   - ✅ Si abrís "Postular" otra vez, Juan ya no aparece en la lista **"Hijo"**.
 - [ ] **2.5 Hacé:** como **ESC-ADM**, pestaña **"Postulaciones"**.
@@ -189,7 +189,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
 - [ ] **2.8 Hacé:** como **ADMIN**, cargale **20,000** más a PADRE-2 (queda en 25,000). Como **PADRE-2**, postulá a
   **Tomás** a **Sub 10** (que está llena).
   - ✅ En la lista "División" Sub 10 dice "lista de espera". Toast "Quedó en lista de espera. La escuela te avisa
-    cuando haya lugar." En Mis alumnos: chip **"En lista de espera · puesto 1"** y 22,000 retenidos. Saldo: **3,000**.
+    cuando haya lugar." En Mis hijos: chip **"En lista de espera · puesto 1"** y 22,000 retenidos. Saldo: **3,000**.
 - [ ] **2.9 Hacé:** como **ESC-ADM**, en **Postulaciones** aprobá a Tomás en **Sub 10**.
   - ✅ Error "La división Sub 10 está llena (cupo de 2). Elegí otra o liberá un lugar." No se aprueba.
 - [ ] **2.10 Hacé:** ahora elegí **Sub 12** y **"Aprobar"**.
@@ -201,7 +201,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
   - ✅ Toast "Inscripción aprobada: se cobró 33,000 créditos". PADRE-2 queda con **2,000** y Tomás "Inscripto" en Sub 12.
 
 ### Retirar y rechazar (PADRE-1 y ESC-ADM)
-- [ ] **2.12 Hacé:** como **PADRE-1**, postulá a **Mateo** a **Sub 12** (saldo baja a 23,000). En Mis alumnos tocá
+- [ ] **2.12 Hacé:** como **PADRE-1**, postulá a **Mateo** a **Sub 12** (saldo baja a 23,000). En Mis hijos tocá
   **"Retirar postulación" → "Confirmar"**.
   - ✅ Toast "Postulación retirada: te devolvimos 33,000 créditos". Chip **"Retirada"**. Saldo vuelve a **56,000**.
 - [ ] **2.13 Hacé:** postulá a Mateo otra vez. Como **ESC-ADM**, **"Rechazar"** con motivo "Prueba de rechazo". 📧
@@ -236,7 +236,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
 > mes siguiente (o cuando te lo simule). La baja de un alumno (sección 6) dejala para el final.
 
 ### Cobro automático (se puede probar ya)
-- [ ] **3.1 Hacé:** como **PADRE-1**, en **Mis alumnos**, prendé **"Cobro automático de la cuota"** en **Juan**. Dejalo
+- [ ] **3.1 Hacé:** como **PADRE-1**, en **Mis hijos**, prendé **"Cobro automático de la cuota"** en **Juan**. Dejalo
   apagado en Sofía y Mateo.
   - ✅ Toast "Cobro automático activado" y el texto cambia a "La descontamos de tu saldo del 1 al 10 de cada mes.
     Si no alcanza, te avisamos." Al apagarlo: "Cobro automático desactivado: pagás cada cuota con el botón Pagar".
@@ -246,7 +246,7 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
   - ✅ **Juan** (cobro automático, hay saldo): su cuota del mes aparece **"Pagada"** sola. 📧
   - ✅ **Sofía**: su cuota es la de **Sub 12** (**33,000**), porque cambió de división el mes anterior.
   - ✅ **Sofía y Mateo**: chip **"Por pagar"** con "vence 10 …" y botón **"Pagar"**. Arriba, el cartel amarillo
-    "Tenés 2 cuotas por pagar (se pagan del 1 al 10). Total: …". **Punto azul** en "Mis alumnos" del menú.
+    "Tenés 2 cuotas por pagar (se pagan del 1 al 10). Total: …". **Punto azul** en "Mis hijos" del menú.
   - ✅ **Tomás** (PADRE-2 tiene 2,000): "Por pagar" y el cartel agrega "(cargá créditos: tu saldo no alcanza)".
   - ❌ Se genera dos veces la cuota del mismo mes, o se cobra una cuota sin cobro automático.
 - [ ] **3.3 Pagar a mano:** como **PADRE-1**, **"Pagar"** en la cuota de Mateo → **"Pagar"**.
@@ -306,8 +306,8 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
 
 ### Lo que ve el padre (PADRE-1)
 - [ ] **4.14 Hacé:** como **PADRE-1**, mirá el menú.
-  - ✅ **Punto azul** en "Mis alumnos" (y en el botón del menú en celular).
-- [ ] **4.15 Hacé:** **Mis alumnos** → Sofía → **"Ver seguimiento (asistencia y observaciones)"**.
+  - ✅ **Punto azul** en "Mis hijos" (y en el botón del menú en celular).
+- [ ] **4.15 Hacé:** **Mis hijos** → Sofía → **"Ver seguimiento (asistencia y observaciones)"**.
   - ✅ "Clases suspendidas": la de la semana siguiente con "Feriado".
   - ✅ "Asistencia": 100%, con el chip del día "Presente".
   - ✅ "Observaciones de la escuela": **solo** "Mejoró mucho el control de pelota".
@@ -408,7 +408,7 @@ En esta sección, **"cuota de Mateo"** es lo que se le acreditó a la escuela en
 
 Hacelo cuando ya probaste todo lo anterior (incluida la sección 3, si querés ver las cuotas de los cuatro).
 
-- [ ] **6.1 Hacé:** como **PADRE-1**, **Mis alumnos** → Mateo → **"Dar de baja" → "Confirmar"**.
+- [ ] **6.1 Hacé:** como **PADRE-1**, **Mis hijos** → Mateo → **"Dar de baja" → "Confirmar"**.
   - ✅ El aviso dice "Mateo deja de estar inscripto. La cuota ya pagada no se devuelve." Toast "Baja confirmada".
   - ✅ Mateo queda **"Dado de baja"**, sigue teniendo **"Ver seguimiento"** y ya no ve los grupos de WhatsApp ni el cobro automático.
   - ✅ Su saldo **no** cambia (no hay devolución). Si tenía una cuota "Por pagar", deja de figurar.
@@ -439,7 +439,7 @@ Usalo para un repaso rápido al final. "—" = no lo ve.
 | Administración (comisión, primera cuota, suspender) | ✅ | — | — | — | — |
 | Créditos → Solicitudes de pago → Escuelas | ✅ | — | — | — | — |
 | Estadísticas → Escuelas (todas + alumnos) | ✅ | — | — | — | — |
-| "Escuela de fútbol" y "Mis alumnos" (vista de cliente) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| "Buscar escuelas" y "Mis hijos" (vista de cliente) | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ---
 

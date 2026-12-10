@@ -141,6 +141,15 @@ conservan su tamaño.
 - Los filtros con "todos" ofrecen una primera opción explícita ("Todos los deportes", "Todos los complejos")
   y no permiten quedar sin selección (`disallowEmptySelection`).
 
+## Pantallas de datos (perfil y fichas)
+
+- Jerarquía: **identidad arriba** (encabezado con el nombre completo como título), después secciones separadas por
+  lo que se puede hacer: **datos fijos** ("Solo lectura", con a quién pedir la corrección) y **datos editables**.
+- Datos fijos: etiqueta chica en mayúsculas gris y el **valor fuerte** (16 px, semibold, `foreground`). Nada de
+  valores chicos y grises: es lo que hace ver la pantalla "suave".
+- Datos editables: se muestran como texto, cada uno con su botón **"Cambiar"** que abre un modal solo para ese dato.
+  No formularios siempre abiertos con un "Guardar cambios" general. Modelo: `app/(client)/profile/page.tsx`.
+
 ## Tablas, estados y avatares
 
 - Tablas del panel: siempre `DataTable` (`components/shared/data-table.tsx`), filas compactas.

@@ -1,20 +1,36 @@
 "use client";
+// ============================================================
+// Mi Perfil (vista de cliente). Jerarquía:
+//   1. Encabezado con la identidad (avatar, nombre completo, DNI, rol, antigüedad y reservas).
+//   2. Datos personales: fijos (solo lectura; los corrige el admin general, guard_profile_update 039/040).
+//   3. Contacto: email y teléfono, cada uno con su "Cambiar" (modal). El email se confirma por link (040).
+//   4. Seguridad: contraseña (modal).
+// ============================================================
 import { toAppError } from '@/lib/error-messages'
-
-import { Button, Card, CardBody, CardHeader, Input, Divider, Spinner } from "@heroui/react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+    Avatar, Button, Card, CardBody, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner,
+} from "@heroui/react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 import { Navbar } from "@/components/layout/navbar";
 import { PhoneInput, COUNTRY_CODES, validatePhoneNumber } from "@/components/shared/phone-input";
-import { ArrowDownOnSquareIcon, EnvelopeIcon, EyeIcon, EyeSlashIcon, IdentificationIcon, LockClosedIcon, UserIcon } from "@heroicons/react/24/outline";
+import {
+    EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, PhoneIcon, ShieldCheckIcon,
+} from "@heroicons/react/24/outline";
 import { z } from "zod";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useMyBookingStats } from "@/hooks/use-bookings";
+import { formatMonthYearAr } from "@/lib/datetime";
+import { WHATSAPP_TOPUP_NUMBER } from "@/lib/points";
 import type { User as UserType } from "@/types";
 
 const DEFAULT_COUNTRY = "+54";
+const ROLE_LABEL: Record<string, string> = {
+    CLIENT: "Cliente", ADMIN: "Administrador general", VENUE_ADMIN: "Administrador de complejo", TRAINER: "Entrenador",
+};
 
 /** "+54 11 2345-6789" -> { code: "+54", local: "11 2345-6789" }. Sin código conocido: Argentina. */
 function splitPhone(phone: string | null | undefined): { code: string; local: string } {
@@ -28,28 +44,21 @@ function splitPhone(phone: string | null | undefined): { code: string; local: st
     return { code: DEFAULT_COUNTRY, local: value.replace(/[^\d\s-]/g, "") };
 }
 
-/** Dato fijo del perfil, mostrado como texto. */
-function ProfileField({ icon, label, value }: { icon?: React.ReactNode; label: string; value?: string | null }) {
-    return (
-        <div className="min-w-0">
-            <dt className="text-xs text-default-500">{label}</dt>
-            <dd className="mt-1 flex items-center gap-2 text-sm text-foreground">
-                {icon && <span className="text-default-400" aria-hidden="true">{icon}</span>}
-                <span className="truncate">{value?.trim() || <span className="text-default-400">Sin cargar</span>}</span>
-            </dd>
-        </div>
-    );
+/** "34803659" -> "34.803.659" (como figura en el documento). */
+function formatDni(dni: string | null | undefined): string {
+    const d = (dni ?? "").replace(/\D/g, "");
+    return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
 }
 
+type Profile = { first_name: string; last_name: string; email: string | null; dni: string | null; phone: string | null; created_at: string };
+
 export default function ProfilePage() {
-    const { user, _updateUser: updateUser, isAuthenticated, isHydrated } = useAuthStore();
+    const { user, isAuthenticated, isHydrated } = useAuthStore();
     const router = useRouter();
-    const addToast = useToastStore((s) => s.addToast);
+    const [editing, setEditing] = useState<"email" | "phone" | "password" | null>(null);
 
     useEffect(() => {
-        if (isHydrated && !isAuthenticated) {
-            router.replace("/login");
-        }
+        if (isHydrated && !isAuthenticated) router.replace("/login");
     }, [isHydrated, isAuthenticated, router]);
 
     // Datos del perfil desde la base (el store puede no tener nombre ni teléfono)
@@ -59,16 +68,16 @@ export default function ProfilePage() {
         queryFn: async () => {
             const { data, error } = await supabase
                 .from("profiles")
-                .select("first_name, last_name, email, dni, phone")
+                .select("first_name, last_name, email, dni, phone, created_at")
                 .eq("id", user!.id)
                 .single();
             if (error) throw toAppError(error);
-            return data;
+            return data as Profile;
         },
     });
 
     // Cuenta de Supabase Auth: email actual y, si hay un cambio sin confirmar, el nuevo
-    const { data: authUser, refetch: refetchAuthUser } = useQuery({
+    const { data: authUser } = useQuery({
         queryKey: ["my-auth-user", user?.id],
         enabled: !!user?.id,
         queryFn: async () => {
@@ -77,250 +86,299 @@ export default function ProfilePage() {
             return { email: data.user?.email ?? "", newEmail: data.user?.new_email ?? null };
         },
     });
-
-    // Editables: teléfono y email. Nombre y apellido son fijos (la base lo exige:
-    // guard_profile_update, migraciones 039/040).
-    const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY);
-    const [phone, setPhone] = useState("");
-    const [phoneError, setPhoneError] = useState<string | null>(null);
-    const [savedPhone, setSavedPhone] = useState<string | null>(null);
-    const [email, setEmail] = useState("");
-    const [emailError, setEmailError] = useState<string | null>(null);
-
-    const currentEmail = authUser?.email || profile?.email || user?.email || "";
-
-    useEffect(() => {
-        if (!profile) return;
-        const parsed = splitPhone(profile.phone);
-        setCountryCode(parsed.code);
-        setPhone(parsed.local);
-        setSavedPhone(profile.phone ?? null);
-    }, [profile]);
-
-    useEffect(() => {
-        if (currentEmail) setEmail(currentEmail);
-    }, [currentEmail]);
-
-    const fullPhone = phone.trim() ? `${countryCode} ${phone.trim()}` : null;
-    const phoneDirty = fullPhone !== savedPhone;
-    const emailDirty = email.trim().toLowerCase() !== currentEmail.toLowerCase();
-    const dirty = phoneDirty || emailDirty;
-
-    const updateMutation = useMutation({
-        mutationFn: async ({ newPhone, newEmail }: { newPhone?: string | null; newEmail?: string }) => {
-            if (!user?.id) throw new Error("No autenticado");
-            const result: { phone?: string | null; emailSentTo?: string } = {};
-            if (newPhone !== undefined) {
-                const { data, error } = await supabase
-                    .from("profiles")
-                    .update({ phone: newPhone })
-                    .eq("id", user.id)
-                    .select("phone")
-                    .single();
-                if (error) throw toAppError(error);
-                result.phone = data.phone ?? null;
-            }
-            if (newEmail !== undefined) {
-                // Supabase manda el link de confirmación; el email cambia recién al confirmarlo
-                const { error } = await supabase.auth.updateUser(
-                    { email: newEmail },
-                    { emailRedirectTo: `${window.location.origin}/profile` },
-                );
-                if (error) throw toAppError(error);
-                result.emailSentTo = newEmail;
-            }
-            return result;
-        },
-        onSuccess: (result) => {
-            if (result.phone !== undefined) {
-                setSavedPhone(result.phone);
-                updateUser({ phone: result.phone ?? undefined } as Partial<UserType>);
-            }
-            if (result.emailSentTo) {
-                void refetchAuthUser();
-                addToast(`Te enviamos un link a ${result.emailSentTo} para confirmar el cambio de email`, "info");
-            } else {
-                addToast("Datos actualizados");
-            }
-        },
-    });
-
-    const onSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        const pErr = phoneDirty ? validatePhoneNumber(phone.trim(), countryCode) : null;
-        const eParsed = z.string().trim().email("Ingresá un email válido").max(254).safeParse(email);
-        const eErr = emailDirty && !eParsed.success ? eParsed.error.issues[0]?.message ?? "Email inválido" : null;
-        setPhoneError(pErr);
-        setEmailError(eErr);
-        if (pErr || eErr) return;
-        updateMutation.mutate({
-            newPhone: phoneDirty ? fullPhone : undefined,
-            newEmail: emailDirty && eParsed.success ? eParsed.data.toLowerCase() : undefined,
-        });
-    };
+    const { data: stats } = useMyBookingStats();
 
     if (!isHydrated) return <div className="flex min-h-screen items-center justify-center"><Spinner size="lg" /></div>;
     if (!isAuthenticated) return null;
 
+    const currentEmail = authUser?.email || profile?.email || user?.email || "";
+    const fullName = profile ? `${profile.first_name} ${profile.last_name}`.trim() : `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim();
+    const bookings = (stats?.total ?? 0) + (stats?.classes.total ?? 0);
+    const fixWhatsapp = `https://wa.me/${WHATSAPP_TOPUP_NUMBER}?text=${encodeURIComponent(`Hola, quiero corregir mis datos personales (${fullName}).`)}`;
+
     return (
         <div className="flex min-h-screen flex-col">
             <Navbar />
-            <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-8">
+            <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
                 <h1 className="text-3xl font-bold">Mi Perfil</h1>
 
-                <Card className="mt-8">
-                    <CardHeader>
-                        <h2 className="text-lg font-semibold">Información Personal</h2>
-                    </CardHeader>
-                    <Divider />
-                    <CardBody>
-                        {profileLoading || !profile ? (
-                            <div className="flex justify-center py-6"><Spinner /></div>
-                        ) : (
-                            <form onSubmit={onSubmit} className="flex flex-col gap-5">
-                                    {/* Nombre y apellido: fijos, como texto */}
-                                <dl className="grid gap-4 sm:grid-cols-2">
-                                    <ProfileField icon={<UserIcon className="h-4 w-4" />} label="Nombre" value={profile.first_name} />
-                                        <ProfileField label="Apellido" value={profile.last_name} />
-                                    <ProfileField icon={<IdentificationIcon className="h-4 w-4" />} label="DNI" value={profile.dni} />
-                                </dl>
-
-                                    <Input
-                                        label="Email"
-                                        type="email"
-                                        autoComplete="email"
-                                        variant="bordered"
-                                        value={email}
-                                        onValueChange={(v) => { setEmail(v); if (emailError) setEmailError(null); }}
-                                        isInvalid={!!emailError}
-                                        errorMessage={emailError ?? undefined}
-                                        description={
-                                            authUser?.newEmail
-                                                ? `Cambio pendiente a ${authUser.newEmail}: confirmalo con el link que te enviamos.`
-                                                : emailDirty
-                                                    ? "Te vamos a enviar un link para confirmar el email nuevo."
-                                                    : undefined
-                                        }
-                                        startContent={<EnvelopeIcon className="h-4 w-4 text-default-400" />}
-                                        classNames={{ inputWrapper: "bg-default-50" }}
-                                    />
-
-                                <PhoneInput
-                                    value={phone}
-                                    onChange={(v) => { setPhone(v); if (phoneError) setPhoneError(null); }}
-                                    countryCode={countryCode}
-                                    onCountryCodeChange={setCountryCode}
-                                    error={phoneError}
-                                    onError={setPhoneError}
-                                />
-
-                                    <Button
-                                        type="submit"
-                                        color="primary"
-                                        isLoading={updateMutation.isPending}
-                                        isDisabled={!dirty}
-                                        startContent={updateMutation.isPending ? undefined : <ArrowDownOnSquareIcon className="h-4 w-4" />}
-                                        className="self-end"
-                                    >
-                                        Guardar cambios
-                                    </Button>
-
-                                    {updateMutation.isError && (
-                                        <p role="alert" className="text-sm text-danger">
-                                            {updateMutation.error?.message || "No se pudieron guardar los cambios"}
-                                        </p>
-                                    )}
-                                </form>
-                        )}
+                {/* 1. Identidad */}
+                <Card shadow="none" className="border-0 bg-primary text-white">
+                    <CardBody className="flex-row items-center gap-4 p-5 sm:gap-5 sm:p-6">
+                        <Avatar src={user?.avatarUrl ?? undefined} name={fullName}
+                            className="h-16 w-16 shrink-0 bg-white/20 text-xl font-bold text-white sm:h-20 sm:w-20" />
+                        <div className="min-w-0">
+                            <p className="truncate text-xl font-bold leading-tight text-white! sm:text-2xl">{fullName || "—"}</p>
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                                {profile?.dni && (
+                                    <Chip size="sm" variant="flat" classNames={{ base: "bg-white/20", content: "font-semibold text-white" }}>
+                                        DNI {formatDni(profile.dni)}
+                                    </Chip>
+                                )}
+                                <Chip size="sm" variant="flat" classNames={{ base: "bg-white/20", content: "font-semibold text-white" }}>
+                                    {ROLE_LABEL[user?.role ?? "CLIENT"] ?? "Cliente"}
+                                </Chip>
+                            </div>
+                            {profile && (
+                                <p className="mt-2 text-sm text-white/80">
+                                    Con SportBooking desde {formatMonthYearAr(profile.created_at)}
+                                    {stats ? ` · ${bookings} ${bookings === 1 ? "reserva" : "reservas"}` : ""}
+                                </p>
+                            )}
+                        </div>
                     </CardBody>
                 </Card>
 
-                {/* Change Password */}
-                <Card className="mt-6">
-                    <CardHeader>
-                        <h2 className="text-lg font-semibold">Cambiar Contraseña</h2>
-                    </CardHeader>
-                    <Divider />
-                    <CardBody>
-                        <ChangePasswordForm />
-                    </CardBody>
-                </Card>
+                {profileLoading || !profile ? (
+                    <div className="flex justify-center py-6"><Spinner /></div>
+                ) : (
+                    <>
+                        {/* 2. Datos personales: fijos */}
+                        <Section title="Datos personales"
+                            badge={<Chip size="sm" variant="flat" startContent={<LockClosedIcon className="ml-1 h-3.5 w-3.5" aria-hidden="true" />}>Solo lectura</Chip>}>
+                            <dl className="grid gap-5 sm:grid-cols-2">
+                                <Fact label="Nombre completo" value={fullName} />
+                                <Fact label="DNI" value={formatDni(profile.dni)} />
+                            </dl>
+                            <p className="mt-5 text-xs text-default-500">
+                                ¿Hay un error? Lo corrige la administración:{" "}
+                                <a href={fixWhatsapp} target="_blank" rel="noopener noreferrer" className="font-medium text-primary">escribinos por WhatsApp</a>.
+                            </p>
+                        </Section>
+
+                        {/* 3. Contacto: cada dato con su "Cambiar" */}
+                        <Section title="Contacto">
+                            <ul className="divide-y divide-divider">
+                                <ContactRow icon={<EnvelopeIcon className="h-5 w-5" />} label="Email" value={currentEmail}
+                                    hint={authUser?.newEmail ? `Cambio pendiente a ${authUser.newEmail}: confirmalo con el link que te enviamos.` : undefined}
+                                    onChange={() => setEditing("email")} />
+                                <ContactRow icon={<PhoneIcon className="h-5 w-5" />} label="Teléfono" value={profile.phone ?? ""}
+                                    onChange={() => setEditing("phone")} />
+                            </ul>
+                        </Section>
+
+                        {/* 4. Seguridad */}
+                        <Section title="Seguridad">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                    <IconBox><ShieldCheckIcon className="h-5 w-5" /></IconBox>
+                                    <div>
+                                        <p className="text-xs text-default-500">Contraseña</p>
+                                        <p className="text-base font-semibold tracking-widest">••••••••</p>
+                                    </div>
+                                </div>
+                                <Button variant="bordered" onPress={() => setEditing("password")}>Cambiar contraseña</Button>
+                            </div>
+                        </Section>
+
+                        <EmailModal isOpen={editing === "email"} current={currentEmail} onClose={() => setEditing(null)} />
+                        <PhoneModal isOpen={editing === "phone"} current={profile.phone} onClose={() => setEditing(null)} />
+                        <PasswordModal isOpen={editing === "password"} onClose={() => setEditing(null)} />
+                    </>
+                )}
             </main>
         </div>
     );
 }
 
-function ChangePasswordForm() {
+function Section({ title, badge, children }: { title: string; badge?: React.ReactNode; children: React.ReactNode }) {
+    return (
+        <Card shadow="none" className="bg-content1">
+            <CardBody className="gap-0 p-0">
+                <div className="flex items-center justify-between gap-3 border-b border-divider px-5 py-4">
+                    <h2 className="text-lg font-bold">{title}</h2>
+                    {badge}
+                </div>
+                <div className="px-5 py-5">{children}</div>
+            </CardBody>
+        </Card>
+    );
+}
+
+/** Dato fijo: etiqueta chica en mayúsculas y el valor fuerte. */
+function Fact({ label, value }: { label: string; value?: string | null }) {
+    return (
+        <div className="min-w-0">
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-default-500">{label}</dt>
+            <dd className="mt-1 truncate text-base font-semibold text-foreground">
+                {value?.trim() || <span className="font-normal text-default-400">Sin cargar</span>}
+            </dd>
+        </div>
+    );
+}
+
+function IconBox({ children }: { children: React.ReactNode }) {
+    return <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">{children}</span>;
+}
+
+function ContactRow({ icon, label, value, hint, onChange }: {
+    icon: React.ReactNode; label: string; value: string; hint?: string; onChange: () => void
+}) {
+    return (
+        <li className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0">
+            <div className="flex min-w-0 items-center gap-3">
+                <IconBox>{icon}</IconBox>
+                <div className="min-w-0">
+                    <p className="text-xs text-default-500">{label}</p>
+                    <p className="truncate text-base font-semibold">{value || <span className="font-normal text-default-400">Sin cargar</span>}</p>
+                    {hint && <p className="mt-0.5 text-xs text-warning">{hint}</p>}
+                </div>
+            </div>
+            <Button variant="bordered" onPress={onChange} aria-label={`Cambiar ${label.toLowerCase()}`}>Cambiar</Button>
+        </li>
+    );
+}
+
+/** Cambiar email: Supabase manda un link y el email cambia recién al confirmarlo (trigger 040). */
+function EmailModal({ isOpen, current, onClose }: { isOpen: boolean; current: string; onClose: () => void }) {
+    const addToast = useToastStore((s) => s.addToast);
+    const queryClient = useQueryClient();
+    const [email, setEmail] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    useEffect(() => { if (isOpen) { setEmail(current); setError(null); } }, [isOpen, current]);
+
+    const save = useMutation({
+        mutationFn: async (newEmail: string) => {
+            const { error: e } = await supabase.auth.updateUser({ email: newEmail }, { emailRedirectTo: `${window.location.origin}/profile` });
+            if (e) throw toAppError(e);
+            return newEmail;
+        },
+        onSuccess: (sentTo) => {
+            void queryClient.invalidateQueries({ queryKey: ["my-auth-user"] });
+            addToast(`Te enviamos un link a ${sentTo} para confirmar el cambio de email`, "info");
+            onClose();
+        },
+        onError: (e: Error) => setError(e.message),
+    });
+
+    const submit = () => {
+        const parsed = z.string().trim().email("Ingresá un email válido").max(254).safeParse(email);
+        if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Email inválido"); return; }
+        const next = parsed.data.toLowerCase();
+        if (next === current.toLowerCase()) { setError("Es el mismo email que ya tenés"); return; }
+        save.mutate(next);
+    };
+
+    return (
+        <Modal isOpen={isOpen} onClose={() => !save.isPending && onClose()} placement="center">
+            <ModalContent>
+                <ModalHeader>Cambiar email</ModalHeader>
+                <ModalBody className="gap-3">
+                    <Input label="Email nuevo" type="email" autoComplete="email" variant="bordered" autoFocus
+                        value={email} onValueChange={(v) => { setEmail(v); setError(null); }}
+                        isInvalid={!!error} errorMessage={error ?? undefined}
+                        startContent={<EnvelopeIcon className="h-4 w-4 text-default-400" />} />
+                    <p className="text-xs text-default-500">Te vamos a enviar un link a ese email. El cambio se aplica cuando lo confirmes.</p>
+                </ModalBody>
+                <ModalFooter>
+                    <Button variant="light" onPress={onClose} isDisabled={save.isPending}>Cancelar</Button>
+                    <Button color="primary" onPress={submit} isLoading={save.isPending}>Enviar link</Button>
+                </ModalFooter>
+            </ModalContent>
+        </Modal>
+    );
+}
+
+/** Cambiar teléfono: formato "+<código> <número>" (PhoneInput valida país y largo). */
+function PhoneModal({ isOpen, current, onClose }: { isOpen: boolean; current: string | null; onClose: () => void }) {
+    const { user, _updateUser: updateUser } = useAuthStore();
+    const addToast = useToastStore((s) => s.addToast);
+    const queryClient = useQueryClient();
+    const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY);
+    const [phone, setPhone] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    useEffect(() => {
+        if (!isOpen) return;
+        const parsed = splitPhone(current);
+        setCountryCode(parsed.code); setPhone(parsed.local); setError(null);
+    }, [isOpen, current]);
+
+    const save = useMutation({
+        mutationFn: async (newPhone: string | null) => {
+            const { data, error: e } = await supabase.from("profiles").update({ phone: newPhone }).eq("id", user!.id).select("phone").single();
+            if (e) throw toAppError(e);
+            return data.phone as string | null;
+        },
+        onSuccess: (saved) => {
+            updateUser({ phone: saved ?? undefined } as Partial<UserType>);
+            void queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+            addToast("Teléfono actualizado");
+            onClose();
+        },
+        onError: (e: Error) => setError(e.message),
+    });
+
+    const submit = () => {
+        const full = phone.trim() ? `${countryCode} ${phone.trim()}` : null;
+        if (full === (current ?? null)) { onClose(); return; }
+        const err = full ? validatePhoneNumber(phone.trim(), countryCode) : null;
+        if (err) { setError(err); return; }
+        save.mutate(full);
+    };
+
+    return (
+        <Modal isOpen={isOpen} onClose={() => !save.isPending && onClose()} placement="center">
+            <ModalContent>
+                <ModalHeader>Cambiar teléfono</ModalHeader>
+                <ModalBody>
+                    <PhoneInput value={phone} onChange={(v) => { setPhone(v); setError(null); }} countryCode={countryCode}
+                        onCountryCodeChange={setCountryCode} error={error} onError={setError} />
+                </ModalBody>
+                <ModalFooter>
+                    <Button variant="light" onPress={onClose} isDisabled={save.isPending}>Cancelar</Button>
+                    <Button color="primary" onPress={submit} isLoading={save.isPending}>Guardar</Button>
+                </ModalFooter>
+            </ModalContent>
+        </Modal>
+    );
+}
+
+/** Cambiar contraseña. Supabase Auth no pide la actual: el usuario ya está con sesión. */
+function PasswordModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [showNew, setShowNew] = useState(false);
     const addToast = useToastStore((s) => s.addToast);
+    useEffect(() => { if (isOpen) { setNewPassword(""); setConfirmPassword(""); setShowNew(false); } }, [isOpen]);
 
-    // Supabase Auth no valida la contraseña actual en updateUser.
-    // El usuario ya está autenticado, por lo que this is sufficient.
     const mutation = useMutation({
         mutationFn: async (password: string) => {
             const { error } = await supabase.auth.updateUser({ password });
             if (error) throw toAppError(error);
         },
-        onSuccess: () => {
-            addToast("Contraseña actualizada correctamente");
-            setNewPassword("");
-            setConfirmPassword("");
-        },
+        onSuccess: () => { addToast("Contraseña actualizada correctamente"); onClose(); },
     });
 
-    const passwordsMatch = newPassword && confirmPassword && newPassword === confirmPassword;
+    const passwordsMatch = !!newPassword && !!confirmPassword && newPassword === confirmPassword;
     const canSubmit = newPassword.length >= 8 && passwordsMatch;
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!canSubmit) return;
-        mutation.mutate(newPassword);
-    };
-
     return (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <Input
-                label="Nueva contraseña"
-                type={showNew ? "text" : "password"}
-                variant="bordered"
-                value={newPassword}
-                onValueChange={setNewPassword}
-                placeholder="Mín. 8 caracteres"
-                startContent={<LockClosedIcon className="h-4 w-4 text-default-400" />}
-                endContent={
-                    <button type="button" onClick={() => setShowNew(!showNew)} className="text-default-400 hover:text-default-600">
-                        {showNew ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
-                    </button>
-                }
-            />
-            <Input
-                label="Confirmar nueva contraseña"
-                type="password"
-                variant="bordered"
-                value={confirmPassword}
-                onValueChange={setConfirmPassword}
-                startContent={<LockClosedIcon className="h-4 w-4 text-default-400" />}
-                color={passwordsMatch ? "success" : undefined}
-            />
-            {newPassword && confirmPassword && !passwordsMatch && (
-                <p className="text-xs text-danger">Las contraseñas no coinciden</p>
-            )}
-
-            <Button
-                type="submit"
-                color="primary"
-                isDisabled={!canSubmit}
-                isLoading={mutation.isPending}
-                className="self-end"
-            >
-                Cambiar Contraseña
-            </Button>
-
-            {mutation.isError && (
-                <p className="text-sm text-danger">{(mutation.error as any)?.message || "Error al cambiar contraseña"}</p>
-            )}
-        </form>
+        <Modal isOpen={isOpen} onClose={() => !mutation.isPending && onClose()} placement="center">
+            <ModalContent>
+                <ModalHeader>Cambiar contraseña</ModalHeader>
+                <ModalBody className="gap-4">
+                    <Input label="Nueva contraseña" type={showNew ? "text" : "password"} variant="bordered" autoFocus
+                        value={newPassword} onValueChange={setNewPassword} description="Mínimo 8 caracteres"
+                        startContent={<LockClosedIcon className="h-4 w-4 text-default-400" />}
+                        endContent={
+                            <button type="button" onClick={() => setShowNew(!showNew)} className="text-default-400 hover:text-default-600"
+                                aria-label={showNew ? "Ocultar contraseña" : "Mostrar contraseña"}>
+                                {showNew ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                            </button>
+                        } />
+                    <Input label="Confirmar nueva contraseña" type="password" variant="bordered"
+                        value={confirmPassword} onValueChange={setConfirmPassword} color={passwordsMatch ? "success" : undefined}
+                        startContent={<LockClosedIcon className="h-4 w-4 text-default-400" />}
+                        isInvalid={!!newPassword && !!confirmPassword && !passwordsMatch} errorMessage="Las contraseñas no coinciden" />
+                    {mutation.isError && <p role="alert" className="text-sm text-danger">{mutation.error?.message || "No se pudo cambiar la contraseña"}</p>}
+                </ModalBody>
+                <ModalFooter>
+                    <Button variant="light" onPress={onClose} isDisabled={mutation.isPending}>Cancelar</Button>
+                    <Button color="primary" isDisabled={!canSubmit} isLoading={mutation.isPending} onPress={() => mutation.mutate(newPassword)}>
+                        Cambiar contraseña
+                    </Button>
+                </ModalFooter>
+            </ModalContent>
+        </Modal>
     );
 }

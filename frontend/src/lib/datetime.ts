@@ -65,6 +65,12 @@ export function formatDateShortAr(dateStr: string): string {
     return `${get("day")} ${MONTHS_SHORT[get("month") - 1] ?? ""} ${get("year")}`;
 }
 
+/** Instante -> "nov 2026" (mes y año, hora AR). Ej. "Con SportBooking desde nov 2026". */
+export function formatMonthYearAr(dateStr: string | null | undefined): string {
+    if (!dateStr) return "";
+    return formatDateShortAr(dateStr).replace(/^\d+\s/, "");
+}
+
 /** Instante -> "13 nov 2026, 8:45 pm" (hora AR). Formato de fecha y hora de todas las tablas. */
 export function formatDateTimeAr(dateStr: string | null | undefined): string {
     if (!dateStr) return "";

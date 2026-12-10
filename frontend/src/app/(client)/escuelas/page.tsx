@@ -8,7 +8,8 @@ import { CalendarDaysIcon, ChevronRightIcon, FlagIcon, MagnifyingGlassIcon, MapP
 import { Navbar } from "@/components/layout/navbar";
 import { Credits } from "@/components/trainer/credits";
 import { useMyStudents, useSearchSchools } from "@/hooks/use-schools";
-import { childrenMissingIn } from "@/lib/schools";
+import { OPEN_ENROLLMENT } from "@/lib/schools";
+import type { MyStudent } from "@/hooks/use-schools";
 import { daysLabel } from "@/lib/trainers";
 
 const PAGE_SIZE = 12;
@@ -17,21 +18,24 @@ export default function SchoolsPage() {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const { data, isLoading, isFetching } = useSearchSchools(search.trim(), page, PAGE_SIZE);
-    // Hijos del usuario (si tiene sesión): en cada escuela se muestran los que todavía no están
+    // Hijos del usuario (si tiene sesión) que todavía no están en ninguna escuela: se muestran una sola vez, al costado
     const { data: students } = useMyStudents();
+    const missing = (students ?? []).filter((c) => !c.enrollments.some((e) => OPEN_ENROLLMENT.includes(e.status)));
     const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
 
     return (
         <div className="flex min-h-screen flex-col">
             <Navbar />
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
                 <h1 className="text-3xl font-bold">Escuelas de fútbol</h1>
                 <p className="mt-2 text-default-500">Encontrá una escuelita para tu hijo: divisiones, horarios, lugar y cuota.</p>
                 <Input aria-label="Buscar escuela" placeholder="Buscar por nombre o lugar" variant="bordered" className="mt-6 max-w-md"
                     startContent={<MagnifyingGlassIcon className="h-4 w-4 text-default-400" />} value={search} isClearable
                     onValueChange={(v) => { setSearch(v); setPage(1); }} onClear={() => { setSearch(""); setPage(1); }} />
 
-                <div className="mt-6">
+                <div className={`mt-6 grid gap-6 ${missing.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start" : ""}`}>
+                    {missing.length > 0 && <MissingChildren students={missing} />}
+                    <div className="min-w-0">
                     {isLoading ? (
                         <div className="flex justify-center py-12"><Spinner size="lg" /></div>
                     ) : (data?.items.length ?? 0) === 0 ? (
@@ -40,7 +44,7 @@ export default function SchoolsPage() {
                             <p className="mt-4 text-lg text-default-500">{search.trim() ? "Ninguna escuela coincide con la búsqueda" : "Todavía no hay escuelas disponibles"}</p>
                         </div>
                     ) : (
-                        <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${isFetching ? "opacity-70" : ""}`}>
+                                    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${missing.length > 0 ? "xl:grid-cols-3" : "lg:grid-cols-3"} ${isFetching ? "opacity-70" : ""}`}>
                             {data!.items.map((s) => (
 
                                 <Card key={s.schoolId} as={Link} href={`/escuelas/${s.schoolId}`} shadow="none" className="h-full bg-content1">
@@ -66,7 +70,6 @@ export default function SchoolsPage() {
                                                     <span className="first-letter:uppercase">{daysLabel(s.days)}</span></li>
                                             )}
                                         </ul>
-                                        <MissingChildren names={childrenMissingIn(students, s.schoolId).map((c) => c.firstName)} />
                                         <div className="mt-4 flex items-end justify-between gap-3 border-t border-divider pt-4">
                                             {s.minFee != null ? (
                                                 <div>
@@ -80,25 +83,44 @@ export default function SchoolsPage() {
                                 </Card>
                             ))}
                         </div>
-                    )}
-                </div>
-                {totalPages > 1 && (
-                    <div className="mt-8 flex justify-center">
-                        <Pagination total={totalPages} page={page} onChange={setPage} showControls />
+                        )}
+                        {totalPages > 1 && (
+                            <div className="mt-8 flex justify-center">
+                                <Pagination total={totalPages} page={page} onChange={setPage} showControls />
+                            </div>
+                        )}
                     </div>
-                )}
+                </div>
             </main>
         </div>
     );
 }
 
-/** Hijos que todavía no están en esta escuela (sin postulación vigente ni inscripción). Sin hijos que falten, no se muestra. */
-function MissingChildren({ names }: { names: string[] }) {
-    if (names.length === 0) return null;
+/** Hijos que todavía no están en ninguna escuela (sin postulación vigente ni inscripción). Una sola vez, al costado. */
+function MissingChildren({ students }: { students: MyStudent[] }) {
     return (
-        <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs text-primary">
-            <UserPlusIcon className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Sin postular: <span className="font-medium">{names.join(", ")}</span></span>
-        </p>
+        <aside aria-labelledby="sin-escuela" className="lg:sticky lg:top-20 lg:order-2">
+            <Card shadow="none" className="bg-content1">
+                <CardBody className="gap-3 p-4">
+                    <div className="flex items-center gap-2">
+                        <UserPlusIcon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                        <h2 id="sin-escuela" className="text-base font-semibold">Tus hijos sin escuela</h2>
+                    </div>
+                    <ul className="space-y-2">
+                        {students.map((c) => (
+                            <li key={c.studentId} className="flex items-center gap-2">
+                                <Avatar size="sm" name={`${c.firstName} ${c.lastName}`} className="shrink-0" />
+                                <span className="min-w-0">
+                                    <span className="block truncate text-sm">{c.firstName} {c.lastName}</span>
+                                    <span className="block text-xs text-default-500">{c.age} años</span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="text-xs text-default-500">Elegí una escuela y tocá <strong>Postular</strong> en la división que le corresponda.</p>
+                    <Link href="/mis-alumnos" className="text-sm font-medium text-primary">Ver mis hijos</Link>
+                </CardBody>
+            </Card>
+        </aside>
     );
 }

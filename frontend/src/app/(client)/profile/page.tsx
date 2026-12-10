@@ -103,31 +103,29 @@ export default function ProfilePage() {
                 <h1 className="text-3xl font-bold">Mi Perfil</h1>
 
                 {/* 1. Identidad */}
-                <Card shadow="none" className="border-0 bg-primary text-white">
-                    <CardBody className="flex-row items-center gap-4 p-5 sm:gap-5 sm:p-6">
+                <section aria-label="Tu identidad" className="flex items-center gap-4 sm:gap-5">
                         <Avatar src={user?.avatarUrl ?? undefined} name={fullName}
-                            className="h-16 w-16 shrink-0 bg-white/20 text-xl font-bold text-white sm:h-20 sm:w-20" />
+                            className="h-16 w-16 shrink-0 text-xl font-bold sm:h-20 sm:w-20" />
                         <div className="min-w-0">
-                            <p className="truncate text-xl font-bold leading-tight text-white! sm:text-2xl">{fullName || "—"}</p>
+                            <p className="truncate text-xl font-bold leading-tight sm:text-2xl">{fullName || "—"}</p>
                             <div className="mt-2 flex flex-wrap gap-1.5">
                                 {profile?.dni && (
-                                    <Chip size="sm" variant="flat" classNames={{ base: "bg-white/20", content: "font-semibold text-white" }}>
+                                    <Chip size="sm" variant="flat" classNames={{ content: "font-semibold" }}>
                                         DNI {formatDni(profile.dni)}
                                     </Chip>
                                 )}
-                                <Chip size="sm" variant="flat" classNames={{ base: "bg-white/20", content: "font-semibold text-white" }}>
+                                <Chip size="sm" variant="flat" classNames={{ content: "font-semibold" }}>
                                     {ROLE_LABEL[user?.role ?? "CLIENT"] ?? "Cliente"}
                                 </Chip>
                             </div>
                             {profile && (
-                                <p className="mt-2 text-sm text-white/80">
+                                <p className="mt-2 text-sm text-default-500">
                                     Con SportBooking desde {formatMonthYearAr(profile.created_at)}
                                     {stats ? ` · ${bookings} ${bookings === 1 ? "reserva" : "reservas"}` : ""}
                                 </p>
                             )}
                         </div>
-                    </CardBody>
-                </Card>
+                </section>
 
                 {profileLoading || !profile ? (
                     <div className="flex justify-center py-6"><Spinner /></div>

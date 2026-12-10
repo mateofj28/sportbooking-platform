@@ -88,15 +88,16 @@ export function Navbar() {
     // sus propias reservas). El contexto lo define la ruta: /dashboard = gestión; el resto = cliente.
     // Usuarios con panel (/dashboard): admins y entrenadores. Con el entrenador, "Mi panel".
     // Panel por rol o por ser miembro de una escuela (escuela de fútbol): mismo criterio que el layout
-    const { hasPanel: isAdminUser, panelLabel, isSchoolMember } = usePanelAccess();
+    const { hasPanel: isAdminUser, panelLabel, isSchoolMember, isSchoolAdmin } = usePanelAccess();
     const { data: schoolInvites } = useMySchoolInvitations();
     const { data: schoolAlerts } = useMySchoolAlerts();
     const navCtx: NavContext = {
         schools: isSchoolMember || (schoolInvites?.length ?? 0) > 0,
         schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0,
     };
-    // La campana es de los roles con notificaciones del negocio (los miembros de una escuela no tienen)
-    const hasBell = user?.role === "ADMIN" || user?.role === "VENUE_ADMIN" || user?.role === "TRAINER";
+    // La campana es de quien recibe notificaciones del negocio: admins, entrenadores y administradores
+    // de una escuela (postulaciones, migración 095). Los profesores de una escuela no tienen.
+    const hasBell = user?.role === "ADMIN" || user?.role === "VENUE_ADMIN" || user?.role === "TRAINER" || isSchoolAdmin;
     const showClientLinks = !(isAdminUser && inDashboard);
 
     return (

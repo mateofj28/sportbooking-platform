@@ -373,6 +373,11 @@ Relación clave:
 - Grupos de WhatsApp (general y de la división): los ve el padre con el alumno **activo**, aunque no esté al día.
 - Emails (cola `school_email_queue`, cron `cron-school-invitations`): postulación nueva (a los administradores),
   aprobada, rechazada y "te faltan créditos" (al padre).
+- **Avisos in-app de la escuela** (migraciones 094/095): cada postulación nueva (o en lista de espera) crea una
+  notificación `SCHOOL_APPLICATION` (`notifications.school_id`, `school_only`). La ven **los administradores de esa
+  escuela** (no los profesores, no el admin general), con campana y "Notificaciones" en el panel. "Mi escuela" y la
+  pestaña "Postulaciones" muestran **cuántas postulaciones hay por resolver** (esperando aprobación + lista de espera;
+  `my_schools().pendingApplications`).
 - Balances: los movimientos de escuela cuentan como **gastado** y la cuota acreditada como **jugado** (y su comisión);
   `recaudado = billeteras + gastado` sigue cuadrando. "Pendiente de pagar a escuelas" queda en `pending_to_schools`.
 

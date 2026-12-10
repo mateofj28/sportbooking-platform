@@ -718,6 +718,8 @@ export type Database = {
           created_at: string
           data: Json | null
           id: string
+          school_id: string | null
+          school_only: boolean
           title: string
           trainer_id: string | null
           trainer_only: boolean
@@ -732,6 +734,8 @@ export type Database = {
           created_at?: string
           data?: Json | null
           id?: string
+          school_id?: string | null
+          school_only?: boolean
           title: string
           trainer_id?: string | null
           trainer_only?: boolean
@@ -745,6 +749,8 @@ export type Database = {
           created_at?: string
           data?: Json | null
           id?: string
+          school_id?: string | null
+          school_only?: boolean
           title?: string
           trainer_id?: string | null
           trainer_only?: boolean
@@ -752,6 +758,13 @@ export type Database = {
           venue_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_trainer_id_fkey"
             columns: ["trainer_id"]
@@ -4383,6 +4396,7 @@ export type Database = {
         | "TRAINER_PAYOUT_PAID"
         | "TRAINER_PAYOUT_REJECTED"
         | "SCHOOL_PAYOUT_REQUESTED"
+        | "SCHOOL_APPLICATION"
       payment_status: "PENDING" | "PAID"
       payout_request_status: "PENDING" | "PAID" | "REJECTED"
       role: "CLIENT" | "ADMIN" | "VENUE_ADMIN" | "TRAINER"
@@ -4568,6 +4582,7 @@ export const Constants = {
         "TRAINER_PAYOUT_PAID",
         "TRAINER_PAYOUT_REJECTED",
         "SCHOOL_PAYOUT_REQUESTED",
+        "SCHOOL_APPLICATION",
       ],
       payment_status: ["PENDING", "PAID"],
       payout_request_status: ["PENDING", "PAID", "REJECTED"],

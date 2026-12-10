@@ -44,7 +44,7 @@ export const PANEL_MENU: { href: string; label: string; icon: typeof Squares2X2I
     { href: "/dashboard/trainer/stats", label: "Estadísticas", icon: ChartBarIcon, roles: ["TRAINER"] },
     // Escuela de fútbol (spec escuela-futbol): administradores y profesores de una escuela
     { href: "/dashboard/school", label: "Mi escuela", icon: FlagIcon, roles: ["SCHOOL"] },
-    { href: "/dashboard/notifications", label: "Notificaciones", icon: BellIcon, roles: ["ADMIN", "VENUE_ADMIN", "TRAINER"] },
+    { href: "/dashboard/notifications", label: "Notificaciones", icon: BellIcon, roles: ["ADMIN", "VENUE_ADMIN", "TRAINER", "SCHOOL_ADMIN"] },
     { href: "/dashboard/support", label: "Ayuda y soporte", icon: QuestionMarkCircleIcon, roles: ["ADMIN", "VENUE_ADMIN", "TRAINER", "SCHOOL"] },
 ];
 
@@ -63,9 +63,9 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
     const pathname = usePathname();
     const { logout } = useAuth();
     const { user } = useAuthStore();
-    const { roles } = usePanelAccess();
+    const { roles, pendingApplications } = usePanelAccess();
     const isTrainer = user?.role === "TRAINER";
-    const schoolOnly = roles.length === 1 && roles[0] === "SCHOOL";
+    const schoolOnly = roles.length > 0 && roles.every((r) => r === "SCHOOL" || r === "SCHOOL_ADMIN");
     const visibleItems = PANEL_MENU.filter((item) => item.roles.some((r) => roles.includes(r)));
 
     return (
@@ -101,7 +101,14 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
                         }`}
                 >
                     <Icon className="h-4 w-4" />
-                    {item.label}
+                          <span className="flex-1">{item.label}</span>
+                          {/* Postulaciones por resolver de las escuelas que administra */}
+                          {item.href === "/dashboard/school" && pendingApplications > 0 && (
+                              <span className="min-w-5 rounded-full bg-white px-1.5 text-center text-xs font-semibold text-[#2F54D6] dark:bg-primary dark:text-white"
+                                  aria-label={`${pendingApplications} ${pendingApplications === 1 ? "postulación nueva" : "postulaciones nuevas"}`}>
+                                  {pendingApplications > 99 ? "99+" : pendingApplications}
+                              </span>
+                          )}
                 </Link>
             );
         })}

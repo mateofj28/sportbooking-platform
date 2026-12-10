@@ -156,6 +156,8 @@ conservan su tamaño.
 - Badges de estado: `Chip` con `variant="flat"`.
 - El avatar del usuario no lleva borde.
 - Notificaciones sin leer: punto azul pequeño, sin número.
+- **Tareas por resolver** (ej. postulaciones de una escuela): contador con número en el ítem del menú lateral
+  ("Mi escuela") y en la pestaña ("Postulaciones"). Es distinto de las notificaciones: baja solo cuando se resuelven.
 
 ## Íconos
 

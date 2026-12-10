@@ -10,7 +10,8 @@
 import { Avatar, Button, Card, CardBody, Chip, Spinner, Tab, Tabs } from "@heroui/react";
 import Link from "next/link";
 import { ArrowLeftIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
-import { useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
+import { useEffect, useState } from "react";
+import { useSchoolApplications, useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
 import { SCHOOL_STATUS_META } from "@/lib/schools";
 import { useToastStore } from "@/stores/toast-store";
 import { SchoolProfileTab } from "./profile-tab";
@@ -29,6 +30,15 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
     const { data: s, isLoading, error } = useSchoolPanel(schoolId);
     const publish = useSetSchoolPublished();
     const addToast = useToastStore((x) => x.addToast);
+    // Pestaña inicial desde la URL (?tab=applications abre Postulaciones, ej. desde una notificación)
+    const [tab, setTab] = useState("classes");
+    useEffect(() => {
+        const t = new URLSearchParams(window.location.search).get("tab");
+        if (t) setTab(t);
+    }, [schoolId]);
+    // Postulaciones por resolver (esperando aprobación o en lista de espera)
+    const { data: apps } = useSchoolApplications(schoolId);
+    const pending = apps?.length ?? 0;
 
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (error || !s) {
@@ -96,9 +106,18 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
                 </Card>
             )}
 
-            <Tabs aria-label="Secciones de la escuela" variant="underlined" destroyInactiveTabPanel={false}>
+            <Tabs aria-label="Secciones de la escuela" variant="underlined" destroyInactiveTabPanel={false}
+                selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
                 <Tab key="classes" title="Clases"><SchoolClassesTab school={s} canAdmin={canEdit} /></Tab>
-                <Tab key="applications" title="Postulaciones"><SchoolApplicationsTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="applications" title={
+                    <span className="flex items-center gap-1.5">
+                        Postulaciones
+                        {pending > 0 && (
+                            <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold text-white"
+                                aria-label={`${pending} por resolver`}>{pending}</span>
+                        )}
+                    </span>
+                }><SchoolApplicationsTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="students" title="Alumnos"><SchoolStudentsTab school={s} canEdit={canEdit} canTrack={canTrack} /></Tab>
                 <Tab key="divisions" title={`Divisiones (${s.divisions.length})`}><SchoolDivisionsTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="teachers" title={`Profesores (${s.teachers.length})`}><SchoolTeachersTab school={s} canEdit={canEdit} /></Tab>

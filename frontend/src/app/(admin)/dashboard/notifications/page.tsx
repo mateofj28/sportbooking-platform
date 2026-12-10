@@ -41,6 +41,7 @@ const TYPE_META: Record<NotificationType, {
   CLASS_REMINDER: { icon: <BellIcon className="h-4 w-4 text-primary" />, iconBg: "bg-primary/10", accent: "border-l-primary", label: "Recordatorio" },
   TRAINER_PAYOUT_REQUESTED: { icon: <BanknotesIcon className="h-4 w-4 text-warning" />, iconBg: "bg-warning/10", accent: "border-l-warning", label: "Solicitud de pago (entrenador)" },
   SCHOOL_PAYOUT_REQUESTED: { icon: <BanknotesIcon className="h-4 w-4 text-warning" />, iconBg: "bg-warning/10", accent: "border-l-warning", label: "Solicitud de pago (escuela)" },
+  SCHOOL_APPLICATION: { icon: <UserPlusIcon className="h-4 w-4 text-primary" />, iconBg: "bg-primary/10", accent: "border-l-primary", label: "Postulación nueva" },
   TRAINER_PAYOUT_PAID: { icon: <CheckBadgeIcon className="h-4 w-4 text-success" />, iconBg: "bg-success/10", accent: "border-l-success", label: "Pago recibido" },
   TRAINER_PAYOUT_REJECTED: { icon: <NoSymbolIcon className="h-4 w-4 text-danger" />, iconBg: "bg-danger/10", accent: "border-l-danger", label: "Solicitud rechazada" },
 };
@@ -50,6 +51,7 @@ function notificationHref(n: AppNotification, isTrainer: boolean): string | null
   if (n.type === "PAYOUT_REQUESTED") return "/dashboard/points?tab=payouts";
   if (n.type === "TRAINER_PAYOUT_REQUESTED") return "/dashboard/points?tab=payouts&source=trainers";
   if (n.type === "SCHOOL_PAYOUT_REQUESTED") return "/dashboard/points?tab=payouts&source=schools";
+  if (n.type === "SCHOOL_APPLICATION" && typeof n.data?.schoolId === "string") return `/dashboard/school/${n.data.schoolId}?tab=applications`;
   if (n.type === "TRAINER_PAYOUT_PAID" || n.type === "TRAINER_PAYOUT_REJECTED") return "/dashboard/trainer/wallet";
   if (n.type === "TRAINER_PUBLISHED") return "/dashboard/trainers";
   if (n.type === "CLASS_BOOKED" || n.type === "CLASS_CANCELLED" || n.type === "CLASS_AUTO_CANCELLED" || n.type === "CLASS_REMINDER") {

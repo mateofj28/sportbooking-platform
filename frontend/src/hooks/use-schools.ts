@@ -41,7 +41,11 @@ export interface SchoolPanel {
     invitations: SchoolInvitation[]; questions: SchoolQuestion[]
 }
 
-export interface MySchool { schoolId: string; name: string; logoUrl: string | null; status: SchoolStatus; kind: SchoolMemberKind }
+export interface MySchool {
+    schoolId: string; name: string; logoUrl: string | null; status: SchoolStatus; kind: SchoolMemberKind
+    /** Postulaciones por resolver (esperando aprobación o en lista de espera). Solo si la administra (migración 095). */
+    pendingApplications?: number
+}
 export interface MyInvitation { id: string; schoolId: string; schoolName: string; logoUrl: string | null; kind: SchoolMemberKind; invitedBy: string | null; createdAt: string }
 
 async function rpc<T>(fn: string, params?: Record<string, unknown>): Promise<T> {
@@ -59,7 +63,10 @@ export function useMySchools() {
     return useQuery({
         queryKey: [...SCHOOLS_KEY, 'mine', userId],
         enabled: !!userId,
-        staleTime: 60_000,
+        staleTime: 30_000,
+        // El contador de postulaciones del menú se actualiza solo (como la campana)
+        refetchInterval: 30_000,
+        refetchOnWindowFocus: true,
         queryFn: () => rpc<MySchool[]>('my_schools'),
     })
 }

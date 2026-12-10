@@ -189,7 +189,8 @@ export type NotificationType =
     | "TRAINER_PAYOUT_REQUESTED"
     | "TRAINER_PAYOUT_PAID"
     | "TRAINER_PAYOUT_REJECTED"
-    | "SCHOOL_PAYOUT_REQUESTED";
+    | "SCHOOL_PAYOUT_REQUESTED"
+    | "SCHOOL_APPLICATION";
 
 export interface AppNotification {
     id: string;

@@ -44,7 +44,7 @@ export default function SchoolsPage() {
                             <p className="mt-4 text-lg text-default-500">{search.trim() ? "Ninguna escuela coincide con la búsqueda" : "Todavía no hay escuelas disponibles"}</p>
                         </div>
                     ) : (
-                                    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${missing.length > 0 ? "xl:grid-cols-3" : "lg:grid-cols-3"} ${isFetching ? "opacity-70" : ""}`}>
+                                    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(340px,1fr))] ${isFetching ? "opacity-70" : ""}`}>
                             {data!.items.map((s) => (
 
                                 <Card key={s.schoolId} as={Link} href={`/escuelas/${s.schoolId}`} shadow="none" className="h-full bg-content1">
@@ -52,7 +52,7 @@ export default function SchoolsPage() {
                                         <div className="flex items-start gap-3">
                                             <Avatar size="lg" radius="lg" className="shrink-0" src={s.logoUrl ?? undefined} name={s.name} />
                                             <div className="min-w-0 flex-1 pt-0.5">
-                                                <p className="truncate text-base font-semibold leading-tight">{s.name}</p>
+                                                <p className="line-clamp-2 text-base font-semibold leading-tight">{s.name}</p>
                                                 <div className="mt-1.5 flex flex-wrap gap-1">
                                                     <Chip size="sm" variant="flat" color="primary" classNames={{ content: "font-medium" }}>{s.sportName}</Chip>
                                                     <Chip size="sm" variant="flat">{s.divisions} {s.divisions === 1 ? "división" : "divisiones"}</Chip>
@@ -74,10 +74,10 @@ export default function SchoolsPage() {
                                             {s.minFee != null ? (
                                                 <div>
                                                     <p className="text-xs text-default-500">Cuota desde</p>
-                                                    <p className="leading-tight"><Credits amount={s.minFee} className="text-lg font-semibold" /><span className="text-xs text-default-500"> / mes</span></p>
+                                                    <p className="whitespace-nowrap leading-tight"><Credits amount={s.minFee} className="text-lg font-semibold" /><span className="text-xs text-default-500"> / mes</span></p>
                                                 </div>
                                             ) : <span />}
-                                            <span className="flex items-center gap-1 text-sm font-medium text-primary">Ver escuela <ChevronRightIcon className="h-4 w-4" aria-hidden="true" /></span>
+                                            <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium text-primary">Ver escuela <ChevronRightIcon className="h-4 w-4" aria-hidden="true" /></span>
                                         </div>
                                     </CardBody>
                                 </Card>

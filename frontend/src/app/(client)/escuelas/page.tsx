@@ -8,6 +8,7 @@ import { CalendarDaysIcon, ChevronRightIcon, FlagIcon, MagnifyingGlassIcon, MapP
 import { Navbar } from "@/components/layout/navbar";
 import { Credits } from "@/components/trainer/credits";
 import { useMyStudents, useSearchSchools } from "@/hooks/use-schools";
+import { useAuthStore } from "@/stores/auth-store";
 import { OPEN_ENROLLMENT } from "@/lib/schools";
 import type { MyStudent } from "@/hooks/use-schools";
 import { daysLabel } from "@/lib/trainers";
@@ -19,7 +20,10 @@ export default function SchoolsPage() {
     const [page, setPage] = useState(1);
     const { data, isLoading, isFetching } = useSearchSchools(search.trim(), page, PAGE_SIZE);
     // Hijos del usuario (si tiene sesión) que todavía no están en ninguna escuela: se muestran una sola vez, al costado
-    const { data: students } = useMyStudents();
+    const { data: students, isLoading: loadingStudents } = useMyStudents();
+    // Hasta saber si hay hijos sin escuela no se dibuja la lista: si no, las tarjetas se ven anchas y después se achican
+    const isHydrated = useAuthStore((x) => x.isHydrated);
+    const waiting = isLoading || !isHydrated || loadingStudents;
     const missing = (students ?? []).filter((c) => !c.enrollments.some((e) => OPEN_ENROLLMENT.includes(e.status)));
     const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
 
@@ -33,10 +37,10 @@ export default function SchoolsPage() {
                     startContent={<MagnifyingGlassIcon className="h-4 w-4 text-default-400" />} value={search} isClearable
                     onValueChange={(v) => { setSearch(v); setPage(1); }} onClear={() => { setSearch(""); setPage(1); }} />
 
-                <div className={`mt-6 grid gap-6 ${missing.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start" : ""}`}>
-                    {missing.length > 0 && <MissingChildren students={missing} />}
+                <div className={`mt-6 grid gap-6 ${!waiting && missing.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start" : ""}`}>
+                    {!waiting && missing.length > 0 && <MissingChildren students={missing} />}
                     <div className="min-w-0">
-                    {isLoading ? (
+                    {waiting ? (
                         <div className="flex justify-center py-12"><Spinner size="lg" /></div>
                     ) : (data?.items.length ?? 0) === 0 ? (
                         <div className="py-12 text-center">
@@ -44,7 +48,7 @@ export default function SchoolsPage() {
                             <p className="mt-4 text-lg text-default-500">{search.trim() ? "Ninguna escuela coincide con la búsqueda" : "Todavía no hay escuelas disponibles"}</p>
                         </div>
                     ) : (
-                                    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(340px,1fr))] ${isFetching ? "opacity-70" : ""}`}>
+                                    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(360px,1fr))] ${isFetching ? "opacity-70" : ""}`}>
                             {data!.items.map((s) => (
 
                                 <Card key={s.schoolId} as={Link} href={`/escuelas/${s.schoolId}`} shadow="none" className="h-full bg-content1">

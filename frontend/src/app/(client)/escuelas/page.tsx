@@ -4,10 +4,11 @@
 import { Avatar, Card, CardBody, Chip, Input, Pagination, Spinner } from "@heroui/react";
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDaysIcon, ChevronRightIcon, FlagIcon, MagnifyingGlassIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import { CalendarDaysIcon, ChevronRightIcon, FlagIcon, MagnifyingGlassIcon, MapPinIcon, UserPlusIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { Credits } from "@/components/trainer/credits";
-import { useSearchSchools } from "@/hooks/use-schools";
+import { useMyStudents, useSearchSchools } from "@/hooks/use-schools";
+import { childrenMissingIn } from "@/lib/schools";
 import { daysLabel } from "@/lib/trainers";
 
 const PAGE_SIZE = 12;
@@ -16,6 +17,8 @@ export default function SchoolsPage() {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const { data, isLoading, isFetching } = useSearchSchools(search.trim(), page, PAGE_SIZE);
+    // Hijos del usuario (si tiene sesión): en cada escuela se muestran los que todavía no están
+    const { data: students } = useMyStudents();
     const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
 
     return (
@@ -63,6 +66,7 @@ export default function SchoolsPage() {
                                                     <span className="first-letter:uppercase">{daysLabel(s.days)}</span></li>
                                             )}
                                         </ul>
+                                        <MissingChildren names={childrenMissingIn(students, s.schoolId).map((c) => c.firstName)} />
                                         <div className="mt-4 flex items-end justify-between gap-3 border-t border-divider pt-4">
                                             {s.minFee != null ? (
                                                 <div>
@@ -85,5 +89,16 @@ export default function SchoolsPage() {
                 )}
             </main>
         </div>
+    );
+}
+
+/** Hijos que todavía no están en esta escuela (sin postulación vigente ni inscripción). Sin hijos que falten, no se muestra. */
+function MissingChildren({ names }: { names: string[] }) {
+    if (names.length === 0) return null;
+    return (
+        <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs text-primary">
+            <UserPlusIcon className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Sin postular: <span className="font-medium">{names.join(", ")}</span></span>
+        </p>
     );
 }

@@ -172,6 +172,12 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
   - ✅ Toast "¡Postulación enviada! La escuela la va a revisar." y te lleva a **Mis hijos**: chip
     **"Esperando aprobación"** y "Tenés 22,000 retenidos hasta que la escuela decida". Saldo: **78,000**. 📧 (a ESC-ADM)
   - ✅ Si abrís "Postular" otra vez, Juan ya no aparece en la lista **"Hijo"**.
+- [ ] **2.4.1 Hacé:** volvé a **"Buscar escuelas"** y mirá la tarjeta de Escuelita Prueba. Después abrila.
+  - ✅ La tarjeta dice **"Sin postular: Sofía, Mateo"** (Juan ya no, porque está postulado).
+  - ✅ En la escuela, el cuadro **"Inscripción"** muestra "Tus hijos sin postular a esta escuela" con Sofía y Mateo,
+    cada uno con su botón **"Postular"**. Al tocar el de Sofía, el formulario abre con **Sofía ya elegida**.
+  - ✅ Cuando todos tus hijos están postulados o inscriptos, el aviso de la tarjeta y la lista desaparecen.
+  - ✅ Un hijo **rechazado**, **retirado** o **dado de baja** vuelve a aparecer como "sin postular" (puede postular de nuevo).
 - [ ] **2.5 Hacé:** como **ESC-ADM**, pestaña **"Postulaciones"**.
   - ✅ La tarjeta de Juan muestra edad, "Pide Sub 10 · … · retenido 22,000", DNI, emergencia, responsable, contacto y
     la respuesta de "Obra social".

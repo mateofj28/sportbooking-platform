@@ -61,6 +61,16 @@ export const FEE_STATUS_META: Record<FeeStatus, { label: string; color: 'success
     VOID: { label: 'Anulada', color: 'default' },
 }
 
+/** Estados que cuentan como "ya está en la escuela" (postulado, en espera o inscripto). */
+export const OPEN_ENROLLMENT: EnrollmentStatus[] = ['PENDING', 'WAITLIST', 'ACTIVE']
+
+/** Hijos que todavía no están en esa escuela (sin postulación vigente ni inscripción): se pueden postular. */
+export function childrenMissingIn<T extends { enrollments: { schoolId: string; status: EnrollmentStatus }[] }>(
+    students: T[] | undefined, schoolId: string,
+): T[] {
+    return (students ?? []).filter((s) => !s.enrollments.some((e) => e.schoolId === schoolId && OPEN_ENROLLMENT.includes(e.status)))
+}
+
 /** "2026-12-01" -> "Diciembre 2026" (período de una cuota). */
 export function feePeriodLabel(period: string): string {
     const [y, m] = period.split('-').map(Number)

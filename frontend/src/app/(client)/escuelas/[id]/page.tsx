@@ -11,8 +11,8 @@ import { ChatBubbleLeftRightIcon, ChevronLeftIcon, ClockIcon, MapPinIcon, UsersI
 import { Navbar } from "@/components/layout/navbar";
 import { VenueProfileModal } from "@/components/shared/venue-profile-modal";
 import { Credits } from "@/components/trainer/credits";
-import { usePublicSchool } from "@/hooks/use-schools";
-import { agesLabel, scheduleLabel } from "@/lib/schools";
+import { useMyStudents, usePublicSchool } from "@/hooks/use-schools";
+import { agesLabel, childrenMissingIn, scheduleLabel } from "@/lib/schools";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -31,7 +31,13 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
     const isAuthenticated = useAuthStore((x) => x.isAuthenticated);
     const applyModal = useDisclosure();
     const [applyDivision, setApplyDivision] = useState<string | null>(null);
-    const openApply = (divisionId: string | null) => { setApplyDivision(divisionId); applyModal.onOpen(); };
+    const [applyStudent, setApplyStudent] = useState<string | null>(null);
+    const openApply = (divisionId: string | null, studentId: string | null = null) => {
+        setApplyDivision(divisionId); setApplyStudent(studentId); applyModal.onOpen();
+    };
+    // Hijos que todavía no están en esta escuela (los que faltan)
+    const { data: students } = useMyStudents();
+    const missing = childrenMissingIn(students, id);
 
     if (isLoading) return <Shell><div className="flex justify-center py-12"><Spinner size="lg" /></div></Shell>;
     if (error || !s) {
@@ -151,9 +157,31 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
                             <p className="text-sm text-default-500">
                                 Postulá a tu hijo: se retiene la primera cuota y la escuela lo aprueba. Si no lo aprueban, te devolvemos todo.
                             </p>
+                            {isAuthenticated && s.status === "PUBLISHED" && missing.length > 0 && (
+                                <div className="space-y-2 rounded-xl border border-divider p-3">
+                                    <p className="text-sm font-medium">Tus hijos sin postular a esta escuela</p>
+                                    <ul className="space-y-2">
+                                        {missing.map((c) => (
+                                            <li key={c.studentId} className="flex items-center justify-between gap-2">
+                                                <span className="flex min-w-0 items-center gap-2">
+                                                    <Avatar size="sm" name={`${c.firstName} ${c.lastName}`} className="shrink-0" />
+                                                    <span className="min-w-0">
+                                                        <span className="block truncate text-sm">{c.firstName} {c.lastName}</span>
+                                                        <span className="block text-xs text-default-500">{c.age} años</span>
+                                                    </span>
+                                                </span>
+                                                <Button size="sm" variant="flat" color="primary" className="shrink-0" onPress={() => openApply(null, c.studentId)}>Postular</Button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                             {s.status === "PUBLISHED" && s.divisions.length > 0 && (
                                 isAuthenticated
-                                    ? <Button color="primary" className="w-full sm:w-full" onPress={() => openApply(null)}>Postular a mi hijo</Button>
+                                    ? <Button color={missing.length > 0 ? "default" : "primary"} variant={missing.length > 0 ? "bordered" : "solid"}
+                                        className="w-full sm:w-full" onPress={() => openApply(null)}>
+                                        {missing.length > 0 ? "Agregar otro hijo y postularlo" : "Postular a mi hijo"}
+                                    </Button>
                                     : <Button as={Link} href="/login" color="primary" className="w-full sm:w-full">Iniciá sesión para postular</Button>
                             )}
                             {contact && (
@@ -167,7 +195,7 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
                 </aside>
             </div>
             <VenueProfileModal venueId={venueId} onClose={() => setVenueId(null)} />
-            {isAuthenticated && <ApplyModal school={s} divisionId={applyDivision} isOpen={applyModal.isOpen} onClose={applyModal.onClose} />}
+            {isAuthenticated && <ApplyModal school={s} divisionId={applyDivision} initialStudentId={applyStudent} isOpen={applyModal.isOpen} onClose={applyModal.onClose} />}
         </Shell>
     );
 }

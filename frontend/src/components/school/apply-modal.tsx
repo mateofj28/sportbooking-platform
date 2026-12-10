@@ -13,10 +13,11 @@ import { StudentFormModal } from "@/components/school/student-form-modal";
 import { useApplyToSchool, useMyStudents, type PublicSchool } from "@/hooks/use-schools";
 import { useMyBalance } from "@/hooks/use-wallet";
 import { formatPoints } from "@/lib/points";
+import { childrenMissingIn } from "@/lib/schools";
 import { useToastStore } from "@/stores/toast-store";
 
-export function ApplyModal({ school, divisionId, isOpen, onClose }: {
-    school: PublicSchool; divisionId: string | null; isOpen: boolean; onClose: () => void
+export function ApplyModal({ school, divisionId, initialStudentId = null, isOpen, onClose }: {
+    school: PublicSchool; divisionId: string | null; initialStudentId?: string | null; isOpen: boolean; onClose: () => void
 }) {
     const router = useRouter();
     const addToast = useToastStore((x) => x.addToast);
@@ -30,12 +31,13 @@ export function ApplyModal({ school, divisionId, isOpen, onClose }: {
     const [error, setError] = useState<string | null>(null);
 
     // Hijos que todavía no tienen una postulación o inscripción vigente en esta escuela
-    const available = useMemo(() => (students ?? []).filter((s) => !s.enrollments.some((e) =>
-        e.schoolId === school.schoolId && ["PENDING", "WAITLIST", "ACTIVE"].includes(e.status))), [students, school.schoolId]);
+    const available = useMemo(() => childrenMissingIn(students, school.schoolId), [students, school.schoolId]);
     const d = school.divisions.find((x) => x.id === division) ?? null;
     const enough = !d || balance >= d.finalFee;
 
-    useEffect(() => { if (isOpen) { setDivision(divisionId); setAnswers({}); setError(null); } }, [isOpen, divisionId]);
+    useEffect(() => {
+        if (isOpen) { setDivision(divisionId); setAnswers({}); setError(null); if (initialStudentId) setStudentId(initialStudentId); }
+    }, [isOpen, divisionId, initialStudentId]);
     useEffect(() => { if (isOpen && !studentId && available.length === 1) setStudentId(available[0].studentId); }, [isOpen, available, studentId]);
 
     const onApply = () => {

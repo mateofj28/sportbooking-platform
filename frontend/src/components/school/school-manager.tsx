@@ -11,7 +11,7 @@ import { Avatar, Button, Card, CardBody, Chip, Spinner, Tab, Tabs } from "@herou
 import Link from "next/link";
 import { ArrowLeftIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
-import { useSchoolApplications, useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
+import { useMarkApplicationsSeen, useMySchools, useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
 import { SCHOOL_STATUS_META } from "@/lib/schools";
 import { useToastStore } from "@/stores/toast-store";
 import { SchoolProfileTab } from "./profile-tab";
@@ -36,9 +36,14 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
         const t = new URLSearchParams(window.location.search).get("tab");
         if (t) setTab(t);
     }, [schoolId]);
-    // Postulaciones por resolver (esperando aprobación o en lista de espera)
-    const { data: apps } = useSchoolApplications(schoolId);
-    const pending = apps?.length ?? 0;
+    // Postulaciones NUEVAS (no vistas) de esta escuela: al abrir la pestaña dejan de serlo y el número se va
+    const { data: mine } = useMySchools();
+    const pending = mine?.find((x) => x.schoolId === schoolId)?.pendingApplications ?? 0;
+    const markSeen = useMarkApplicationsSeen();
+    const { mutate: markSeenMutate } = markSeen;
+    useEffect(() => {
+        if (tab === "applications" && pending > 0) markSeenMutate(schoolId);
+    }, [tab, pending, schoolId, markSeenMutate]);
 
     if (isLoading) return <div className="flex justify-center py-12"><Spinner size="lg" /></div>;
     if (error || !s) {
@@ -114,7 +119,7 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
                         Postulaciones
                         {pending > 0 && (
                             <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold text-white"
-                                aria-label={`${pending} por resolver`}>{pending}</span>
+                                aria-label={`${pending} ${pending === 1 ? "nueva" : "nuevas"}`}>{pending}</span>
                         )}
                     </span>
                 }><SchoolApplicationsTab school={s} canEdit={canEdit} /></Tab>

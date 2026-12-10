@@ -376,8 +376,9 @@ Relación clave:
 - **Avisos in-app de la escuela** (migraciones 094/095): cada postulación nueva (o en lista de espera) crea una
   notificación `SCHOOL_APPLICATION` (`notifications.school_id`, `school_only`). La ven **los administradores de esa
   escuela** (no los profesores, no el admin general), con campana y "Notificaciones" en el panel. "Mi escuela" y la
-  pestaña "Postulaciones" muestran **cuántas postulaciones hay por resolver** (esperando aprobación + lista de espera;
-  `my_schools().pendingApplications`).
+  pestaña "Postulaciones" muestran **cuántas postulaciones nuevas hay** (esperando aprobación o en lista de espera, que
+  llegaron después de la última vez que ese administrador abrió la pestaña; `my_schools().pendingApplications`). Al abrir
+  "Postulaciones" el número desaparece y sus avisos quedan leídos (`mark_school_applications_seen`, migración 096).
 - Balances: los movimientos de escuela cuentan como **gastado** y la cuota acreditada como **jugado** (y su comisión);
   `recaudado = billeteras + gastado` sigue cuadrando. "Pendiente de pagar a escuelas" queda en `pending_to_schools`.
 

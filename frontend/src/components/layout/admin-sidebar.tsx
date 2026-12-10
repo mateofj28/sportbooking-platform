@@ -102,7 +102,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
                 >
                     <Icon className="h-4 w-4" />
                           <span className="flex-1">{item.label}</span>
-                          {/* Postulaciones por resolver de las escuelas que administra */}
+                          {/* Postulaciones nuevas (no vistas) de las escuelas que administra */}
                           {item.href === "/dashboard/school" && pendingApplications > 0 && (
                               <span className="min-w-5 rounded-full bg-white px-1.5 text-center text-xs font-semibold text-[#2F54D6] dark:bg-primary dark:text-white"
                                   aria-label={`${pendingApplications} ${pendingApplications === 1 ? "postulación nueva" : "postulaciones nuevas"}`}>

@@ -71,6 +71,18 @@ export function useMySchools() {
     })
 }
 
+/** Al abrir "Postulaciones": las que había dejan de ser nuevas (contador y avisos, migración 096). */
+export function useMarkApplicationsSeen() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (schoolId: string) => rpc<null>('mark_school_applications_seen', { p_school: schoolId }),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: [...SCHOOLS_KEY, 'mine'] })
+            void queryClient.invalidateQueries({ queryKey: ['notifications'] })
+        },
+    })
+}
+
 export function useMySchoolInvitations() {
     const userId = useAuthStore((s) => s.user?.id)
     return useQuery({

@@ -7,6 +7,9 @@ import { formatClock } from '@/lib/datetime'
 import { WEEKDAYS } from '@/lib/trainers'
 import type { EnrollmentStatus, FeeStatus, FirstFeeMode, SchoolMemberKind, SchoolSchedule, SchoolStatus } from '@/hooks/use-schools'
 
+/** Edad máxima de un alumno (hijo), igual que la base (migración 093). */
+export const MAX_STUDENT_AGE = 18
+
 export const SCHOOL_LIMITS = {
     nameMin: 2, nameMax: 80, description: 600, phone: 30,
     divisionNameMin: 2, divisionNameMax: 60, location: 200,

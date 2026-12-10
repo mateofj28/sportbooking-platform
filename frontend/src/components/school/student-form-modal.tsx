@@ -5,6 +5,7 @@
 import { Button, DatePicker, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
 import { parseDate, type CalendarDate } from "@internationalized/date";
 import { useEffect, useMemo, useState } from "react";
+import { MAX_STUDENT_AGE } from "@/lib/schools";
 import { PhoneInput } from "@/components/shared/phone-input";
 import { useSaveStudent, type MyStudent } from "@/hooks/use-schools";
 import { arTodayStr } from "@/lib/clock";
@@ -20,7 +21,9 @@ export function StudentFormModal({ isOpen, onClose, student, onSaved }: {
     const [error, setError] = useState<string | null>(null);
     const today = arTodayStr();
     const maxDate = useMemo(() => parseDate(today), [today]);
-    const minDate = useMemo(() => parseDate(today).subtract({ years: 100 }), [today]);
+    // Un alumno tiene entre 0 y 18 años (migración 093): el más grande cumple 19 mañana
+    const minDate = useMemo(() => parseDate(today).subtract({ years: MAX_STUDENT_AGE + 1 }).add({ days: 1 }), [today]);
+    const tooOld = !!f.birthDate && f.birthDate < minDate.toString();
 
     useEffect(() => {
         if (!isOpen) return;
@@ -35,6 +38,7 @@ export function StudentFormModal({ isOpen, onClose, student, onSaved }: {
     const onSave = () => {
         const problem = !f.firstName.trim() || !f.lastName.trim() ? "El nombre y el apellido son obligatorios"
             : !f.birthDate ? "Elegí la fecha de nacimiento"
+                : tooOld || f.birthDate > today ? `El alumno tiene que tener ${MAX_STUDENT_AGE} años o menos: revisá la fecha de nacimiento`
                 : !/^[0-9]{6,15}$/.test(f.dni) ? "Revisá el DNI (solo números, entre 6 y 15)"
                     : !f.emergencyName.trim() ? "Cargá el nombre del contacto de emergencia"
                         : !f.phone.trim() ? "Cargá el teléfono del contacto de emergencia"
@@ -61,6 +65,8 @@ export function StudentFormModal({ isOpen, onClose, student, onSaved }: {
                             // Cast: HeroUI trae su copia de @internationalized/date (mismo runtime)
                             minValue={minDate as any} maxValue={maxDate as any}
                             value={f.birthDate ? parseDate(f.birthDate) as any : null}
+                            isInvalid={tooOld} errorMessage={tooOld ? `Tiene que tener ${MAX_STUDENT_AGE} años o menos` : undefined}
+                            description={tooOld ? undefined : `De 0 a ${MAX_STUDENT_AGE} años`}
                             onChange={(v) => setF({ ...f, birthDate: (v as CalendarDate | null)?.toString() ?? "" })} />
                         <Input label="DNI" variant="bordered" isRequired inputMode="numeric" value={f.dni}
                             onValueChange={(v) => setF({ ...f, dni: v.replace(/\D/g, "").slice(0, 15) })} />

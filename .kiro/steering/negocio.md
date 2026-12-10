@@ -356,7 +356,8 @@ Relación clave:
 ### Escuelas — Etapa 2: alumnos, postulación y primera cuota (migraciones 087/088)
 
 - El **adulto responsable** carga a sus hijos en **Mis hijos** (nombre, fecha de nacimiento, DNI, contacto de
-  emergencia). Un DNI de alumno existe **una sola vez** en la app. Los datos los ve solo la escuela donde lo postula.
+  emergencia). Un alumno tiene **de 0 a 18 años** (migración 093: no se guarda ni se postula a alguien de 19 o más).
+  Un DNI de alumno existe **una sola vez** en la app. Los datos los ve solo la escuela donde lo postula.
 - **Postular** (perfil de la escuela): elige hijo, división y responde las preguntas. Se **retienen** los créditos del
   **mes completo** (cuota + comisión) de la división propuesta (`SCHOOL_HOLD`). Sin saldo no se postula.
   Con lugar queda **Esperando aprobación**; división llena, **lista de espera** (orden de llegada). Las postulaciones

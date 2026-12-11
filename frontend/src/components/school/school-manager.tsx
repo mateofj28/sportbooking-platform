@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { useMarkApplicationsSeen, useMySchools, useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
 import { SCHOOL_STATUS_META } from "@/lib/schools";
 import { useToastStore } from "@/stores/toast-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { SchoolProfileTab } from "./profile-tab";
 import { SchoolDivisionsTab } from "./divisions-tab";
 import { SchoolTeachersTab } from "./teachers-tab";
@@ -39,6 +40,25 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
     // Postulaciones NUEVAS (no vistas) de esta escuela: al abrir la pestaña dejan de serlo y el número se va
     const { data: mine } = useMySchools();
     const pending = mine?.find((x) => x.schoolId === schoolId)?.pendingApplications ?? 0;
+    // Miembros nuevos: los que se sumaron después de la última vez que este usuario abrió "Miembros"
+    // (se guarda en este navegador). La primera vez cuenta desde que él mismo se sumó a la escuela.
+    const userId = useAuthStore((x) => x.user?.id);
+    const seenKey = userId ? `school-members-seen:${userId}:${schoolId}` : null;
+    const [membersSeenAt, setMembersSeenAt] = useState<string | null>(null);
+    useEffect(() => { setMembersSeenAt(seenKey ? localStorage.getItem(seenKey) : null); }, [seenKey]);
+    const myJoin = s?.members.find((m) => m.userId === userId)?.createdAt ?? null;
+    const membersBaseline = membersSeenAt ?? myJoin;
+    const newMembers = !s || !membersBaseline ? 0
+        : s.members.filter((m) => m.userId !== userId && m.createdAt > membersBaseline).length;
+    useEffect(() => {
+        if (!seenKey || !s) return;
+        // El admin general (no es miembro) arranca sin pendientes; al abrir la pestaña se marca todo como visto
+        if (tab === "members" || (!membersSeenAt && !myJoin)) {
+            const now = new Date().toISOString();
+            localStorage.setItem(seenKey, now);
+            setMembersSeenAt(now);
+        }
+    }, [tab, seenKey, s, membersSeenAt, myJoin]);
     const markSeen = useMarkApplicationsSeen();
     const { mutate: markSeenMutate } = markSeen;
     useEffect(() => {
@@ -114,19 +134,11 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
             <Tabs aria-label="Secciones de la escuela" variant="underlined" destroyInactiveTabPanel={false}
                 selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
                 <Tab key="classes" title="Clases"><SchoolClassesTab school={s} canAdmin={canEdit} /></Tab>
-                <Tab key="applications" title={
-                    <span className="flex items-center gap-1.5">
-                        Postulaciones
-                        {pending > 0 && (
-                            <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold text-white"
-                                aria-label={`${pending} ${pending === 1 ? "nueva" : "nuevas"}`}>{pending}</span>
-                        )}
-                    </span>
-                }><SchoolApplicationsTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="applications" title={<TabLabel label="Postulaciones" count={pending} noun={["nueva", "nuevas"]} />}><SchoolApplicationsTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="students" title="Alumnos"><SchoolStudentsTab school={s} canEdit={canEdit} canTrack={canTrack} /></Tab>
-                <Tab key="divisions" title={`Divisiones (${s.divisions.length})`}><SchoolDivisionsTab school={s} canEdit={canEdit} /></Tab>
-                <Tab key="teachers" title={`Profesores (${s.teachers.length})`}><SchoolTeachersTab school={s} canEdit={canEdit} /></Tab>
-                <Tab key="members" title={`Miembros (${s.members.length})`}><SchoolMembersTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="divisions" title="Divisiones"><SchoolDivisionsTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="teachers" title="Profesores"><SchoolTeachersTab school={s} canEdit={canEdit} /></Tab>
+                <Tab key="members" title={<TabLabel label="Miembros" count={newMembers} noun={["nuevo", "nuevos"]} />}><SchoolMembersTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="profile" title="Perfil"><SchoolProfileTab school={s} canEdit={canEdit} /></Tab>
                 <Tab key="questions" title="Preguntas"><SchoolQuestionsTab school={s} canEdit={canEdit} /></Tab>
                 {canEdit && <Tab key="wallet" title="Billetera"><SchoolWalletTab schoolId={s.schoolId} isPlatformAdmin={s.isPlatformAdmin} /></Tab>}
@@ -134,5 +146,18 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
                 {s.isPlatformAdmin && <Tab key="admin" title="Administración"><SchoolAdminTab school={s} /></Tab>}
             </Tabs>
         </div>
+    );
+}
+
+/** Nombre de una pestaña con el contador de cosas nuevas (badge azul con número). Sin nuevas, solo el nombre. */
+function TabLabel({ label, count, noun }: { label: string; count: number; noun: [string, string] }) {
+    return (
+        <span className="flex items-center gap-1.5">
+            {label}
+            {count > 0 && (
+                <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold text-white"
+                    aria-label={`${count} ${count === 1 ? noun[0] : noun[1]}`}>{count > 99 ? "99+" : count}</span>
+            )}
+        </span>
     );
 }

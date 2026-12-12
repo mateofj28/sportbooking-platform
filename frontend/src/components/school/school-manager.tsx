@@ -50,15 +50,17 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
     const membersBaseline = membersSeenAt ?? myJoin;
     const newMembers = !s || !membersBaseline ? 0
         : s.members.filter((m) => m.userId !== userId && m.createdAt > membersBaseline).length;
+    const hasPanel = !!s;
+    // Se marca como visto UNA vez por apertura de la pestaña (no en cada render: si no, se repite sin fin)
     useEffect(() => {
-        if (!seenKey || !s) return;
+        if (!seenKey || !hasPanel) return;
         // El admin general (no es miembro) arranca sin pendientes; al abrir la pestaña se marca todo como visto
-        if (tab === "members" || (!membersSeenAt && !myJoin)) {
+        if (tab === "members" || (!localStorage.getItem(seenKey) && !myJoin)) {
             const now = new Date().toISOString();
             localStorage.setItem(seenKey, now);
             setMembersSeenAt(now);
         }
-    }, [tab, seenKey, s, membersSeenAt, myJoin]);
+    }, [tab, seenKey, hasPanel, myJoin]);
     const markSeen = useMarkApplicationsSeen();
     const { mutate: markSeenMutate } = markSeen;
     useEffect(() => {

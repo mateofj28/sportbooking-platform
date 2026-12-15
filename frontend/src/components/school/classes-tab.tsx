@@ -71,6 +71,7 @@ export function SchoolClassesTab({ school, canAdmin }: { school: SchoolPanel; ca
                                                         <div className="flex flex-wrap gap-1">
                                                             {c.status === "SUSPENDED" ? <Chip size="sm" variant="flat" color="warning">Suspendida</Chip>
                                                                 : future ? <Chip size="sm" variant="flat">Próxima</Chip>
+                                                                    : c.roster === 0 ? <Chip size="sm" variant="flat">Sin alumnos</Chip>
                                                                     : c.marked > 0 ? <Chip size="sm" variant="flat" color="success">{c.present}/{c.roster} presentes</Chip>
                                                                         : <Chip size="sm" variant="flat" color="danger">Sin asistencia</Chip>}
                                                             {c.hasActivity && <Chip size="sm" variant="flat" color={c.activityShared ? "primary" : "default"}>

@@ -398,6 +398,10 @@ Relación clave:
 ### Escuelas — Etapa 4: seguimiento (migración 090)
 - **Clases**: salen de los horarios de cada división. Se abren al tomar asistencia o cargar actividad
   (`school_ensure_class`). Pantalla Clases del panel: calendario por semana y división (`school_calendar`).
+- **Alumnos de una clase = los que estaban en la división ESE día** (migración 098, `school_enrollment_stints`): desde
+  el día de la aprobación, hasta el día de la baja; un cambio de división vale desde ese día. Un alumno nuevo no
+  aparece en clases que ya pasaron y no se le carga asistencia de antes de inscribirse. Las asistencias viejas
+  cargadas fuera de esas fechas no se borran: no se muestran ni se cuentan.
 - **Asistencia** (`school_mark_attendance`): la toman los miembros de la escuela (administradores y profesores).
   Presente / ausente / justificado. Se puede **corregir sin límite**, nunca para una fecha futura.
 - **Actividad de la clase** (`school_save_activity`) y **observaciones del alumno** (`school_save_observation`):

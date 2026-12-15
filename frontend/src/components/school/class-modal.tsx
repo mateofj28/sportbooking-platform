@@ -82,7 +82,7 @@ export function ClassModal({ target, onClose, canAdmin }: { target: Key | null; 
                                     )}
                                 </div>
                                 {c.isFuture ? <p className="text-sm text-default-500">La asistencia se toma el día de la clase o después.</p>
-                                    : c.roster.length === 0 ? <p className="text-sm text-default-500">La división no tiene alumnos activos.</p>
+                                    : c.roster.length === 0 ? <p className="text-sm text-default-500">Ese día la división no tenía alumnos inscriptos.</p>
                                         : (
                                             <ul className="divide-y divide-divider rounded-xl border border-divider">
                                                 {c.roster.map((r) => (

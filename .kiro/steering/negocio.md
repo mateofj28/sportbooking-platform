@@ -120,6 +120,9 @@ Relación clave:
   y su **email**. **Nombre y apellido** se muestran como texto (fijos; los corrige el admin general).
 - El email se cambia por Supabase Auth (`auth.updateUser`), que manda un link de confirmación; al confirmarlo, el
   trigger `on_auth_user_email_changed` (migración 040) lo copia a `profiles.email`. Nunca escribir `profiles.email` directo.
+- **Foto de perfil**: en "Mi Perfil" se toca el avatar para subirla (JPG, PNG o WebP, hasta 5 MB) o "Quitar foto".
+  Va al bucket `avatars/<id del usuario>/` y a `profiles.avatar_url`; la base solo acepta fotos de esa carpeta
+  (`guard_profile_avatar`, migración 099). El avatar de la barra de arriba sale de `profiles`, no de los datos de Auth.
 - La base lo garantiza (`guard_profile_update`, migraciones 039/040): por la API, quien no es ADMIN general solo puede
   cambiar teléfono, foto y provincia de su propio perfil. Nunca su rol, sede, estado, DNI ni nombre.
 - Formato de teléfono guardado: `+<código> <número>` (8 a 11 dígitos en el número).

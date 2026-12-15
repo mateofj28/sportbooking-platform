@@ -75,5 +75,17 @@ export function AuthHydration({ children }: { children: React.ReactNode }) {
         }
     }, [setSession, setHydrated, setSessionAndHydrate])
 
+    // Foto de perfil: la verdad está en profiles.avatar_url (la cambia Mi Perfil o el admin general),
+    // no en los datos de Auth. Se carga una vez por usuario que inicia sesión.
+    const userId = useAuthStore((s) => s.user?.id)
+    const updateUser = useAuthStore((s) => s._updateUser)
+    useEffect(() => {
+        if (!userId) return
+        let cancelled = false
+        void supabase.from('profiles').select('avatar_url').eq('id', userId).maybeSingle()
+            .then(({ data }) => { if (!cancelled && data) updateUser({ avatarUrl: data.avatar_url ?? null }) })
+        return () => { cancelled = true }
+    }, [userId, updateUser])
+
     return <>{children}</>
 }

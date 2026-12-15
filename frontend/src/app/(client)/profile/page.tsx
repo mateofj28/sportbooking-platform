@@ -17,10 +17,10 @@ import { useToastStore } from "@/stores/toast-store";
 import { Navbar } from "@/components/layout/navbar";
 import { PhoneInput, COUNTRY_CODES, validatePhoneNumber } from "@/components/shared/phone-input";
 import {
-    EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, PhoneIcon, ShieldCheckIcon,
+    CameraIcon, EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, PhoneIcon, ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
 import { z } from "zod";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMyBookingStats } from "@/hooks/use-bookings";
 import { formatMonthYearAr } from "@/lib/datetime";
@@ -50,7 +50,10 @@ function formatDni(dni: string | null | undefined): string {
     return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
 }
 
-type Profile = { first_name: string; last_name: string; email: string | null; dni: string | null; phone: string | null; created_at: string };
+type Profile = {
+    first_name: string; last_name: string; email: string | null; dni: string | null; phone: string | null
+    avatar_url: string | null; created_at: string
+};
 
 export default function ProfilePage() {
     const { user, isAuthenticated, isHydrated } = useAuthStore();
@@ -68,7 +71,7 @@ export default function ProfilePage() {
         queryFn: async () => {
             const { data, error } = await supabase
                 .from("profiles")
-                .select("first_name, last_name, email, dni, phone, created_at")
+                .select("first_name, last_name, email, dni, phone, avatar_url, created_at")
                 .eq("id", user!.id)
                 .single();
             if (error) throw toAppError(error);
@@ -104,8 +107,7 @@ export default function ProfilePage() {
 
                 {/* 1. Identidad */}
                 <section aria-label="Tu identidad" className="flex items-center gap-4 sm:gap-5">
-                        <Avatar src={user?.avatarUrl ?? undefined} name={fullName}
-                            className="h-16 w-16 shrink-0 text-xl font-bold sm:h-20 sm:w-20" />
+                    <AvatarPicker name={fullName} url={profile ? profile.avatar_url : user?.avatarUrl ?? null} disabled={!profile} />
                         <div className="min-w-0">
                             <p className="truncate text-xl font-bold leading-tight sm:text-2xl">{fullName || "—"}</p>
                             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -378,5 +380,83 @@ function PasswordModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                 </ModalFooter>
             </ModalContent>
         </Modal>
+    );
+}
+
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const AVATAR_MAX = 5 * 1024 * 1024;
+
+/** Ruta dentro del bucket a partir de la URL pública ("…/public/avatars/<id>/123.jpg" -> "<id>/123.jpg"). */
+function avatarPath(url: string | null): string | null {
+    const i = url?.indexOf("/object/public/avatars/") ?? -1;
+    return url && i >= 0 ? decodeURIComponent(url.slice(i + "/object/public/avatars/".length)) : null;
+}
+
+/**
+ * Foto de perfil: se sube a avatars/<id del usuario>/ (la base solo acepta fotos de esa carpeta, migración 099)
+ * y se guarda en profiles.avatar_url. La foto anterior se borra del bucket (si falla, no importa).
+ */
+function AvatarPicker({ name, url, disabled }: { name: string; url: string | null; disabled: boolean }) {
+    const { user, _updateUser: updateUser } = useAuthStore();
+    const addToast = useToastStore((s) => s.addToast);
+    const queryClient = useQueryClient();
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const save = useMutation({
+        mutationFn: async (file: File | null) => {
+            if (!user?.id) throw new Error("No autenticado");
+            let newUrl: string | null = null;
+            if (file) {
+                const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+                const path = `${user.id}/${Date.now()}.${ext}`;
+                const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: false });
+                if (upErr) throw toAppError(upErr, "No se pudo subir la foto");
+                newUrl = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+            }
+            const { error } = await supabase.from("profiles").update({ avatar_url: newUrl }).eq("id", user.id);
+            if (error) {
+                // No quedó guardada: se borra la foto recién subida para no dejar archivos sueltos
+                const uploaded = avatarPath(newUrl);
+                if (uploaded) void supabase.storage.from("avatars").remove([uploaded]);
+                throw toAppError(error);
+            }
+            const old = avatarPath(url);
+            if (old && old.startsWith(`${user.id}/`)) void supabase.storage.from("avatars").remove([old]);
+            return newUrl;
+        },
+        onSuccess: (newUrl) => {
+            updateUser({ avatarUrl: newUrl });
+            void queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+            addToast(newUrl ? "Foto de perfil actualizada" : "Foto de perfil quitada");
+        },
+        onError: (e: Error) => addToast(e.message),
+    });
+
+    const pick = (file: File | undefined) => {
+        if (inputRef.current) inputRef.current.value = "";   // permite volver a elegir el mismo archivo
+        if (!file) return;
+        if (!AVATAR_TYPES.includes(file.type)) { addToast("La foto tiene que ser JPG, PNG o WebP"); return; }
+        if (file.size > AVATAR_MAX) { addToast("La foto pesa más de 5 MB"); return; }
+        save.mutate(file);
+    };
+
+    return (
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+            <input ref={inputRef} type="file" accept={AVATAR_TYPES.join(",")} className="hidden"
+                onChange={(e) => pick(e.target.files?.[0])} />
+            <button type="button" onClick={() => inputRef.current?.click()} disabled={disabled || save.isPending}
+                aria-label={url ? "Cambiar foto de perfil" : "Subir foto de perfil"}
+                className="group relative rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default">
+                <Avatar src={url ?? undefined} name={name} className="h-16 w-16 text-xl font-bold sm:h-20 sm:w-20" />
+                <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white ring-2 ring-background"
+                    aria-hidden="true">
+                    {save.isPending ? <Spinner size="sm" color="white" /> : <CameraIcon className="h-4 w-4" />}
+                </span>
+            </button>
+            {url && !save.isPending && (
+                <button type="button" onClick={() => save.mutate(null)} disabled={disabled}
+                    className="text-xs text-default-500 hover:text-danger">Quitar foto</button>
+            )}
+        </div>
     );
 }

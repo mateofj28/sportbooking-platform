@@ -62,6 +62,15 @@ export function mapSupabaseUser(supabaseUser: SupabaseUser | null): AppUser | nu
     }
 }
 
+/**
+ * La foto y el teléfono salen de `profiles` (AuthHydration los carga), no de la sesión de Auth.
+ * Al renovarse la sesión del MISMO usuario se conservan; si no, la foto volvería a la vieja de Auth.
+ */
+function keepProfileFields(prev: AppUser | null, next: AppUser | null): AppUser | null {
+    if (!prev || !next || prev.id !== next.id) return next
+    return { ...next, avatarUrl: prev.avatarUrl, phone: prev.phone ?? next.phone }
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
     user: null,
     session: null,
@@ -71,7 +80,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     _setSession: (session) => {
         set({
             session,
-            user: mapSupabaseUser(session?.user ?? null),
+            user: keepProfileFields(get().user, mapSupabaseUser(session?.user ?? null)),
             isAuthenticated: !!session,
         })
     },
@@ -83,7 +92,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     _setSessionAndHydrate: (session) => {
         set({
             session,
-            user: mapSupabaseUser(session?.user ?? null),
+            user: keepProfileFields(get().user, mapSupabaseUser(session?.user ?? null)),
             isAuthenticated: !!session,
             isHydrated: true,
         })

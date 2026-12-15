@@ -11,10 +11,9 @@ import { Avatar, Button, Card, CardBody, Chip, Spinner, Tab, Tabs } from "@herou
 import Link from "next/link";
 import { ArrowLeftIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
-import { useMarkApplicationsSeen, useMySchools, useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
+import { useMarkApplicationsSeen, useMarkMembersSeen, useMySchools, useSchoolPanel, useSetSchoolPublished } from "@/hooks/use-schools";
 import { SCHOOL_STATUS_META } from "@/lib/schools";
 import { useToastStore } from "@/stores/toast-store";
-import { useAuthStore } from "@/stores/auth-store";
 import { SchoolProfileTab } from "./profile-tab";
 import { SchoolDivisionsTab } from "./divisions-tab";
 import { SchoolTeachersTab } from "./teachers-tab";
@@ -40,27 +39,14 @@ export function SchoolManager({ schoolId, backHref, backLabel }: { schoolId: str
     // Postulaciones NUEVAS (no vistas) de esta escuela: al abrir la pestaña dejan de serlo y el número se va
     const { data: mine } = useMySchools();
     const pending = mine?.find((x) => x.schoolId === schoolId)?.pendingApplications ?? 0;
-    // Miembros nuevos: los que se sumaron después de la última vez que este usuario abrió "Miembros"
-    // (se guarda en este navegador). La primera vez cuenta desde que él mismo se sumó a la escuela.
-    const userId = useAuthStore((x) => x.user?.id);
-    const seenKey = userId ? `school-members-seen:${userId}:${schoolId}` : null;
-    const [membersSeenAt, setMembersSeenAt] = useState<string | null>(null);
-    useEffect(() => { setMembersSeenAt(seenKey ? localStorage.getItem(seenKey) : null); }, [seenKey]);
-    const myJoin = s?.members.find((m) => m.userId === userId)?.createdAt ?? null;
-    const membersBaseline = membersSeenAt ?? myJoin;
-    const newMembers = !s || !membersBaseline ? 0
-        : s.members.filter((m) => m.userId !== userId && m.createdAt > membersBaseline).length;
-    const hasPanel = !!s;
-    // Se marca como visto UNA vez por apertura de la pestaña (no en cada render: si no, se repite sin fin)
+    // Miembros nuevos (se guarda en la base, migración 097): los que se sumaron después de la última vez
+    // que este usuario abrió "Miembros". El admin general no es miembro: no tiene contador.
+    const newMembers = mine?.find((x) => x.schoolId === schoolId)?.newMembers ?? 0;
+    const { mutate: markMembersSeen } = useMarkMembersSeen();
+    // Solo cuando hay nuevos: al marcar, el contador vuelve a 0 y no se llama otra vez
     useEffect(() => {
-        if (!seenKey || !hasPanel) return;
-        // El admin general (no es miembro) arranca sin pendientes; al abrir la pestaña se marca todo como visto
-        if (tab === "members" || (!localStorage.getItem(seenKey) && !myJoin)) {
-            const now = new Date().toISOString();
-            localStorage.setItem(seenKey, now);
-            setMembersSeenAt(now);
-        }
-    }, [tab, seenKey, hasPanel, myJoin]);
+        if (tab === "members" && newMembers > 0) markMembersSeen(schoolId);
+    }, [tab, newMembers, schoolId, markMembersSeen]);
     const markSeen = useMarkApplicationsSeen();
     const { mutate: markSeenMutate } = markSeen;
     useEffect(() => {

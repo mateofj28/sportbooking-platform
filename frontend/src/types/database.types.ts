@@ -1122,6 +1122,47 @@ export type Database = {
           },
         ]
       }
+      school_applications_seen: {
+        Row: {
+          school_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          school_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          school_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_applications_seen_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_applications_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_applications_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_attendance: {
         Row: {
           class_id: string
@@ -1871,6 +1912,47 @@ export type Database = {
           },
           {
             foreignKeyName: "school_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_members_seen: {
+        Row: {
+          school_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          school_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          school_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_members_seen_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_members_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_members_seen_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -3815,8 +3897,16 @@ export type Database = {
       lock_school_payouts: { Args: { p_school: string }; Returns: undefined }
       lock_trainer_payouts: { Args: { p_trainer: string }; Returns: undefined }
       lock_venue_payouts: { Args: { p_venue: string }; Returns: undefined }
+      mark_school_applications_seen: {
+        Args: { p_school: string }
+        Returns: undefined
+      }
       mark_school_feed_seen: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      mark_school_members_seen: {
+        Args: { p_school: string }
         Returns: undefined
       }
       my_booking_stats: { Args: Record<PropertyKey, never>; Returns: Json }

@@ -45,6 +45,8 @@ export interface MySchool {
     schoolId: string; name: string; logoUrl: string | null; status: SchoolStatus; kind: SchoolMemberKind
     /** Postulaciones por resolver (esperando aprobación o en lista de espera). Solo si la administra (migración 095). */
     pendingApplications?: number
+    /** Miembros que se sumaron desde la última vez que abrió "Miembros" (migración 097). */
+    newMembers?: number
 }
 export interface MyInvitation { id: string; schoolId: string; schoolName: string; logoUrl: string | null; kind: SchoolMemberKind; invitedBy: string | null; createdAt: string }
 
@@ -80,6 +82,15 @@ export function useMarkApplicationsSeen() {
             void queryClient.invalidateQueries({ queryKey: [...SCHOOLS_KEY, 'mine'] })
             void queryClient.invalidateQueries({ queryKey: ['notifications'] })
         },
+    })
+}
+
+/** Al abrir "Miembros": los que se sumaron dejan de ser nuevos (migración 097). */
+export function useMarkMembersSeen() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (schoolId: string) => rpc<null>('mark_school_members_seen', { p_school: schoolId }),
+        onSuccess: () => { void queryClient.invalidateQueries({ queryKey: [...SCHOOLS_KEY, 'mine'] }) },
     })
 }
 

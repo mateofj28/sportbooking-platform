@@ -16,7 +16,11 @@ import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { PointsInput } from "@/components/shared/points-input";
 import { Credits } from "@/components/trainer/credits";
 import { useDeleteTrainerSlot, useMyTrainerPanel, useSaveTrainerSlot, type TrainerSlot } from "@/hooks/use-trainer";
-import { durationsLabel, finalRate, slotMinutes, slotRangeLabel, sortSlots, TRAINER_LIMITS, WEEKDAYS, HALF_HOURS, DURATION_OPTIONS, durationLabel } from "@/lib/trainers";
+import {
+    durationsLabel, finalRate, slotMinutes, slotRangeLabel, sortSlots, TRAINER_LIMITS, WEEKDAYS, HALF_HOURS, DURATION_OPTIONS, durationLabel,
+    AUDIENCE_OPTIONS, audienceLabel, categoriesLabel, type SlotAudience
+} from "@/lib/trainers";
+import { useSportCategories } from "@/hooks/use-sports";
 import { trainerSlotSchema } from "@/lib/validations/trainer.schema";
 import { formatClock } from "@/lib/datetime";
 import { useToastStore } from "@/stores/toast-store";
@@ -36,6 +40,9 @@ interface SlotForm {
     durations: string[];
     maxStudents: string;
     sportIds: string[];
+    /** Para quién es la clase y categorías (migración 102) */
+    audience: SlotAudience;
+    categoryIds: string[];
 }
 
 /** Opción "escribir el lugar a mano" del selector de lugar. */
@@ -48,7 +55,7 @@ function venueLocation(v: Pick<Venue, "name" | "address" | "city">): string {
     return (where ? `${v.name} — ${where}` : v.name).slice(0, TRAINER_LIMITS.location);
 }
 
-const EMPTY: SlotForm = { id: null, dayOfWeek: 0, startTime: "18:00", endTime: "20:00", location: "", rateIndividual: null, rateGroup: null, durations: ["60"], maxStudents: "1", sportIds: [] };
+const EMPTY: SlotForm = { id: null, dayOfWeek: 0, startTime: "18:00", endTime: "20:00", location: "", rateIndividual: null, rateGroup: null, durations: ["60"], maxStudents: "1", sportIds: [], audience: "MIXED", categoryIds: [] };
 
 export default function TrainerAvailabilityPage() {
     const { data: panel, isLoading } = useMyTrainerPanel();
@@ -70,6 +77,16 @@ export default function TrainerAvailabilityPage() {
     const { data: localities } = useLocalityIndex();
     const [muni, setMuni] = useState<MunicipalityValue>({ provinceCode: "", localityCode: "" });
     const [muniError, setMuniError] = useState<string | null>(null);
+    // Categorías (migración 102): solo en franjas de UN deporte, y de ese deporte.
+    // Se traen también las desactivadas para conservar las que la franja ya tenía.
+    const { data: allCategories } = useSportCategories(false);
+    const oneSport = form.sportIds.length === 1 ? form.sportIds[0] : null;
+    const categoryOptions = useMemo(() => (allCategories ?? [])
+        .filter((c) => c.sportId === oneSport && (c.isActive || form.categoryIds.includes(c.id))),
+        [allCategories, oneSport, form.categoryIds]);
+    // Varios deportes y alguno tiene categorías: se avisa por qué no se pueden elegir
+    const multiWithCategories = form.sportIds.length > 1
+        && (allCategories ?? []).some((c) => c.isActive && form.sportIds.includes(c.sportId));
     const placeOptions = useMemo(() => [
         { key: OTHER_PLACE, label: "Otro lugar (escribirlo)", detail: "" },
         ...(keptVenue ? [{ key: keptVenue.id, label: keptVenue.label, detail: "Complejo no disponible para franjas nuevas" }] : []),
@@ -116,6 +133,7 @@ export default function TrainerAvailabilityPage() {
             id: s.id, dayOfWeek: s.dayOfWeek, startTime: s.startTime, endTime: s.endTime, location: s.location,
             rateIndividual: s.rateIndividual, rateGroup: s.rateGroup, durations: s.durations.map(String), maxStudents: String(s.maxStudents),
             sportIds: s.sports.map((x) => x.id),
+            audience: s.audience ?? "MIXED", categoryIds: (s.categories ?? []).map((c) => c.id),
         });
         // Franja vinculada a un complejo: se muestra elegido. Si el complejo ya no está activo,
         // se ofrece igual para no cambiarlo en silencio. Sin complejo: "Otro lugar".
@@ -153,7 +171,10 @@ export default function TrainerAvailabilityPage() {
         const venueId = placeKey && placeKey !== OTHER_PLACE ? placeKey : null;
         save.mutate({
             ...parsed.data, id: form.id, rateGroup: parsed.data.rateGroup ?? null, venueId,
-            localityCode: needsMuni ? muni.localityCode : null
+            localityCode: needsMuni ? muni.localityCode : null,
+            audience: form.audience,
+            // Solo las que se ven (de ese único deporte): con varios deportes no se mandan categorías
+            categoryIds: form.categoryIds.filter((id) => categoryOptions.some((c) => c.id === id)),
         }, {
             onSuccess: () => { modal.onClose(); addToast(form.id ? "Franja actualizada" : "Franja agregada"); },
             onError: (e) => addToast(e.message),
@@ -209,6 +230,9 @@ export default function TrainerAvailabilityPage() {
                                 <div className="flex flex-wrap gap-1">
                                     {s.sports.map((sp) => <Chip key={sp.id} size="sm" variant="flat">{sp.name}</Chip>)}
                                 </div>
+                                <p className="mt-1 text-xs text-default-500">
+                                    {audienceLabel(s.audience)}{(s.categories ?? []).length > 0 ? ` · ${categoriesLabel(s.categories)}` : ""}
+                                </p>
                             </TableCell>
                             <TableCell>
                                 <p>{durationsLabel(s.durations)}</p>
@@ -302,7 +326,14 @@ export default function TrainerAvailabilityPage() {
                         )}
 
                         <CheckboxGroup label="Deportes en esta franja" orientation="horizontal"
-                            value={form.sportIds} onValueChange={(v) => set("sportIds", v)}
+                            value={form.sportIds}
+                            // Al cambiar los deportes se quitan las categorías que ya no corresponden
+                            onValueChange={(v) => setForm((f) => ({
+                                ...f, sportIds: v,
+                                categoryIds: v.length === 1
+                                    ? f.categoryIds.filter((id) => (allCategories ?? []).some((c) => c.id === id && c.sportId === v[0]))
+                                    : [],
+                            }))}
                             isInvalid={!!errors.sportIds} errorMessage={errors.sportIds}>
                             {panel.sports.map((s) => (
                                 <Checkbox key={s.id} value={s.id}>
@@ -310,6 +341,27 @@ export default function TrainerAvailabilityPage() {
                                 </Checkbox>
                             ))}
                         </CheckboxGroup>
+
+                        <RadioGroup label="¿Para quién es la clase?" orientation="horizontal" isRequired
+                            value={form.audience} onValueChange={(v) => set("audience", v as SlotAudience)}
+                            description="Es informativo: lo ven los clientes y pueden filtrar por eso.">
+                            {AUDIENCE_OPTIONS.map((o) => <Radio key={o.key} value={o.key}>{o.label}</Radio>)}
+                        </RadioGroup>
+
+                        {categoryOptions.length > 0 && (
+                            <CheckboxGroup label="Categorías" orientation="horizontal"
+                                value={form.categoryIds} onValueChange={(v) => set("categoryIds", v)}
+                                description="Podés elegir una o varias (opcional).">
+                                {categoryOptions.map((c) => (
+                                    <Checkbox key={c.id} value={c.id}>{c.name}</Checkbox>
+                                ))}
+                            </CheckboxGroup>
+                        )}
+                        {multiWithCategories && (
+                            <p className="text-xs text-default-500">
+                                Las categorías se eligen en franjas de un solo deporte. Para una clase de, por ejemplo, Pádel 7ª, armá una franja solo de Pádel.
+                            </p>
+                        )}
 
                         <div className="grid gap-3 sm:grid-cols-[1fr,200px]">
                             <RadioGroup label="¿Cuánto dura la clase?" orientation="horizontal" size="sm"

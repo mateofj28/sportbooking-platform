@@ -20,7 +20,7 @@ import { VenueProfileModal } from "@/components/shared/venue-profile-modal";
 import { useMyBalance } from "@/hooks/use-wallet";
 import { arHourOf, dayParts, formatDateAr, formatTimeAr } from "@/lib/datetime";
 import { formatPoints } from "@/lib/points";
-import { daysLabel, durationLabel, durationsLabel, slotRangeLabel, studentsLabel, WEEKDAYS } from "@/lib/trainers";
+import { audienceLabel, categoriesLabel, daysLabel, durationLabel, durationsLabel, slotRangeLabel, studentsLabel, WEEKDAYS } from "@/lib/trainers";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
@@ -236,9 +236,14 @@ export default function TrainerProfilePage({ params }: { params: Promise<{ id: s
                                                 {s.maxStudents > 1 ? `Grupal, hasta ${s.maxStudents} alumnos` : "Individual"}
                                             </li>
                                         </ul>
-                                        {s.sports.length > 0 && (
+                                        {(s.sports.length > 0 || s.audience) && (
                                             <div className="flex flex-wrap gap-1 pt-1">
                                                 {s.sports.map((x) => <Chip key={x.id} size="sm" variant="flat">{x.name}</Chip>)}
+                                                {/* Categorías y para quién (migración 102): "Pádel · 7ª, 8ª · Femenino" */}
+                                                {(s.categories ?? []).length > 0 && (
+                                                    <Chip size="sm" variant="flat" color="primary">{categoriesLabel(s.categories)}</Chip>
+                                                )}
+                                                <Chip size="sm" variant="flat" color="secondary">{audienceLabel(s.audience)}</Chip>
                                             </div>
                                         )}
                                     </div>

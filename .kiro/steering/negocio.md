@@ -190,6 +190,17 @@ Relación clave:
   (`/dashboard`) solo tiene Inicio, Disponibilidad, Bloqueos, Mi perfil de entrenador y Ayuda. En la vista de
   cliente reserva canchas con las reglas de cliente, como los administradores. Cambiar de vista no cambia datos.
 
+### Categorías y "¿Para quién es la clase?" (migración 102)
+
+- Cada deporte tiene su **propia lista de categorías** (niveles), que define el admin general en **Deportes → Editar**
+  (`admin_set_sport_categories`). Pádel arranca con **8ª a 1ª** (8ª principiante, 1ª el nivel más alto); los demás
+  deportes se completan caso por caso. Sacar una categoría que usa alguna franja la desactiva (la franja la conserva).
+- En cada franja el entrenador elige **para quién es: Masculino, Femenino o Mixto** (una opción; las franjas viejas
+  quedaron Mixto) y, si la franja es de **un solo deporte** con categorías, **una o varias categorías** (opcional).
+  Con varios deportes no se eligen categorías. La base lo valida (`trainer_save_slot`).
+- Es **informativo**: no impide reservar a nadie. Se ve en el perfil del entrenador ("Pádel · 7ª, 8ª · Femenino") y en
+  Entrenadores se filtra por **Para** (Femenino / Masculino incluyen las mixtas) y **Categoría** (con un deporte elegido).
+
 ### Etapa 2: reservar una clase única
 
 - El cliente busca en **Entrenadores** (`/entrenadores`, menú "Más"): solo perfiles publicados, filtros por deporte,

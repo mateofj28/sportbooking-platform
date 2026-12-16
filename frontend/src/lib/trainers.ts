@@ -10,6 +10,22 @@ import { formatClock } from '@/lib/datetime'
 /** 0 = lunes … 6 = domingo (igual que la base). */
 export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const
 
+/** ¿Para quién es la clase? (migración 102). Informativo: no impide reservar a nadie. */
+export type SlotAudience = 'MALE' | 'FEMALE' | 'MIXED'
+export const AUDIENCE_OPTIONS: { key: SlotAudience; label: string }[] = [
+    { key: 'MALE', label: 'Masculino' },
+    { key: 'FEMALE', label: 'Femenino' },
+    { key: 'MIXED', label: 'Mixto' },
+]
+export function audienceLabel(a: SlotAudience | null | undefined): string {
+    return AUDIENCE_OPTIONS.find((o) => o.key === a)?.label ?? 'Mixto'
+}
+
+/** "8ª, 7ª" (categorías de una franja, en el orden del deporte). */
+export function categoriesLabel(cats: { name: string }[] | null | undefined): string {
+    return (cats ?? []).map((c) => c.name).join(', ')
+}
+
 /** Las franjas van en horas en punto: 00:00 … 23:00. */
 export const HALF_HOURS: string[] = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
 

@@ -2371,6 +2371,42 @@ export type Database = {
           },
         ]
       }
+      sport_categories: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          position: number
+          sport_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          position?: number
+          sport_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          position?: number
+          sport_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sport_categories_sport_id_fkey"
+            columns: ["sport_id"]
+            isOneToOne: false
+            referencedRelation: "sports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sports: {
         Row: {
           billing_type: Database["public"]["Enums"]["billing_type"]
@@ -2774,6 +2810,37 @@ export type Database = {
           },
         ]
       }
+      trainer_slot_categories: {
+        Row: {
+          category_id: string
+          slot_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          slot_id: string
+        }
+        Update: {
+          category_id?: string
+          slot_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainer_slot_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "sport_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainer_slot_categories_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "trainer_slots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trainer_slot_sports: {
         Row: {
           slot_id: string
@@ -2807,6 +2874,7 @@ export type Database = {
       }
       trainer_slots: {
         Row: {
+          audience: string
           commission_percent: number
           created_at: string
           day_of_week: number
@@ -2826,6 +2894,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audience?: string
           commission_percent?: number
           created_at?: string
           day_of_week: number
@@ -2844,6 +2913,7 @@ export type Database = {
           venue_id?: string | null
         }
         Update: {
+          audience?: string
           commission_percent?: number
           created_at?: string
           day_of_week?: number
@@ -3559,6 +3629,10 @@ export type Database = {
       }
       admin_set_slot_commission: {
         Args: { p_percent: number; p_slot: string }
+        Returns: Json
+      }
+      admin_set_sport_categories: {
+        Args: { p_names: string[]; p_sport: string }
         Returns: Json
       }
       admin_set_trainer_profile: {
@@ -4346,6 +4420,8 @@ export type Database = {
       }
       search_trainers: {
         Args: {
+          p_audience?: string
+          p_category?: string
           p_dow?: number
           p_locality?: string
           p_page?: number
@@ -4411,6 +4487,8 @@ export type Database = {
       }
       trainer_save_slot: {
         Args: {
+          p_audience?: string
+          p_category_ids?: string[]
           p_day: number
           p_durations: number[]
           p_end: string

@@ -10,6 +10,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { callRpc, invokeFunction } from '@/lib/supabase-helpers'
 import { useAuthStore } from '@/stores/auth-store'
+import type { SlotAudience } from '@/lib/trainers'
 
 const CLASSES_KEY = ['classes'] as const
 
@@ -51,6 +52,9 @@ export interface PublicSlot {
     durations: number[]
     maxStudents: number
     sports: { id: string; name: string }[]
+    /** Para quién es la clase y categorías (migración 102). Informativo. */
+    audience?: SlotAudience
+    categories?: { id: string; name: string }[]
 }
 
 export interface PublicTrainer {
@@ -188,6 +192,10 @@ export interface TrainerSearch {
     dayOfWeek: number | null
     /** Municipio (código de ar_localities, ej. "mun-620091"): entrenadores con franjas en complejos de ahí (migración 100). */
     localityCode: string | null
+    /** Para quién (migración 102): FEMALE / MALE incluyen las mixtas; MIXED, solo las mixtas. */
+    audience: SlotAudience | null
+    /** Categoría del deporte elegido (ej. 7ª de Pádel). */
+    categoryId: string | null
 }
 
 export function useSearchTrainers(f: TrainerSearch, page: number, size = 12) {
@@ -196,7 +204,8 @@ export function useSearchTrainers(f: TrainerSearch, page: number, size = 12) {
         placeholderData: keepPreviousData,
         staleTime: 30_000,
         queryFn: () => rpc<Paged<TrainerCard>>('search_trainers', {
-            p_sport: f.sportId, p_dow: f.dayOfWeek, p_locality: f.localityCode, p_page: page, p_size: size,
+            p_sport: f.sportId, p_dow: f.dayOfWeek, p_locality: f.localityCode,
+            p_audience: f.audience, p_category: f.categoryId, p_page: page, p_size: size,
         }),
     })
 }

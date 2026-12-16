@@ -168,6 +168,14 @@ Iniciá sesión como **ENT-A**.
   los municipios con complejos; también se puede buscar cualquier otro).
   - **Esperado:** aparece ENT-A, con los días y el precio "Desde" de las franjas de ese municipio. Un entrenador cuyas
     franjas tienen el lugar escrito a mano aparece en el municipio que eligió al guardarlas.
+- [ ] 5.4.2 Como **ADMIN**, en **Deportes → Editar Pádel**, mirá "Categorías".
+  - **Esperado:** están 8ª a 1ª. Agregá "Inicial", guardá y la columna Clases dice "Sí · 9 categorías". Dos iguales: "Hay categorías repetidas".
+- [ ] 5.4.3 Como **ENT-A**, editá una franja **solo de Pádel**: elegí **Femenino** y las categorías **8ª y 7ª**. Guardá.
+  - **Esperado:** la tabla muestra "Femenino · 8ª, 7ª". Si tildás también otro deporte, las categorías desaparecen y
+    avisa que se eligen en franjas de un solo deporte.
+- [ ] 5.4.4 Como **CLI-1**, abrí el perfil de ENT-A y después Entrenadores con **Deporte Pádel**, **Para: Femenino**, **Categoría 7ª**.
+  - **Esperado:** el horario muestra los chips "Pádel", "8ª, 7ª" y "Femenino". El filtro encuentra a ENT-A; con
+    **Para: Masculino** + 7ª, no. Es informativo: CLI-1 puede reservar igual.
 - [ ] 5.4.1 Como **ENT-A**, en Disponibilidad, creá una franja con **"Otro lugar"**: escribí el lugar y no elijas municipio.
   - **Esperado:** no deja guardar: "Elegí el municipio donde das la clase". Elegí Provincia + Municipio y guardá: la
     tabla muestra el municipio debajo del lugar. Una franja vieja sin municipio dice "Sin municipio: editala…".

@@ -13,11 +13,11 @@ import { provinceName } from "@/lib/ar-provinces";
 import { useToastStore } from "@/stores/toast-store";
 import { Credits } from "@/components/trainer/credits";
 import { useSearchTrainers, type TrainerSearch } from "@/hooks/use-classes";
-import { useSports } from "@/hooks/use-sports";
-import { daysLabel, studentsLabel, WEEKDAYS } from "@/lib/trainers";
+import { useSportCategories, useSports } from "@/hooks/use-sports";
+import { AUDIENCE_OPTIONS, daysLabel, studentsLabel, WEEKDAYS, type SlotAudience } from "@/lib/trainers";
 
 const PAGE_SIZE = 12;
-const EMPTY: TrainerSearch = { sportId: null, dayOfWeek: null, localityCode: null };
+const EMPTY: TrainerSearch = { sportId: null, dayOfWeek: null, localityCode: null, audience: null, categoryId: null };
 
 export default function TrainersPage() {
     const [filters, setFilters] = useState<TrainerSearch>(EMPTY);
@@ -25,6 +25,9 @@ export default function TrainersPage() {
     const { data, isLoading, isFetching } = useSearchTrainers(filters, page, PAGE_SIZE);
     const { data: sports } = useSports();
     const classSports = (sports ?? []).filter((s) => s.classesEnabled);
+    // Categorías del deporte elegido (migración 102): el filtro aparece solo si ese deporte tiene
+    const { data: categories } = useSportCategories();
+    const sportCategories = (categories ?? []).filter((c) => c.sportId === filters.sportId);
 
     const set = (patch: Partial<TrainerSearch>) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
     // Municipio elegido ("¿Dónde querés entrenar?"), con el nombre para mostrarlo
@@ -43,7 +46,7 @@ export default function TrainersPage() {
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Filtros">
                     <Select label="Deporte" size="sm" variant="bordered" disallowEmptySelection
                         selectedKeys={[filters.sportId ?? "ALL"]}
-                        onSelectionChange={(k: any) => { const v = String(Array.from(k)[0]); set({ sportId: v === "ALL" ? null : v }); }}>
+                        onSelectionChange={(k: any) => { const v = String(Array.from(k)[0]); set({ sportId: v === "ALL" ? null : v, categoryId: null }); }}>
                         {[{ id: "ALL", name: "Todos los deportes" }, ...classSports].map((s) => <SelectItem key={s.id}>{s.name}</SelectItem>)}
                     </Select>
                     <Select label="Día" size="sm" variant="bordered" disallowEmptySelection
@@ -53,6 +56,19 @@ export default function TrainersPage() {
                             .map((d) => <SelectItem key={d.key}>{d.label}</SelectItem>)}
                     </Select>
                     <PlaceFilter place={place} onChange={choosePlace} />
+                    <Select label="Para" size="sm" variant="bordered" disallowEmptySelection
+                        selectedKeys={[filters.audience ?? "ALL"]}
+                        onSelectionChange={(k: any) => { const v = String(Array.from(k)[0]); set({ audience: v === "ALL" ? null : v as SlotAudience }); }}
+                        description={filters.audience && filters.audience !== "MIXED" ? "Incluye las clases mixtas" : undefined}>
+                        {[{ key: "ALL", label: "Todos" }, ...AUDIENCE_OPTIONS].map((o) => <SelectItem key={o.key}>{o.label}</SelectItem>)}
+                    </Select>
+                    {sportCategories.length > 0 && (
+                        <Select label="Categoría" size="sm" variant="bordered" disallowEmptySelection
+                            selectedKeys={[filters.categoryId ?? "ALL"]}
+                            onSelectionChange={(k: any) => { const v = String(Array.from(k)[0]); set({ categoryId: v === "ALL" ? null : v }); }}>
+                            {[{ id: "ALL", name: "Todas las categorías" }, ...sportCategories].map((c) => <SelectItem key={c.id}>{c.name}</SelectItem>)}
+                        </Select>
+                    )}
                 </div>
                 {hasFilters && (
                     <Button size="sm" variant="light" className="mt-2" onPress={() => { setFilters(EMPTY); setPlace(null); setPage(1); }}>

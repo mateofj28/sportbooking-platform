@@ -10,6 +10,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { callRpc, invokeFunction } from '@/lib/supabase-helpers'
 import { useAuthStore } from '@/stores/auth-store'
+import type { SlotAudience } from '@/lib/trainers'
 
 const TRAINER_KEY = ['trainer'] as const
 
@@ -47,6 +48,10 @@ export interface TrainerSlot {
     maxStudents: number
     isActive: boolean
     sports: TrainerSport[]
+    /** Para quién es la clase (migración 102). Informativo. */
+    audience?: SlotAudience
+    /** Categorías del deporte de la franja (ej. 8ª, 7ª); vacío si no tiene. */
+    categories?: { id: string; name: string }[]
 }
 
 export interface TrainerBlock {
@@ -136,6 +141,9 @@ export interface SlotInput {
     durations: number[]
     maxStudents: number
     sportIds: string[]
+    audience: SlotAudience
+    /** Solo en franjas de un deporte, y de ese deporte (migración 102). */
+    categoryIds: string[]
 }
 
 export function useSaveTrainerSlot() {
@@ -144,6 +152,7 @@ export function useSaveTrainerSlot() {
         p_rate_individual: v.rateIndividual, p_rate_group: v.rateGroup, p_sport_ids: v.sportIds,
         p_durations: v.durations, p_max_students: v.maxStudents, p_venue_id: v.venueId,
         p_locality_code: v.venueId ? null : v.localityCode,
+        p_audience: v.audience, p_category_ids: v.categoryIds,
     }))
 }
 

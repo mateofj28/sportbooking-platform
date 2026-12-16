@@ -10,7 +10,7 @@ import { DataTable } from "@/components/shared/data-table";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { camelize } from "@/lib/supabase-helpers";
-import { useSports } from "@/hooks/use-sports";
+import { useSportCategories, useSports } from "@/hooks/use-sports";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { useToastStore } from "@/stores/toast-store";
 import { PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
@@ -27,6 +27,10 @@ export default function AdminSportsPage() {
     // Clases con entrenadores (spec entrenadores, Req. 1)
     // Solo se decide si el deporte admite clases: la duración y el cupo los define cada entrenador en sus franjas
     const [classForm, setClassForm] = useState({ enabled: false });
+    // Categorías del deporte (migración 102), en orden: ej. Pádel 8ª a 1ª. Se guardan junto con el deporte.
+    const { data: allCategories } = useSportCategories();
+    const [catNames, setCatNames] = useState<string[]>([]);
+    const [catError, setCatError] = useState<string | null>(null);
     const [deleteId, setDeleteId] = useState<string | null>(null);
 
     const { data: sports, isLoading } = useSports(false);
@@ -62,6 +66,10 @@ export default function AdminSportsPage() {
                 classes_enabled: data.classesEnabled,
             }).eq("id", id);
             if (error) throw toAppError(error);
+            // Categorías: la lista completa reemplaza a la anterior (las que usa una franja se desactivan, no se borran)
+            const { error: catErr } = await (supabase.rpc as any)("admin_set_sport_categories", { p_sport: id, p_names: data.categories });
+            if (catErr) throw toAppError(catErr);
+            void queryClient.invalidateQueries({ queryKey: ["sports", "categories"] });
         },
         onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["sports"] }); onEditClose(); addToast("Deporte actualizado"); },
         onError: (e: Error) => addToast(e.message, "error"),
@@ -70,6 +78,8 @@ export default function AdminSportsPage() {
     const handleEdit = (sport: Sport) => {
         setEditForm({ id: sport.id, name: sport.name, description: sport.description || "", maxPlayers: sport.maxPlayers != null ? String(sport.maxPlayers) : "", billingType: sport.billingType || "PER_SESSION" });
         setClassForm({ enabled: !!sport.classesEnabled });
+        setCatNames((allCategories ?? []).filter((c) => c.sportId === sport.id).map((c) => c.name));
+        setCatError(null);
         onEditOpen();
     };
 
@@ -115,7 +125,9 @@ export default function AdminSportsPage() {
                             </TableCell>
                             <TableCell>
                                 {sport.classesEnabled ? (
-                                    <span className="text-sm text-default-600">Sí</span>
+                                    <span className="text-sm text-default-600">
+                                        Sí{(() => { const n = (allCategories ?? []).filter((c) => c.sportId === sport.id).length; return n > 0 ? ` · ${n} ${n === 1 ? "categoría" : "categorías"}` : ""; })()}
+                                    </span>
                                 ) : (
                                     <span className="text-sm text-default-400">No</span>
                                 )}
@@ -185,16 +197,47 @@ export default function AdminSportsPage() {
                                 entran lo define cada entrenador en las franjas de su panel.
                             </p>
                         </div>
+
+                        <Divider />
+                        <div className="space-y-2" role="group" aria-label="Categorías del deporte">
+                            <p className="text-sm font-medium">Categorías</p>
+                            <p className="text-xs text-default-500">
+                                Niveles del deporte, del más bajo al más alto (ej. Pádel: 8ª, 7ª … 1ª). El entrenador elige una o varias en cada franja
+                                de este deporte. Si no tiene, dejalo vacío.
+                            </p>
+                            {catNames.length === 0 && <p className="text-xs text-default-400">Sin categorías.</p>}
+                            {catNames.map((n, i) => (
+                                <div key={i} className="flex items-center gap-2">
+                                    <Input size="sm" variant="bordered" aria-label={`Categoría ${i + 1}`} placeholder={`Categoría ${i + 1}`}
+                                        maxLength={40} value={n} onValueChange={(v) => { setCatNames(catNames.map((x, j) => (j === i ? v : x))); setCatError(null); }} />
+                                    <Button size="sm" isIconOnly variant="light" color="danger" aria-label={`Quitar ${n || "categoría"}`}
+                                        onPress={() => setCatNames(catNames.filter((_, j) => j !== i))}>
+                                        <TrashIcon className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                            <Button size="sm" variant="flat" startContent={<PlusIcon className="h-4 w-4" />} isDisabled={catNames.length >= 20}
+                                onPress={() => setCatNames([...catNames, ""])}>
+                                Agregar categoría
+                            </Button>
+                            {catError && <p role="alert" className="text-xs text-danger">{catError}</p>}
+                        </div>
                     </ModalBody>
                     <ModalFooter>
                         <Button variant="light" onPress={onEditClose}>Cancelar</Button>
                         <Button
                             color="primary"
-                            onPress={() => editMutation.mutate({
-                                id: editForm.id,
-                                ...buildPayload(editForm),
-                                classesEnabled: classForm.enabled,
-                            })}
+                            onPress={() => {
+                                // Categorías: sin vacías ni repetidas (lo mismo valida la base)
+                                const names = catNames.map((n) => n.trim()).filter(Boolean);
+                                if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) { setCatError("Hay categorías repetidas"); return; }
+                                editMutation.mutate({
+                                    id: editForm.id,
+                                    ...buildPayload(editForm),
+                                    classesEnabled: classForm.enabled,
+                                    categories: names,
+                                });
+                            }}
                             isLoading={editMutation.isPending}
                         >
                             Guardar

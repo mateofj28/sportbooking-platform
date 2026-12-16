@@ -1483,6 +1483,46 @@ export type Database = {
           },
         ]
       }
+      school_enrollment_stints: {
+        Row: {
+          division_id: string
+          ends_on: string | null
+          enrollment_id: string
+          id: string
+          starts_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          division_id: string
+          ends_on?: string | null
+          enrollment_id: string
+          id?: string
+          starts_on: string
+        }
+        Update: {
+          division_id?: string
+          ends_on?: string | null
+          enrollment_id?: string
+          id?: string
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_enrollment_stints_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "school_divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_enrollment_stints_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "school_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_enrollments: {
         Row: {
           answers: NonNullable<Json>
@@ -4115,6 +4155,10 @@ export type Database = {
         Args: { p_school: string; p_url: string }
         Returns: boolean
       }
+      school_in_roster: {
+        Args: { p_date: string; p_division: string; p_enrollment: string }
+        Returns: boolean
+      }
       school_invite_member: {
         Args: {
           p_dni: string
@@ -4162,6 +4206,10 @@ export type Database = {
           p_detail: string
           p_enrollment: string
         }
+        Returns: number
+      }
+      school_roster_count: {
+        Args: { p_date: string; p_division: string }
         Returns: number
       }
       school_save_activity: {
@@ -4289,8 +4337,7 @@ export type Database = {
       search_trainers: {
         Args: {
           p_dow?: number
-          p_max?: number
-          p_min?: number
+          p_locality?: string
           p_page?: number
           p_size?: number
           p_sport?: string

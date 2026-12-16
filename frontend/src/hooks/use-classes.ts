@@ -186,8 +186,8 @@ export interface Paged<T> {
 export interface TrainerSearch {
     sportId: string | null
     dayOfWeek: number | null
-    minPrice: number | null
-    maxPrice: number | null
+    /** Municipio (código de ar_localities, ej. "mun-620091"): entrenadores con franjas en complejos de ahí (migración 100). */
+    localityCode: string | null
 }
 
 export function useSearchTrainers(f: TrainerSearch, page: number, size = 12) {
@@ -196,7 +196,7 @@ export function useSearchTrainers(f: TrainerSearch, page: number, size = 12) {
         placeholderData: keepPreviousData,
         staleTime: 30_000,
         queryFn: () => rpc<Paged<TrainerCard>>('search_trainers', {
-            p_sport: f.sportId, p_dow: f.dayOfWeek, p_min: f.minPrice, p_max: f.maxPrice, p_page: page, p_size: size,
+            p_sport: f.sportId, p_dow: f.dayOfWeek, p_locality: f.localityCode, p_page: page, p_size: size,
         }),
     })
 }

@@ -26,13 +26,21 @@ interface LocationChooserModalProps {
     noneSelected?: boolean;
     /** Municipio actual, para marcarla. */
     currentCode?: string | null;
+    /** Título (por defecto "¿Dónde querés jugar?"). */
+    title?: string;
+    /** Textos de la opción "sin municipio" (por defecto, los de las promociones). */
+    noneLabel?: string;
+    noneHint?: string;
 }
 
 /**
  * "¿Dónde querés jugar?": buscador de municipio + "Buscar cerca de mí".
  * Sin texto sugiere los municipios donde hay complejos.
  */
-export function LocationChooserModal({ isOpen, onClose, onChoose, onLocateMe, onChooseNone, noneSelected, currentCode }: LocationChooserModalProps) {
+export function LocationChooserModal({
+    isOpen, onClose, onChoose, onLocateMe, onChooseNone, noneSelected, currentCode,
+    title = "¿Dónde querés jugar?", noneLabel = "Sin municipio", noneHint = "Ver solo las promociones nacionales",
+}: LocationChooserModalProps) {
     const { data: index, isLoading } = useLocalityIndex();
     const { data: venues } = useVenues();
     const [text, setText] = useState("");
@@ -77,7 +85,7 @@ export function LocationChooserModal({ isOpen, onClose, onChoose, onLocateMe, on
     return (
         <Modal isOpen={isOpen} onClose={close} size="md" scrollBehavior="inside" placement="center">
             <ModalContent>
-                <ModalHeader className="text-lg font-bold">¿Dónde querés jugar?</ModalHeader>
+                <ModalHeader className="text-lg font-bold">{title}</ModalHeader>
                 <ModalBody className="gap-1 pb-6">
                     <Input
                         autoFocus
@@ -112,8 +120,8 @@ export function LocationChooserModal({ isOpen, onClose, onChoose, onLocateMe, on
                         >
                             <GlobeAltIcon className="h-4 w-4 flex-shrink-0 text-default-400" aria-hidden="true" />
                             <span className="min-w-0 flex-1 text-sm">
-                                <span className="block text-foreground">Sin municipio</span>
-                                <span className="block text-xs text-default-400">Ver solo las promociones nacionales</span>
+                                <span className="block text-foreground">{noneLabel}</span>
+                                <span className="block text-xs text-default-400">{noneHint}</span>
                             </span>
                             {noneSelected && <CheckIcon className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />}
                         </button>

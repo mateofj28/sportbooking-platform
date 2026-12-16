@@ -5,16 +5,19 @@ import { Avatar, Button, Card, CardBody, Chip, Pagination, Spinner } from "@hero
 import { Select, SelectItem } from "@heroui/select";
 import Link from "next/link";
 import { useState } from "react";
-import { AcademicCapIcon, CalendarDaysIcon, ChevronRightIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
-import { PointsInput } from "@/components/shared/points-input";
+import { LocationChooserModal } from "@/components/shared/location-chooser-modal";
+import { locateLocality, type LocalityInfo } from "@/lib/geo/locality-locator";
+import { provinceName } from "@/lib/ar-provinces";
+import { useToastStore } from "@/stores/toast-store";
 import { Credits } from "@/components/trainer/credits";
 import { useSearchTrainers, type TrainerSearch } from "@/hooks/use-classes";
 import { useSports } from "@/hooks/use-sports";
 import { daysLabel, studentsLabel, WEEKDAYS } from "@/lib/trainers";
 
 const PAGE_SIZE = 12;
-const EMPTY: TrainerSearch = { sportId: null, dayOfWeek: null, minPrice: null, maxPrice: null };
+const EMPTY: TrainerSearch = { sportId: null, dayOfWeek: null, localityCode: null };
 
 export default function TrainersPage() {
     const [filters, setFilters] = useState<TrainerSearch>(EMPTY);
@@ -24,8 +27,9 @@ export default function TrainersPage() {
     const classSports = (sports ?? []).filter((s) => s.classesEnabled);
 
     const set = (patch: Partial<TrainerSearch>) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
-    const rangeError = filters.minPrice != null && filters.maxPrice != null && filters.minPrice > filters.maxPrice
-        ? "El mínimo no puede ser mayor que el máximo" : undefined;
+    // Municipio elegido ("¿Dónde querés entrenar?"), con el nombre para mostrarlo
+    const [place, setPlace] = useState<LocalityInfo | null>(null);
+    const choosePlace = (l: LocalityInfo | null) => { setPlace(l); set({ localityCode: l?.code ?? null }); };
     const hasFilters = JSON.stringify(filters) !== JSON.stringify(EMPTY);
     const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
 
@@ -36,7 +40,7 @@ export default function TrainersPage() {
                 <h1 className="text-3xl font-bold">Entrenadores</h1>
                 <p className="mt-2 text-default-500">Reservá una clase con un entrenador y pagala con tus créditos.</p>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Filtros">
+                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Filtros">
                     <Select label="Deporte" size="sm" variant="bordered" disallowEmptySelection
                         selectedKeys={[filters.sportId ?? "ALL"]}
                         onSelectionChange={(k: any) => { const v = String(Array.from(k)[0]); set({ sportId: v === "ALL" ? null : v }); }}>
@@ -48,12 +52,10 @@ export default function TrainersPage() {
                         {[{ key: "ALL", label: "Todos los días" }, ...WEEKDAYS.map((d, i) => ({ key: String(i), label: d }))]
                             .map((d) => <SelectItem key={d.key}>{d.label}</SelectItem>)}
                     </Select>
-                    <PointsInput label="Precio por hora desde" size="sm" value={filters.minPrice} onChange={(v) => set({ minPrice: v })} />
-                    <PointsInput label="Precio por hora hasta" size="sm" value={filters.maxPrice} onChange={(v) => set({ maxPrice: v })}
-                        isInvalid={!!rangeError} errorMessage={rangeError} />
+                    <PlaceFilter place={place} onChange={choosePlace} />
                 </div>
                 {hasFilters && (
-                    <Button size="sm" variant="light" className="mt-2" onPress={() => { setFilters(EMPTY); setPage(1); }}>
+                    <Button size="sm" variant="light" className="mt-2" onPress={() => { setFilters(EMPTY); setPlace(null); setPage(1); }}>
                         Quitar filtros
                     </Button>
                 )}
@@ -65,7 +67,8 @@ export default function TrainersPage() {
                         <div className="py-12 text-center">
                             <AcademicCapIcon className="mx-auto h-12 w-12 text-default-300" />
                             <p className="mt-4 text-lg text-default-500">
-                                {hasFilters ? "No hay entrenadores con esos filtros" : "Todavía no hay entrenadores disponibles"}
+                                    {place ? `No hay entrenadores con clases en complejos de ${place.name}${filters.sportId || filters.dayOfWeek != null ? " con esos filtros" : ""}`
+                                        : hasFilters ? "No hay entrenadores con esos filtros" : "Todavía no hay entrenadores disponibles"}
                             </p>
                         </div>
                     ) : (
@@ -131,5 +134,73 @@ export default function TrainersPage() {
                 )}
             </main>
         </div>
+    );
+}
+
+/**
+ * "¿Dónde querés entrenar?": municipio donde están las franjas (complejos registrados).
+ * Sugiere los municipios con complejos, busca cualquier otro y ofrece "Buscar cerca de mí" (GPS:
+ * las coordenadas se convierten a municipio en el dispositivo y no se envían). No cambia el
+ * municipio de las promociones de Inicio: es solo este filtro.
+ */
+function PlaceFilter({ place, onChange }: { place: LocalityInfo | null; onChange: (l: LocalityInfo | null) => void }) {
+    const addToast = useToastStore((s) => s.addToast);
+    const [open, setOpen] = useState(false);
+    const [locating, setLocating] = useState(false);
+    const hasGps = typeof navigator !== "undefined" && "geolocation" in navigator;
+
+    const locateMe = () => {
+        setOpen(false);
+        setLocating(true);
+        navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+                try {
+                    const found = await locateLocality(pos.coords.latitude, pos.coords.longitude);
+                    if (found.locality) onChange(found.locality);
+                    else addToast(found.abroad
+                        ? "Estás fuera de Argentina: elegí el municipio a mano"
+                        : "No estás dentro de un municipio: elegí el municipio a mano");
+                } catch {
+                    addToast("No pudimos procesar tu ubicación. Elegí el municipio a mano.");
+                } finally {
+                    setLocating(false);
+                }
+            },
+            (err) => {
+                setLocating(false);
+                addToast(err.code === 1
+                    ? "La ubicación está bloqueada para este sitio. Elegí el municipio a mano."
+                    : "No pudimos obtener tu ubicación. Elegí el municipio a mano.");
+            },
+            { enableHighAccuracy: true, timeout: 20_000, maximumAge: 5 * 60 * 1000 },
+        );
+    };
+
+    return (
+        <>
+            <button type="button" onClick={() => setOpen(true)} disabled={locating} aria-haspopup="dialog"
+                className="flex h-12 w-full items-center gap-2 rounded-medium border-2 border-default-200 px-3 text-left transition-colors hover:border-default-400 disabled:opacity-70">
+                <MapPinIcon className="h-4 w-4 shrink-0 text-default-400" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                    <span className="block text-tiny text-default-500">¿Dónde querés entrenar?</span>
+                    <span className="block truncate text-small text-foreground">
+                        {locating ? "Buscando tu ubicación…" : place ? `${place.name}, ${provinceName(place.province)}` : "Todos los lugares"}
+                    </span>
+                </span>
+                <ChevronDownIcon className="h-4 w-4 shrink-0 text-default-400" aria-hidden="true" />
+            </button>
+            <LocationChooserModal
+                isOpen={open}
+                onClose={() => setOpen(false)}
+                title="¿Dónde querés entrenar?"
+                onChoose={(l) => onChange(l)}
+                onLocateMe={hasGps ? locateMe : undefined}
+                onChooseNone={() => onChange(null)}
+                noneSelected={!place}
+                noneLabel="Todos los lugares"
+                noneHint="Entrenadores de cualquier municipio"
+                currentCode={place?.code ?? null}
+            />
+        </>
     );
 }

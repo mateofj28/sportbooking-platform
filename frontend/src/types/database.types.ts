@@ -2814,6 +2814,7 @@ export type Database = {
           end_time: string
           id: string
           is_active: boolean
+          locality_code: string | null
           location: string
           max_students: number
           rate_group: number | null
@@ -2832,6 +2833,7 @@ export type Database = {
           end_time: string
           id?: string
           is_active?: boolean
+          locality_code?: string | null
           location: string
           max_students?: number
           rate_group?: number | null
@@ -2849,6 +2851,7 @@ export type Database = {
           end_time?: string
           id?: string
           is_active?: boolean
+          locality_code?: string | null
           location?: string
           max_students?: number
           rate_group?: number | null
@@ -2859,6 +2862,13 @@ export type Database = {
           venue_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "trainer_slots_locality_code_fkey"
+            columns: ["locality_code"]
+            isOneToOne: false
+            referencedRelation: "ar_localities"
+            referencedColumns: ["code"]
+          },
           {
             foreignKeyName: "trainer_slots_trainer_id_fkey"
             columns: ["trainer_id"]
@@ -4405,6 +4415,7 @@ export type Database = {
           p_durations: number[]
           p_end: string
           p_id: string
+          p_locality_code?: string
           p_location: string
           p_max_students: number
           p_rate_group: number

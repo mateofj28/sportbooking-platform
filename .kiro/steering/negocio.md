@@ -194,8 +194,9 @@ Relación clave:
 
 - El cliente busca en **Entrenadores** (`/entrenadores`, menú "Más"): solo perfiles publicados, filtros por deporte,
   día y **"¿Dónde querés entrenar?"** (municipio), resueltos y paginados en la base (`search_trainers`, migración 100;
-  ya no hay filtro de precio). El municipio sale del **complejo** de cada franja (`venues.locality_code`): las franjas
-  con un lugar escrito a mano no entran en el filtro. Se elige de la lista (sugiere los municipios con complejos y
+  ya no hay filtro de precio). El municipio de cada franja es el de su **complejo** (`venues.locality_code`) o, si
+  el lugar está escrito a mano, el que eligió el entrenador (`trainer_slots.locality_code`, obligatorio al guardar
+  una franja sin complejo, migración 101). Las franjas viejas sin municipio no entran en el filtro hasta editarlas. Se elige de la lista (sugiere los municipios con complejos y
   busca cualquiera) o con "Buscar cerca de mí" (GPS, en el dispositivo). No cambia el municipio de las promociones.
 - Horarios (`trainer_availability` / `class_options`): inicio en pasos de 1 h dentro de una franja que da ese
   deporte (incluye la parte después de medianoche de la franja del día anterior); la clase entera entra en la

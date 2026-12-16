@@ -167,7 +167,10 @@ Iniciá sesión como **ENT-A**.
 - [ ] 5.4 Tocá **"¿Dónde querés entrenar?"** y elegí el municipio del complejo de una franja de ENT-A (la lista sugiere
   los municipios con complejos; también se puede buscar cualquier otro).
   - **Esperado:** aparece ENT-A, con los días y el precio "Desde" de las franjas de ese municipio. Un entrenador cuyas
-    franjas tienen el lugar escrito a mano (sin complejo) no aparece al filtrar por municipio.
+    franjas tienen el lugar escrito a mano aparece en el municipio que eligió al guardarlas.
+- [ ] 5.4.1 Como **ENT-A**, en Disponibilidad, creá una franja con **"Otro lugar"**: escribí el lugar y no elijas municipio.
+  - **Esperado:** no deja guardar: "Elegí el municipio donde das la clase". Elegí Provincia + Municipio y guardá: la
+    tabla muestra el municipio debajo del lugar. Una franja vieja sin municipio dice "Sin municipio: editala…".
 - [ ] 5.5 Elegí un municipio sin complejos (buscalo por nombre) y después **"Buscar cerca de mí"**.
   - **Esperado:** sin complejos: "No hay entrenadores con clases en complejos de …". Cerca de mí: pide permiso de
     ubicación y elige tu municipio; sin permiso, avisa que elijas a mano. "Todos los lugares" o "Quitar filtros" lo

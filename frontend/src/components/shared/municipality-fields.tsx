@@ -17,13 +17,15 @@ interface MunicipalityFieldsProps {
     onChange: (value: MunicipalityValue) => void;
     isRequired?: boolean;
     errorMessage?: string;
+    /** Nombre del grupo para lectores de pantalla (por defecto "Ubicación del complejo"). */
+    groupLabel?: string;
 }
 
 /**
  * Provincia + Municipio, del mismo catálogo que usan la publicidad y "¿Dónde querés jugar?"
  * (public/geo/ar-localities-index.json). Elegir otra provincia limpia el municipio.
  */
-export function MunicipalityFields({ value, onChange, isRequired, errorMessage }: MunicipalityFieldsProps) {
+export function MunicipalityFields({ value, onChange, isRequired, errorMessage, groupLabel = "Ubicación del complejo" }: MunicipalityFieldsProps) {
     const { data: index, isLoading } = useLocalityIndex();
 
     const municipalities = useMemo(() => {
@@ -34,7 +36,7 @@ export function MunicipalityFields({ value, onChange, isRequired, errorMessage }
     }, [index, value.provinceCode]);
 
     return (
-        <div className="grid gap-4 sm:grid-cols-2" role="group" aria-label="Ubicación del complejo">
+        <div className="grid gap-4 sm:grid-cols-2" role="group" aria-label={groupLabel}>
             <Select
                 label="Provincia"
                 placeholder="Elegí la provincia"

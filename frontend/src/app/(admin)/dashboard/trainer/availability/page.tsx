@@ -22,6 +22,8 @@ import { formatClock } from "@/lib/datetime";
 import { useToastStore } from "@/stores/toast-store";
 import { useVenues } from "@/hooks/use-venues";
 import type { Venue } from "@/types";
+import { MunicipalityFields, type MunicipalityValue } from "@/components/shared/municipality-fields";
+import { useLocalityIndex } from "@/components/shared/locality-picker";
 
 interface SlotForm {
     id: string | null;
@@ -64,6 +66,10 @@ export default function TrainerAvailabilityPage() {
     const [placeKey, setPlaceKey] = useState<string | null>(null);
     // Complejo vinculado a la franja que se edita pero que ya no está activo (no aparece en la lista)
     const [keptVenue, setKeptVenue] = useState<{ id: string; label: string } | null>(null);
+    // Municipio de "Otro lugar" (migración 101): así la franja entra en "¿Dónde querés entrenar?"
+    const { data: localities } = useLocalityIndex();
+    const [muni, setMuni] = useState<MunicipalityValue>({ provinceCode: "", localityCode: "" });
+    const [muniError, setMuniError] = useState<string | null>(null);
     const placeOptions = useMemo(() => [
         { key: OTHER_PLACE, label: "Otro lugar (escribirlo)", detail: "" },
         ...(keptVenue ? [{ key: keptVenue.id, label: keptVenue.label, detail: "Complejo no disponible para franjas nuevas" }] : []),
@@ -98,6 +104,8 @@ export default function TrainerAvailabilityPage() {
         setEditing(null);
         setPlaceKey(null);
         setKeptVenue(null);
+        setMuni({ provinceCode: "", localityCode: "" });
+        setMuniError(null);
         setForm({ ...EMPTY, sportIds: panel.sports.length === 1 ? [panel.sports[0].id] : [] });
         setErrors({});
         modal.onOpen();
@@ -113,6 +121,10 @@ export default function TrainerAvailabilityPage() {
         // se ofrece igual para no cambiarlo en silencio. Sin complejo: "Otro lugar".
         setKeptVenue(s.venueId && !venues.some((v) => v.id === s.venueId) ? { id: s.venueId, label: s.location } : null);
         setPlaceKey(s.venueId ?? OTHER_PLACE);
+        // Municipio guardado (franjas viejas pueden no tenerlo: hay que elegirlo para guardar)
+        const loc = s.localityCode ? localities?.get(s.localityCode) : undefined;
+        setMuni({ provinceCode: loc?.province ?? "", localityCode: loc?.code ?? "" });
+        setMuniError(null);
         setErrors({});
         modal.onOpen();
     };
@@ -126,15 +138,23 @@ export default function TrainerAvailabilityPage() {
             maxStudents: form.maxStudents.trim() === "" ? NaN : Number(form.maxStudents),
             rateGroup: needsGroup ? form.rateGroup : null,
         });
+        // "Otro lugar" pide el municipio (lo exige la base, migración 101)
+        const needsMuni = placeKey === OTHER_PLACE;
+        const muniMissing = needsMuni && !muni.localityCode ? "Elegí el municipio donde das la clase" : null;
+        setMuniError(muniMissing);
         if (!parsed.success) {
             const e: Record<string, string> = {};
             for (const i of parsed.error.issues) e[String(i.path[0])] ??= i.message;
             setErrors(e);
             return;
         }
+        if (muniMissing) return;
         setErrors({});
         const venueId = placeKey && placeKey !== OTHER_PLACE ? placeKey : null;
-        save.mutate({ ...parsed.data, id: form.id, rateGroup: parsed.data.rateGroup ?? null, venueId }, {
+        save.mutate({
+            ...parsed.data, id: form.id, rateGroup: parsed.data.rateGroup ?? null, venueId,
+            localityCode: needsMuni ? muni.localityCode : null
+        }, {
             onSuccess: () => { modal.onClose(); addToast(form.id ? "Franja actualizada" : "Franja agregada"); },
             onError: (e) => addToast(e.message),
         });
@@ -179,7 +199,12 @@ export default function TrainerAvailabilityPage() {
                         <TableRow key={s.id}>
                             <TableCell className="font-medium">{WEEKDAYS[s.dayOfWeek]}</TableCell>
                             <TableCell>{slotRangeLabel(s)} <span className="text-xs text-default-400">({durationLabel(slotMinutes(s))})</span></TableCell>
-                            <TableCell className="max-w-[220px] truncate" title={s.location}>{s.location}</TableCell>
+                            <TableCell className="max-w-[220px]">
+                                <p className="truncate" title={s.location}>{s.location}</p>
+                                {!s.venueId && (s.localityCode
+                                    ? <p className="truncate text-xs text-default-500">{localities?.get(s.localityCode)?.name ?? ""}</p>
+                                    : <p className="text-xs text-warning">Sin municipio: editala para que te encuentren por lugar</p>)}
+                            </TableCell>
                             <TableCell>
                                 <div className="flex flex-wrap gap-1">
                                     {s.sports.map((sp) => <Chip key={sp.id} size="sm" variant="flat">{sp.name}</Chip>)}
@@ -266,6 +291,14 @@ export default function TrainerAvailabilityPage() {
                                 onValueChange={(v) => set("location", v)} isRequired
                                 description="Dirección o nombre del lugar donde das la clase"
                                 isInvalid={!!errors.location} errorMessage={errors.location} />
+                        )}
+                        {placeKey === OTHER_PLACE && (
+                            <div className="space-y-1">
+                                <MunicipalityFields value={muni} isRequired groupLabel="Municipio del lugar"
+                                    onChange={(v) => { setMuni(v); setMuniError(null); }}
+                                    errorMessage={muniError ?? undefined} />
+                                <p className="text-xs text-default-500">Con el municipio, los clientes te encuentran en “¿Dónde querés entrenar?”.</p>
+                            </div>
                         )}
 
                         <CheckboxGroup label="Deportes en esta franja" orientation="horizontal"

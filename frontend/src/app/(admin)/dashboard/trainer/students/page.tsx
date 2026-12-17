@@ -4,12 +4,13 @@
 // El mensaje se manda por WhatsApp desde el celular del propio entrenador (link wa.me): la app
 // no envía ni guarda nada, y no tiene costo. El entrenador ve el teléfono de sus alumnos.
 import {
-    Avatar, Button, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner, Textarea,
+    Avatar, Button, Chip, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner, Textarea,
     TableBody, TableCell, TableColumn, TableHeader, TableRow, useDisclosure,
 } from "@heroui/react";
 import { useState } from "react";
-import { ChatBubbleLeftRightIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { ChatBubbleLeftRightIcon, MagnifyingGlassIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { DataTable } from "@/components/shared/data-table";
+import { StudentNotesModal } from "@/components/trainer/student-notes-modal";
 import { useTrainerStudents, type TrainerStudent } from "@/hooks/use-trainer-students";
 import { formatDateShortAr } from "@/lib/datetime";
 import { TRAINER_MESSAGE_MAX, trainerMessageSchema } from "@/lib/validations/trainer.schema";
@@ -25,6 +26,7 @@ export default function TrainerStudentsPage() {
     const [current, setCurrent] = useState<TrainerStudent | null>(null);
     const [text, setText] = useState("");
     const [error, setError] = useState<string | null>(null);
+    const [notesFor, setNotesFor] = useState<TrainerStudent | null>(null);
 
     const openStudent = (s: TrainerStudent) => {
         setCurrent(s); setText(""); setError(null); modal.onOpen();
@@ -66,6 +68,7 @@ export default function TrainerStudentsPage() {
                     <TableHeader>
                         <TableColumn>Alumno</TableColumn>
                             <TableColumn>Teléfono</TableColumn>
+                        <TableColumn>Categoría</TableColumn>
                         <TableColumn>Clases completadas</TableColumn>
                             <TableColumn>Última clase</TableColumn>
                         <TableColumn>Acciones</TableColumn>
@@ -80,20 +83,37 @@ export default function TrainerStudentsPage() {
                                     </div>
                                 </TableCell>
                                 <TableCell>{s.phone ?? <span className="text-default-400">Sin teléfono</span>}</TableCell>
+                                <TableCell>
+                                    {s.categories.length === 0 ? <span className="text-default-400">—</span> : (
+                                        <div className="flex flex-wrap gap-1">
+                                            {s.categories.map((g) => (
+                                                <Chip key={g.sport} size="sm" variant="flat" color="secondary">{g.sport} · {g.names.join(", ")}</Chip>
+                                            ))}
+                                        </div>
+                                    )}
+                                </TableCell>
                                 <TableCell>{s.completedClasses}</TableCell>
                                 <TableCell>{formatDateShortAr(s.lastClassAt)}</TableCell>
                                 <TableCell>
+                                  <div className="flex flex-wrap gap-2">
+                                    <Button size="sm" variant="flat" startContent={<PencilSquareIcon className="h-4 w-4" aria-hidden="true" />}
+                                        onPress={() => setNotesFor(s)}>
+                                        Observaciones{s.notes > 0 ? ` (${s.notes})` : ""}
+                                    </Button>
                                     <Button size="sm" variant="flat" color="primary" isDisabled={!whatsappUrl(s.phone)}
                                         startContent={<ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden="true" />}
                                         onPress={() => openStudent(s)}>
                                         WhatsApp
                                     </Button>
+                                  </div>
                                 </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
                 </DataTable>
             )}
+
+            <StudentNotesModal studentId={notesFor?.studentId ?? null} studentName={notesFor ? fullName(notesFor) : ""} onClose={() => setNotesFor(null)} />
 
             <Modal isOpen={modal.isOpen} onClose={modal.onClose} size="lg" scrollBehavior="inside" placement="center">
                 <ModalContent>

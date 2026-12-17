@@ -10,11 +10,11 @@ import { useState } from "react";
 import { AcademicCapIcon, ArrowPathRoundedSquareIcon, ArrowTrendingUpIcon, CalendarIcon, ClockIcon, MapPinIcon, UserIcon } from "@heroicons/react/24/outline";
 import { PayClassButton } from "@/components/classes/pay-class-button";
 import {
-    useCancelClassBooking, useCancelRecurringClass, useMyClassBookings, useMyRecurringClasses,
+    useCancelClassBooking, useCancelRecurringClass, useMyClassBookings, useMyRecurringClasses, useMyTrainerNotes,
     type MyClassBooking, type MyRecurringClass,
 } from "@/hooks/use-classes";
 import { serverNow } from "@/lib/clock";
-import { formatDateAr, formatDateShortAr, formatTimeAr } from "@/lib/datetime";
+import { formatDateAr, formatDateShortAr, formatDateTimeAr, formatTimeAr } from "@/lib/datetime";
 import { formatPoints } from "@/lib/points";
 import { CANCELLED_BY_LABEL, classBookingChip, WEEKDAYS } from "@/lib/trainers";
 import { useToastStore } from "@/stores/toast-store";
@@ -26,6 +26,7 @@ export function MyClassesTab() {
     const [page, setPage] = useState(1);
     const { data, isLoading } = useMyClassBookings(scope, page, PAGE_SIZE);
     const { data: series } = useMyRecurringClasses();
+    const { data: trainerNotes } = useMyTrainerNotes();
     const cancel = useCancelClassBooking();
     const cancelSeries = useCancelRecurringClass();
     const addToast = useToastStore((s) => s.addToast);
@@ -62,6 +63,22 @@ export function MyClassesTab() {
 
     return (
         <div className="mt-6 space-y-4">
+            {(trainerNotes ?? []).length > 0 && (
+                <section className="space-y-2" aria-labelledby="obs-entrenadores">
+                    <h2 id="obs-entrenadores" className="text-base font-semibold">Observaciones de tus entrenadores</h2>
+                    {trainerNotes!.map((n) => (
+                        <Card key={n.id} shadow="none" className="w-full bg-content1">
+                            <CardBody className="gap-1 p-4">
+                                <p className="whitespace-pre-wrap break-words text-sm">{n.body}</p>
+                                <p className="text-xs text-default-500">
+                                    {n.trainer.firstName} {n.trainer.lastName} · {formatDateTimeAr(n.createdAt)}{n.editedAt ? " · editada" : ""}
+                                </p>
+                            </CardBody>
+                        </Card>
+                    ))}
+                </section>
+            )}
+
             {activeSeries.length > 0 && (
                 <section className="space-y-2" aria-labelledby="clases-fijas">
                     <h2 id="clases-fijas" className="text-base font-semibold">Clases fijas</h2>
@@ -124,6 +141,7 @@ export function MyClassesTab() {
                                         <h3 className="font-semibold">Clase de {c.sport.name}</h3>
                                         <Chip color={chip.color} size="sm" variant="flat">{chip.label}</Chip>
                                         <Chip size="sm" variant="flat">{c.isGroup ? `Grupal · ${c.taken}/${c.capacity}` : "Individual"}</Chip>
+                                        {(b.categories ?? []).length > 0 && <Chip size="sm" variant="flat" color="secondary">{b.categories!.map((k) => k.name).join(", ")}</Chip>}
                                         {b.recurringClassId && <Chip size="sm" variant="flat" startContent={<ArrowPathRoundedSquareIcon className="h-3 w-3" />}>Clase fija</Chip>}
                                     </div>
                                     <div className="mt-2 flex flex-wrap gap-4 text-sm text-default-500">

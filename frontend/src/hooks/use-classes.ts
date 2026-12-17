@@ -137,6 +137,8 @@ export interface MyClassBooking {
     /** Sin pagar y la clase todavía no empezó (fecha de una clase fija). */
     payable: boolean
     recurringClassId: string | null
+    /** Categorías de la clase (copia de las de la franja al reservar). */
+    categories?: { id: string; name: string }[]
     /** Cambio del entrenador sobre esta fecha sin pagar (E23): lo que conocía y lo nuevo. */
     change: ClassChange | null
     class: ClassInfo
@@ -407,3 +409,22 @@ export function useCancelRecurringClass() {
         onSuccess: invalidate,
     })
 }
+
+/** Observaciones que dejaron los entrenadores sobre el alumno (migración 103). */
+export interface MyTrainerNote {
+    id: string
+    body: string
+    createdAt: string
+    editedAt: string | null
+    trainer: { id: string; firstName: string; lastName: string; avatarUrl: string | null }
+}
+
+export function useMyTrainerNotes() {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...CLASSES_KEY, 'my-trainer-notes', userId],
+        enabled: !!userId,
+        queryFn: () => rpc<MyTrainerNote[]>('my_trainer_notes'),
+    })
+}
+

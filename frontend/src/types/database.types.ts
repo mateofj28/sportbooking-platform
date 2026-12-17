@@ -2535,6 +2535,37 @@ export type Database = {
           },
         ]
       }
+      trainer_class_categories: {
+        Row: {
+          category_id: string
+          class_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          class_id: string
+        }
+        Update: {
+          category_id?: string
+          class_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainer_class_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "sport_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainer_class_categories_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "trainer_classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trainer_classes: {
         Row: {
           cancellation_reason: string | null
@@ -2979,6 +3010,56 @@ export type Database = {
           },
           {
             foreignKeyName: "trainer_sports_trainer_id_fkey"
+            columns: ["trainer_id"]
+            isOneToOne: false
+            referencedRelation: "trainers"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      trainer_student_notes: {
+        Row: {
+          body: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          student_id: string
+          trainer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          student_id: string
+          trainer_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          student_id?: string
+          trainer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainer_student_notes_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profile_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainer_student_notes_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainer_student_notes_trainer_id_fkey"
             columns: ["trainer_id"]
             isOneToOne: false
             referencedRelation: "trainers"
@@ -4048,6 +4129,7 @@ export type Database = {
       }
       my_schools: { Args: Record<PropertyKey, never>; Returns: Json }
       my_students: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_trainer_notes: { Args: Record<PropertyKey, never>; Returns: Json }
       my_wallet_history: {
         Args: {
           p_from?: string
@@ -4466,11 +4548,20 @@ export type Database = {
       }
       trainer_delete_block: { Args: { p_id: string }; Returns: Json }
       trainer_delete_slot: { Args: { p_id: string }; Returns: Json }
+      trainer_delete_student_note: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       trainer_final_rate: {
         Args: { p_percent: number; p_rate: number }
         Returns: number
       }
+      trainer_has_student: {
+        Args: { p_student: string; p_trainer: string }
+        Returns: boolean
+      }
       trainer_is_public: { Args: { p_trainer: string }; Returns: boolean }
+      trainer_list_student_notes: { Args: { p_student: string }; Returns: Json }
       trainer_my_classes: {
         Args: { p_page?: number; p_scope?: string; p_size?: number }
         Returns: Json
@@ -4503,6 +4594,10 @@ export type Database = {
           p_venue_id?: string
         }
         Returns: Json
+      }
+      trainer_save_student_note: {
+        Args: { p_body: string; p_id: string; p_student: string }
+        Returns: string
       }
       trainer_set_published: { Args: { p_publish: boolean }; Returns: Json }
       trainer_slots_overlap: {

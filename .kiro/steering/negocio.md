@@ -201,6 +201,17 @@ Relación clave:
 - Es **informativo**: no impide reservar a nadie. Se ve en el perfil del entrenador ("Pádel · 7ª, 8ª · Femenino") y en
   Entrenadores se filtra por **Para** (Femenino / Masculino incluyen las mixtas) y **Categoría** (con un deporte elegido).
 
+### Categoría y observaciones de los alumnos (migración 103)
+
+- En **Alumnos** del entrenador, cada alumno muestra su **categoría por deporte** ("Pádel · 7ª, 8ª"). Es **automática**:
+  sale de las categorías de las franjas de las clases que ya completó con ese entrenador. Cada clase guarda una copia de
+  las categorías de su franja al crearse (`trainer_class_categories`), así editar o borrar la franja no cambia el
+  historial. Si la franja no tenía categorías, o la clase es anterior, no aporta ninguna ("—").
+- Una categoría usada por alguna clase no se borra desde Deportes: se desactiva.
+- **Observaciones**: el entrenador las deja sobre un alumno que ya completó una clase con él (1 a 1000 caracteres). Las ven
+  **el entrenador y el alumno** (en Mis reservas → Clases, "Observaciones de tus entrenadores"); solo el autor las edita
+  o borra. El admin general y el de sede no tienen vista nueva. Funciones: `trainer_list_student_notes`,
+  `trainer_save_student_note`, `trainer_delete_student_note`, `my_trainer_notes`.
 ### Etapa 2: reservar una clase única
 
 - El cliente busca en **Entrenadores** (`/entrenadores`, menú "Más"): solo perfiles publicados, filtros por deporte,

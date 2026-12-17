@@ -441,6 +441,16 @@ Abrí la app en el celular, o con el navegador en modo celular (F12 → ícono d
 
 ---
 
+## 17b. Categoría y observaciones de alumnos
+
+- [ ] 17b.1 Para que aparezca categoría: una franja de **un solo deporte** con categorías (ej. Pádel 7ª), una clase reservada en esa franja y ya terminada.
+- [ ] 17b.2 **ENT → Alumnos:** el alumno muestra "Pádel · 7ª" en **Categoría**. Sin categorías en la franja muestra "—".
+- [ ] 17b.3 **Observaciones → Agregar** un texto. Queda en la lista y el botón muestra "(1)".
+- [ ] 17b.4 Editala y borrala. Más de 1000 caracteres no se puede escribir.
+- [ ] 17b.5 **CLI:** en Mis reservas → Clases aparece "Observaciones de tus entrenadores" con el texto y el nombre del entrenador, y cada clase muestra su categoría.
+- [ ] 17b.6 Un cliente sin observaciones no ve esa sección.
+---
+
 ## Registro de fallas
 
 | Caso | Qué hice | Qué esperaba | Qué pasó | Captura |

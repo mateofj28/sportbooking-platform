@@ -48,6 +48,7 @@ export const suspendReasonSchema = z.string().trim()
 
 /** Mensaje del entrenador a un alumno por WhatsApp (1 a 500 caracteres; solo se arma el link, no se guarda). */
 export const TRAINER_MESSAGE_MAX = 500
+export const TRAINER_NOTE_MAX = 1000
 export const trainerMessageSchema = z.string().trim()
     .min(1, 'Escribí el mensaje')
     .max(TRAINER_MESSAGE_MAX, `Hasta ${TRAINER_MESSAGE_MAX} caracteres`)

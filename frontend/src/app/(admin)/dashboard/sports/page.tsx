@@ -76,6 +76,8 @@ export default function AdminSportsPage() {
     });
 
     const handleEdit = (sport: Sport) => {
+        // Sin las categorías cargadas el editor saldría vacío y al guardar se borrarían las del deporte
+        if (!allCategories) { addToast("Estamos cargando las categorías: probá de nuevo en un momento"); return; }
         setEditForm({ id: sport.id, name: sport.name, description: sport.description || "", maxPlayers: sport.maxPlayers != null ? String(sport.maxPlayers) : "", billingType: sport.billingType || "PER_SESSION" });
         setClassForm({ enabled: !!sport.classesEnabled });
         setCatNames((allCategories ?? []).filter((c) => c.sportId === sport.id).map((c) => c.name));

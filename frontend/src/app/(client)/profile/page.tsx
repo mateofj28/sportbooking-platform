@@ -23,7 +23,7 @@ import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMyBookingStats } from "@/hooks/use-bookings";
-import { formatMonthYearAr } from "@/lib/datetime";
+import { formatDateShortAr } from "@/lib/datetime";
 import { WHATSAPP_TOPUP_NUMBER } from "@/lib/points";
 import type { User as UserType } from "@/types";
 
@@ -122,7 +122,7 @@ export default function ProfilePage() {
                             </div>
                             {profile && (
                                 <p className="mt-2 text-sm text-default-500">
-                                    Con SportBooking desde {formatMonthYearAr(profile.created_at)}
+                                    Con SportBooking desde {formatDateShortAr(profile.created_at)}
                                     {stats ? ` · ${bookings} ${bookings === 1 ? "reserva" : "reservas"}` : ""}
                                 </p>
                             )}

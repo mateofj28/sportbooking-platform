@@ -34,13 +34,13 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
 type StatusFilter = "ALL" | AdStatus;
-/** "ALL" = todas, "NATIONAL" = solo nacionales, "LOCAL" = solo por municipio. */
+/** "ALL" = todas, "NATIONAL" = solo nacionales, "LOCAL" = solo por localidad. */
 type ScopeFilter = "ALL" | "NATIONAL" | "LOCAL";
 
 const SCOPE_FILTERS: { key: ScopeFilter; label: string }[] = [
     { key: "ALL", label: "Todas las zonas" },
     { key: "NATIONAL", label: "Todo el país" },
-    { key: "LOCAL", label: "Por municipio" },
+    { key: "LOCAL", label: "Por localidad" },
 ];
 
 const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
@@ -167,7 +167,7 @@ export default function AdvertisingPage() {
                 <div>
                     <h1 className="text-2xl font-bold">Publicidad</h1>
                     <p className="mt-1 text-sm text-default-500">
-                        Gestioná las promociones que ven los clientes. Cada una puede mostrarse en todo el país o solo en municipios específicos, según dónde esté el cliente.
+                        Gestioná las promociones que ven los clientes. Cada una puede mostrarse en todo el país o solo en localidades específicas, según dónde esté el cliente.
                     </p>
                 </div>
                 <Button color="primary" startContent={<PlusIcon className="h-4 w-4" />} onPress={openCreate}>
@@ -288,7 +288,7 @@ export default function AdvertisingPage() {
                 </DataTable>
             )}
 
-            {/* Simulador: lo que ve alguien que está en un municipio (misma RPC que usa la app) */}
+            {/* Simulador: lo que ve alguien que está en una localidad (misma RPC que usa la app) */}
             <ClientSimulator
                 locality={previewLocality}
                 onLocalityChange={setPreviewLocality}
@@ -362,7 +362,7 @@ function ClientSimulator({
                     <div>
                         <h2 className="text-base font-semibold">Vista del cliente</h2>
                         <p className="text-xs text-default-500">
-                            Mirá exactamente lo que vería hoy alguien que está en un municipio (la app usa su ubicación actual): solo publicidad activa y vigente.
+                            Mirá exactamente lo que vería hoy alguien que está en una localidad (la app usa su ubicación actual): solo publicidad activa y vigente.
                         </p>
                     </div>
                 </div>
@@ -557,8 +557,8 @@ function AdFormModal({ isOpen, onClose, initial, isEditing, isSaving, onSubmit }
                                         <Radio value="NATIONAL" description="La ven todos los clientes, estén donde estén (también quienes no compartieron su ubicación).">
                                             Todo el país
                                         </Radio>
-                                        <Radio value="LOCAL" description="Solo la ven clientes que están en los municipios que elijas, según su ubicación actual.">
-                                            Municipios específicos
+                                        <Radio value="LOCAL" description="Solo la ven clientes que están en las localidades que elijas, según su ubicación actual.">
+                                            Localidades específicas
                                         </Radio>
                                     </RadioGroup>
                                 )}

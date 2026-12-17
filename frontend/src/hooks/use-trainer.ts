@@ -33,7 +33,7 @@ export interface TrainerSlot {
     location: string
     /** Complejo registrado donde se da la clase (migración 077); null = otro lugar escrito a mano. */
     venueId: string | null
-    /** Municipio de una franja sin complejo (migración 101); null si tiene complejo o es vieja sin municipio. */
+    /** Localidad de una franja sin complejo (migración 101); null si tiene complejo o es vieja sin localidad. */
     localityCode?: string | null
     rateIndividual: number
     rateGroup: number | null
@@ -134,7 +134,7 @@ export interface SlotInput {
     location: string
     /** Con complejo, la base arma el lugar con sus datos (location se ignora). */
     venueId: string | null
-    /** Sin complejo: municipio obligatorio (migración 101). Con complejo se ignora. */
+    /** Sin complejo: localidad obligatoria (migración 101). Con complejo se ignora. */
     localityCode: string | null
     rateIndividual: number
     rateGroup: number | null

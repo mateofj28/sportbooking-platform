@@ -192,7 +192,7 @@ export interface Paged<T> {
 export interface TrainerSearch {
     sportId: string | null
     dayOfWeek: number | null
-    /** Municipio (código de ar_localities, ej. "mun-620091"): entrenadores con franjas en complejos de ahí (migración 100). */
+    /** Localidad (código de ar_localities, ej. "mun-620091"): entrenadores con franjas en complejos de ahí (migración 100). */
     localityCode: string | null
     /** Para quién (migración 102): FEMALE / MALE incluyen las mixtas; MIXED, solo las mixtas. */
     audience: SlotAudience | null

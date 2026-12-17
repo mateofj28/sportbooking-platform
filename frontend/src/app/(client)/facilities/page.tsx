@@ -95,7 +95,7 @@ function FacilitiesContent() {
 
                         <div className="mt-6">
                             <Input
-                                placeholder="Buscar complejo por nombre o municipio..."
+                                placeholder="Buscar complejo por nombre o localidad..."
                                 value={venueSearch}
                                 onValueChange={setVenueSearch}
                                 startContent={<MagnifyingGlassIcon className="h-4 w-4 text-default-400" />}

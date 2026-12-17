@@ -1,6 +1,6 @@
 // ============================================================
 // lib/ads.ts
-// Tipos y utilidades de la publicidad: nacional o por municipio (localidad).
+// Tipos y utilidades de la publicidad: nacional o por localidad.
 // Las reglas de negocio (qué ve cada cliente) viven en la base:
 // RPC get_active_advertisements (migración 035). Aquí solo hay presentación
 // y utilidades para el panel de gestión.
@@ -11,10 +11,10 @@ import type { LocalityInfo } from "@/lib/geo/locality-locator";
 import { provinceName } from "@/lib/ar-provinces";
 import { formatDateTimeAr } from "@/lib/datetime";
 
-/** NATIONAL = todo el país. LOCAL = solo en los municipios elegidos. */
+/** NATIONAL = todo el país. LOCAL = solo en las localidades elegidas. */
 export type AdScope = "NATIONAL" | "LOCAL";
 
-/** Máximo de municipios por publicidad (igual que el CHECK ads_scope_localities). Córdoba tiene 427. */
+/** Máximo de localidades por publicidad (igual que el CHECK ads_scope_localities). Córdoba tiene 427. */
 export const AD_MAX_LOCALITIES = 500;
 export type AdStatus = "ACTIVE" | "SCHEDULED" | "EXPIRED" | "PAUSED";
 
@@ -115,7 +115,7 @@ export function localityLabel(code: string, index?: Map<string, LocalityInfo>): 
 export function describeTargeting(ad: Pick<Advertisement, "scope" | "localities">, index?: Map<string, LocalityInfo>): string {
     if (ad.scope === "NATIONAL") return "Todo el país";
     const [first, ...rest] = ad.localities;
-    if (!first) return "Sin municipios";
+    if (!first) return "Sin localidades";
     return rest.length ? `${localityLabel(first, index)} y ${rest.length} más` : localityLabel(first, index);
 }
 

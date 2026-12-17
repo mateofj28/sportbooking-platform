@@ -47,7 +47,7 @@ export default function AdminVenuesPage() {
   const addToast = useToastStore((s) => s.addToast);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { isOpen: isEditOpen, onOpen: onEditOpen, onClose: onEditClose } = useDisclosure();
-  // Ubicación = provincia (ISO) + municipio del catálogo. La base completa city/state desde
+  // Ubicación = provincia (ISO) + localidad del catálogo. La base completa city/state desde
   // locality_code (trigger venue_fill_municipality, migración 041).
   const [form, setForm] = useState({ name: "", slug: "", address: "", provinceCode: "", localityCode: "", description: "", amenities: [] as string[], imageUrl: "" });
   const [editForm, setEditForm] = useState({ id: "", name: "", address: "", provinceCode: "", localityCode: "", description: "", amenities: [] as string[], imageUrl: "" });
@@ -61,7 +61,7 @@ export default function AdminVenuesPage() {
   const { data: venues, isLoading } = useAllVenues();
   const { data: facilities } = useFacilities();
 
-  // Catálogo de municipios (mismo de la publicidad), para ubicar los complejos existentes
+  // Catálogo de localidades (mismo de la publicidad), para ubicar los complejos existentes
   const { data: localityIndex } = useLocalityIndex();
 
   const [search, setSearch] = useState("");
@@ -88,8 +88,8 @@ export default function AdminVenuesPage() {
         slug: data.slug,
         address: data.address,
         locality_code: data.localityCode || null,
-        // La completa el trigger de la base con el nombre del municipio (migración 041);
-        // sin municipio la base rechaza el alta.
+        // La completa el trigger de la base con el nombre de la localidad (migración 041);
+        // sin localidad la base rechaza el alta.
         city: "",
         country: COUNTRY,
         description: data.description || null,
@@ -126,7 +126,7 @@ export default function AdminVenuesPage() {
   });
 
   const handleEdit = (venue: Venue) => {
-    // Provincia: la del municipio guardado; si todavía no tiene, la que coincide por nombre
+    // Provincia: la de la localidad guardada; si todavía no tiene, la que coincide por nombre
     const loc = venue.localityCode ? localityIndex?.get(venue.localityCode) : undefined;
     const provinceCode = loc?.province ?? PROVINCES.find((p) => p.name === venue.state)?.code ?? "";
     setEditForm({
@@ -154,7 +154,7 @@ export default function AdminVenuesPage() {
       {/* Filter */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
         <Input
-          placeholder="Buscar por nombre o municipio..."
+          placeholder="Buscar por nombre o localidad..."
           variant="bordered"
           size="sm"
           value={search}
@@ -173,7 +173,7 @@ export default function AdminVenuesPage() {
 
       <DataTable aria-label="Complejos">
         <TableHeader>
-          <TableColumn>NOMBRE</TableColumn><TableColumn>DIRECCIÓN</TableColumn><TableColumn>MUNICIPIO</TableColumn><TableColumn>INSTALACIONES</TableColumn><TableColumn>ESTADO</TableColumn><TableColumn>ACCIONES</TableColumn>
+          <TableColumn>NOMBRE</TableColumn><TableColumn>DIRECCIÓN</TableColumn><TableColumn>LOCALIDAD</TableColumn><TableColumn>INSTALACIONES</TableColumn><TableColumn>ESTADO</TableColumn><TableColumn>ACCIONES</TableColumn>
         </TableHeader>
         <TableBody emptyContent="No hay complejos">
           {filteredVenues.map((v) => (

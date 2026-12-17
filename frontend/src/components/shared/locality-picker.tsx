@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { PROVINCES, provinceName } from "@/lib/ar-provinces";
 import { loadLocalityIndex, type LocalityInfo } from "@/lib/geo/locality-locator";
 
-/** Catálogo de localidades (municipios), cargado una sola vez. */
+/** Catálogo de localidades (localidades), cargado una sola vez. */
 export function useLocalityIndex() {
     return useQuery({
         queryKey: ["ar-localities-index"],
@@ -31,10 +31,10 @@ interface LocalitySearchProps {
 }
 
 /**
- * Buscador de UN municipio: primero (opcional) la provincia, después el nombre.
+ * Buscador de UN localidad: primero (opcional) la provincia, después el nombre.
  * Muestra hasta 50 resultados para que la lista sea manejable (hay 2.116).
  */
-export function LocalitySearch({ exclude, onSelect, label = "Buscar municipio", isDisabled }: LocalitySearchProps) {
+export function LocalitySearch({ exclude, onSelect, label = "Buscar localidad", isDisabled }: LocalitySearchProps) {
     const { data: index, isLoading } = useLocalityIndex();
     const [province, setProvince] = useState<string>(ALL_PROVINCES);
     const [text, setText] = useState("");
@@ -73,13 +73,13 @@ export function LocalitySearch({ exclude, onSelect, label = "Buscar municipio", 
                 label={label}
                 size="sm"
                 variant="bordered"
-                placeholder={isLoading ? "Cargando municipios…" : "Escribí el nombre"}
+                placeholder={isLoading ? "Cargando localidades…" : "Escribí el nombre"}
                 inputValue={text}
                 onInputChange={setText}
                 items={results}
                 isDisabled={isDisabled || isLoading}
                 endContent={isLoading ? <Spinner size="sm" /> : undefined}
-                listboxProps={{ emptyContent: text ? "No hay municipios con ese nombre" : "Escribí para buscar" }}
+                listboxProps={{ emptyContent: text ? "No hay localidades con ese nombre" : "Escribí para buscar" }}
                 selectedKey={null}
                 onSelectionChange={(key) => {
                     if (key) {
@@ -93,7 +93,7 @@ export function LocalitySearch({ exclude, onSelect, label = "Buscar municipio", 
                     <AutocompleteItem key={l.code} textValue={`${l.name} (${provinceName(l.province)})`}>
                         <div className="flex flex-col">
                             <span className="text-sm">{l.name}</span>
-                            <span className="text-xs text-default-400">{l.category} · {provinceName(l.province)}</span>
+                            <span className="text-xs text-default-400">{l.category === "Municipio" ? "Localidad" : l.category} · {provinceName(l.province)}</span>
                         </div>
                     </AutocompleteItem>
                 )}
@@ -110,7 +110,7 @@ interface LocalityPickerProps {
     errorMessage?: string;
 }
 
-/** Selección de VARIOS municipios: buscador + chips de los elegidos. */
+/** Selección de VARIOS localidades: buscador + chips de los elegidos. */
 export function LocalityPicker({ value, onChange, max, isInvalid, errorMessage }: LocalityPickerProps) {
     const { data: index } = useLocalityIndex();
     const selected = useMemo(() => new Set(value), [value]);
@@ -131,12 +131,12 @@ export function LocalityPicker({ value, onChange, max, isInvalid, errorMessage }
     }, [value, index]);
 
     return (
-        <div className="space-y-3" role="group" aria-label="Municipios donde se muestra">
-            <LocalitySearch exclude={selected} onSelect={add} label="Agregar municipio" isDisabled={full} />
+        <div className="space-y-3" role="group" aria-label="Localidades donde se muestra">
+            <LocalitySearch exclude={selected} onSelect={add} label="Agregar localidad" isDisabled={full} />
 
             <div className="flex items-center justify-between text-xs text-default-500">
                 <span>
-                    {value.length === 0 ? "Ningún municipio elegido" : `${value.length} municipio${value.length !== 1 ? "s" : ""} elegido${value.length !== 1 ? "s" : ""}`}
+                    {value.length === 0 ? "Ninguna localidad elegida" : `${value.length} ${value.length !== 1 ? "localidades elegidas" : "localidad elegida"}`}
                     {full && ` (máximo ${max})`}
                 </span>
                 {value.length > 0 && (

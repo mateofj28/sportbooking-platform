@@ -58,8 +58,8 @@ export function createAdvertisementSchema(baseline: AdDatesBaseline = { startsAt
             scope: z.enum(["NATIONAL", "LOCAL"]),
             // Códigos de localidad (mismo formato y tope que la base, migraciones 034/035)
             localities: z
-                .array(z.string().regex(/^(mun|dep)-\d+$/, "Municipio inválido"))
-                .max(AD_MAX_LOCALITIES, `Máximo ${AD_MAX_LOCALITIES} municipios por publicidad`),
+                .array(z.string().regex(/^(mun|dep)-\d+$/, "Localidad inválido"))
+                .max(AD_MAX_LOCALITIES, `Máximo ${AD_MAX_LOCALITIES} localidades por publicidad`),
             priority: z
                 .number({ message: "La prioridad debe ser un número" })
                 .int("Debe ser un número entero")
@@ -72,7 +72,7 @@ export function createAdvertisementSchema(baseline: AdDatesBaseline = { startsAt
         })
         .superRefine((v, ctx) => {
             if (v.scope === "LOCAL" && v.localities.length === 0) {
-                ctx.addIssue({ code: "custom", path: ["localities"], message: "Elegí al menos un municipio" });
+                ctx.addIssue({ code: "custom", path: ["localities"], message: "Elegí al menos una localidad" });
             }
 
             const now = serverDate();

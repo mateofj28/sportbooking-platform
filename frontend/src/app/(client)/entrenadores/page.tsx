@@ -30,7 +30,7 @@ export default function TrainersPage() {
     const sportCategories = (categories ?? []).filter((c) => c.sportId === filters.sportId);
 
     const set = (patch: Partial<TrainerSearch>) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
-    // Municipio elegido ("¿Dónde querés entrenar?"), con el nombre para mostrarlo
+    // Localidad elegido ("¿Dónde querés entrenar?"), con el nombre para mostrarlo
     const [place, setPlace] = useState<LocalityInfo | null>(null);
     const choosePlace = (l: LocalityInfo | null) => { setPlace(l); set({ localityCode: l?.code ?? null }); };
     const hasFilters = JSON.stringify(filters) !== JSON.stringify(EMPTY);
@@ -154,10 +154,10 @@ export default function TrainersPage() {
 }
 
 /**
- * "¿Dónde querés entrenar?": municipio donde están las franjas (complejos registrados).
- * Sugiere los municipios con complejos, busca cualquier otro y ofrece "Buscar cerca de mí" (GPS:
- * las coordenadas se convierten a municipio en el dispositivo y no se envían). No cambia el
- * municipio de las promociones de Inicio: es solo este filtro.
+ * "¿Dónde querés entrenar?": localidad donde están las franjas (complejos registrados).
+ * Sugiere las localidades con complejos, busca cualquier otro y ofrece "Buscar cerca de mí" (GPS:
+ * las coordenadas se convierten a localidad en el dispositivo y no se envían). No cambia el
+ * localidad de las promociones de Inicio: es solo este filtro.
  */
 function PlaceFilter({ place, onChange }: { place: LocalityInfo | null; onChange: (l: LocalityInfo | null) => void }) {
     const addToast = useToastStore((s) => s.addToast);
@@ -174,10 +174,10 @@ function PlaceFilter({ place, onChange }: { place: LocalityInfo | null; onChange
                     const found = await locateLocality(pos.coords.latitude, pos.coords.longitude);
                     if (found.locality) onChange(found.locality);
                     else addToast(found.abroad
-                        ? "Estás fuera de Argentina: elegí el municipio a mano"
-                        : "No estás dentro de un municipio: elegí el municipio a mano");
+                        ? "Estás fuera de Argentina: elegí la localidad a mano"
+                        : "No estás dentro de una localidad: elegí la localidad a mano");
                 } catch {
-                    addToast("No pudimos procesar tu ubicación. Elegí el municipio a mano.");
+                    addToast("No pudimos procesar tu ubicación. Elegí la localidad a mano.");
                 } finally {
                     setLocating(false);
                 }
@@ -185,8 +185,8 @@ function PlaceFilter({ place, onChange }: { place: LocalityInfo | null; onChange
             (err) => {
                 setLocating(false);
                 addToast(err.code === 1
-                    ? "La ubicación está bloqueada para este sitio. Elegí el municipio a mano."
-                    : "No pudimos obtener tu ubicación. Elegí el municipio a mano.");
+                    ? "La ubicación está bloqueada para este sitio. Elegí la localidad a mano."
+                    : "No pudimos obtener tu ubicación. Elegí la localidad a mano.");
             },
             { enableHighAccuracy: true, timeout: 20_000, maximumAge: 5 * 60 * 1000 },
         );
@@ -214,7 +214,7 @@ function PlaceFilter({ place, onChange }: { place: LocalityInfo | null; onChange
                 onChooseNone={() => onChange(null)}
                 noneSelected={!place}
                 noneLabel="Todos los lugares"
-                noneHint="Entrenadores de cualquier municipio"
+                noneHint="Entrenadores de cualquier localidad"
                 currentCode={place?.code ?? null}
             />
         </>

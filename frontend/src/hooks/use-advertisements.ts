@@ -5,7 +5,7 @@ import { toAppError } from '@/lib/error-messages'
 // hooks/use-advertisements.ts
 //
 // Cliente:  useActiveAdvertisements(locality) -> RPC get_active_advertisements.
-//           La localidad (municipio) es donde está el usuario AHORA
+//           La localidad es donde está el usuario AHORA
 //           (useCurrentLocality, por GPS). El servidor decide qué anuncios le
 //           corresponden; el cliente no filtra nada.
 // Admin:    useAdminAdvertisements() + mutaciones (RLS: solo ADMIN).
@@ -53,7 +53,7 @@ function mapAdminRow(r: AdRow): Advertisement {
 // ---------------------------------------------------------------
 
 /**
- * Publicidad vigente para una localidad (municipio).
+ * Publicidad vigente para una localidad.
  * @param locality  Código de la localidad en la que está el usuario AHORA
  *                  (useCurrentLocality, por GPS), o la simulada en el panel admin.
  *                  null = solo nacionales.

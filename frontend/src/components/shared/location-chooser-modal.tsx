@@ -16,36 +16,36 @@ const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 interface LocationChooserModalProps {
     isOpen: boolean;
     onClose: () => void;
-    /** Municipio elegido en la lista. */
+    /** Localidad elegido en la lista. */
     onChoose: (locality: LocalityInfo) => void;
     /** "Buscar cerca de mí" (GPS). Si es undefined, la opción no se muestra. */
     onLocateMe?: () => void;
-    /** "Sin municipio": solo promociones nacionales. */
+    /** "Sin localidad": solo promociones nacionales. */
     onChooseNone?: () => void;
-    /** true si la elección actual es "sin municipio". */
+    /** true si la elección actual es "sin localidad". */
     noneSelected?: boolean;
-    /** Municipio actual, para marcarla. */
+    /** Localidad actual, para marcarla. */
     currentCode?: string | null;
     /** Título (por defecto "¿Dónde querés jugar?"). */
     title?: string;
-    /** Textos de la opción "sin municipio" (por defecto, los de las promociones). */
+    /** Textos de la opción "sin localidad" (por defecto, los de las promociones). */
     noneLabel?: string;
     noneHint?: string;
 }
 
 /**
- * "¿Dónde querés jugar?": buscador de municipio + "Buscar cerca de mí".
- * Sin texto sugiere los municipios donde hay complejos.
+ * "¿Dónde querés jugar?": buscador de localidad + "Buscar cerca de mí".
+ * Sin texto sugiere las localidades donde hay complejos.
  */
 export function LocationChooserModal({
     isOpen, onClose, onChoose, onLocateMe, onChooseNone, noneSelected, currentCode,
-    title = "¿Dónde querés jugar?", noneLabel = "Sin municipio", noneHint = "Ver solo las promociones nacionales",
+    title = "¿Dónde querés jugar?", noneLabel = "Sin localidad", noneHint = "Ver solo las promociones nacionales",
 }: LocationChooserModalProps) {
     const { data: index, isLoading } = useLocalityIndex();
     const { data: venues } = useVenues();
     const [text, setText] = useState("");
 
-    // Municipios con complejos: por el municipio guardado en cada complejo (venues.locality_code)
+    // Localidades con complejos: por la localidad guardada en cada complejo (venues.locality_code)
     const suggestions = useMemo(() => {
         if (!index || !venues) return [] as LocalityInfo[];
         const seen = new Set<string>();
@@ -89,8 +89,8 @@ export function LocationChooserModal({
                 <ModalBody className="gap-1 pb-6">
                     <Input
                         autoFocus
-                        aria-label="Municipio"
-                        placeholder={isLoading ? "Cargando municipios…" : "Municipio"}
+                        aria-label="Localidad"
+                        placeholder={isLoading ? "Cargando localidades…" : "Localidad"}
                         variant="underlined"
                         value={text}
                         onValueChange={setText}
@@ -128,14 +128,14 @@ export function LocationChooserModal({
                     )}
 
                     {!searching && suggestions.length > 0 && (
-                        <p className="px-1 pt-2 text-xs text-default-400">Municipios con complejos</p>
+                        <p className="px-1 pt-2 text-xs text-default-400">Localidades con complejos</p>
                     )}
 
                     {searching && !isLoading && results.length === 0 && (
-                        <p className="px-1 py-4 text-sm text-default-500">No encontramos un municipio con ese nombre.</p>
+                        <p className="px-1 py-4 text-sm text-default-500">No encontramos una localidad con ese nombre.</p>
                     )}
 
-                    <ul aria-label={searching ? "Resultados" : "Municipios sugeridos"} className="divide-y divide-divider">
+                    <ul aria-label={searching ? "Resultados" : "Localidades sugeridas"} className="divide-y divide-divider">
                         {list.map((l) => (
                             <li key={l.code}>
                                 <button

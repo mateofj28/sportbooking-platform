@@ -48,7 +48,7 @@ interface SlotForm {
 /** Opción "escribir el lugar a mano" del selector de lugar. */
 const OTHER_PLACE = "__other__";
 
-/** Vista previa del lugar de un complejo: "Nombre — dirección, municipio" (máx. 200).
+/** Vista previa del lugar de un complejo: "Nombre — dirección, localidad" (máx. 200).
  *  El texto que se guarda lo arma la base (venue_place_label, migración 077) y se actualiza si el complejo cambia. */
 function venueLocation(v: Pick<Venue, "name" | "address" | "city">): string {
     const where = [v.address, v.city].filter(Boolean).join(", ");
@@ -73,7 +73,7 @@ export default function TrainerAvailabilityPage() {
     const [placeKey, setPlaceKey] = useState<string | null>(null);
     // Complejo vinculado a la franja que se edita pero que ya no está activo (no aparece en la lista)
     const [keptVenue, setKeptVenue] = useState<{ id: string; label: string } | null>(null);
-    // Municipio de "Otro lugar" (migración 101): así la franja entra en "¿Dónde querés entrenar?"
+    // Localidad de "Otro lugar" (migración 101): así la franja entra en "¿Dónde querés entrenar?"
     const { data: localities } = useLocalityIndex();
     const [muni, setMuni] = useState<MunicipalityValue>({ provinceCode: "", localityCode: "" });
     const [muniError, setMuniError] = useState<string | null>(null);
@@ -139,7 +139,7 @@ export default function TrainerAvailabilityPage() {
         // se ofrece igual para no cambiarlo en silencio. Sin complejo: "Otro lugar".
         setKeptVenue(s.venueId && !venues.some((v) => v.id === s.venueId) ? { id: s.venueId, label: s.location } : null);
         setPlaceKey(s.venueId ?? OTHER_PLACE);
-        // Municipio guardado (franjas viejas pueden no tenerlo: hay que elegirlo para guardar)
+        // Localidad guardado (franjas viejas pueden no tenerlo: hay que elegirlo para guardar)
         const loc = s.localityCode ? localities?.get(s.localityCode) : undefined;
         setMuni({ provinceCode: loc?.province ?? "", localityCode: loc?.code ?? "" });
         setMuniError(null);
@@ -156,9 +156,9 @@ export default function TrainerAvailabilityPage() {
             maxStudents: form.maxStudents.trim() === "" ? NaN : Number(form.maxStudents),
             rateGroup: needsGroup ? form.rateGroup : null,
         });
-        // "Otro lugar" pide el municipio (lo exige la base, migración 101)
+        // "Otro lugar" pide la localidad (lo exige la base, migración 101)
         const needsMuni = placeKey === OTHER_PLACE;
-        const muniMissing = needsMuni && !muni.localityCode ? "Elegí el municipio donde das la clase" : null;
+        const muniMissing = needsMuni && !muni.localityCode ? "Elegí la localidad donde das la clase" : null;
         setMuniError(muniMissing);
         if (!parsed.success) {
             const e: Record<string, string> = {};
@@ -224,7 +224,7 @@ export default function TrainerAvailabilityPage() {
                                 <p className="truncate" title={s.location}>{s.location}</p>
                                 {!s.venueId && (s.localityCode
                                     ? <p className="truncate text-xs text-default-500">{localities?.get(s.localityCode)?.name ?? ""}</p>
-                                    : <p className="text-xs text-warning">Sin municipio: editala para que te encuentren por lugar</p>)}
+                                    : <p className="text-xs text-warning">Sin localidad: editala para que te encuentren por lugar</p>)}
                             </TableCell>
                             <TableCell>
                                 <div className="flex flex-wrap gap-1">
@@ -318,10 +318,10 @@ export default function TrainerAvailabilityPage() {
                         )}
                         {placeKey === OTHER_PLACE && (
                             <div className="space-y-1">
-                                <MunicipalityFields value={muni} isRequired groupLabel="Municipio del lugar"
+                                <MunicipalityFields value={muni} isRequired groupLabel="Localidad del lugar"
                                     onChange={(v) => { setMuni(v); setMuniError(null); }}
                                     errorMessage={muniError ?? undefined} />
-                                <p className="text-xs text-default-500">Con el municipio, los clientes te encuentran en “¿Dónde querés entrenar?”.</p>
+                                <p className="text-xs text-default-500">Con la localidad, los clientes te encuentran en “¿Dónde querés entrenar?”.</p>
                             </div>
                         )}
 

@@ -8,7 +8,7 @@ import { useLocalityIndex } from "@/components/shared/locality-picker";
 export interface MunicipalityValue {
     /** Provincia ISO 3166-2:AR (ej. "AR-R"). */
     provinceCode: string;
-    /** Municipio del catálogo (ej. "mun-620161"). */
+    /** Localidad del catálogo (ej. "mun-620161"). */
     localityCode: string;
 }
 
@@ -22,8 +22,8 @@ interface MunicipalityFieldsProps {
 }
 
 /**
- * Provincia + Municipio, del mismo catálogo que usan la publicidad y "¿Dónde querés jugar?"
- * (public/geo/ar-localities-index.json). Elegir otra provincia limpia el municipio.
+ * Provincia + Localidad, del mismo catálogo que usan la publicidad y "¿Dónde querés jugar?"
+ * (public/geo/ar-localities-index.json). Elegir otra provincia limpia la localidad.
  */
 export function MunicipalityFields({ value, onChange, isRequired, errorMessage, groupLabel = "Ubicación del complejo" }: MunicipalityFieldsProps) {
     const { data: index, isLoading } = useLocalityIndex();
@@ -51,8 +51,8 @@ export function MunicipalityFields({ value, onChange, isRequired, errorMessage, 
                 {PROVINCES.map((p) => <SelectItem key={p.code}>{p.name}</SelectItem>)}
             </Select>
             <Autocomplete
-                label="Municipio"
-                placeholder={value.provinceCode ? "Buscar municipio..." : "Elegí una provincia primero"}
+                label="Localidad"
+                placeholder={value.provinceCode ? "Buscar localidad..." : "Elegí una provincia primero"}
                 variant="bordered"
                 isRequired={isRequired}
                 isDisabled={!value.provinceCode || isLoading}
@@ -61,13 +61,13 @@ export function MunicipalityFields({ value, onChange, isRequired, errorMessage, 
                 onSelectionChange={(key) => onChange({ ...value, localityCode: key ? String(key) : "" })}
                 isInvalid={!!errorMessage}
                 errorMessage={errorMessage}
-                listboxProps={{ emptyContent: "No hay municipios con ese nombre" }}
+                listboxProps={{ emptyContent: "No hay localidades con ese nombre" }}
             >
                 {municipalities.map((l) => (
                     <AutocompleteItem key={l.code} textValue={l.name}>
                         <div className="flex flex-col">
                             <span className="text-sm">{l.name}</span>
-                            <span className="text-xs text-default-400">{l.category}</span>
+                            <span className="text-xs text-default-400">{l.category === "Municipio" ? "Localidad" : l.category}</span>
                         </div>
                     </AutocompleteItem>
                 ))}

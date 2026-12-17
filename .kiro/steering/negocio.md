@@ -63,15 +63,15 @@ Relación clave:
 
 ## Publicidad
 
-- Se muestra **"Todo el país"** o en **municipios específicos**. No se segmenta por provincia.
-- Unidad local = municipio de Georef (incluye partidos de Buenos Aires y comunas de CABA). En Santiago del Estero y
-  Santa Cruz, que no tienen municipios en Georef, se usan sus departamentos. Catálogo: `ar_localities` (2.116,
+- Se muestra **"Todo el país"** o en **localidades específicas**. No se segmenta por provincia.
+- Unidad local = localidad de Georef (incluye partidos de Buenos Aires y comunas de CABA). En Santiago del Estero y
+  Santa Cruz, que no tienen localidades en Georef, se usan sus departamentos. Catálogo: `ar_localities` (2.116,
   códigos `mun-<id>` / `dep-<id>`), generado por `frontend/scripts/build-ar-localities.mjs`.
-- Se elige según el municipio en el que el cliente **está ahora**, por GPS (no el perfil). Las coordenadas se
-  convierten a municipio en el dispositivo y no se envían.
-- Sin ubicación precisa (sin permiso de GPS, zona rural fuera de todo municipio o fuera de Argentina) el cliente ve
+- Se elige según la localidad en la que el cliente **está ahora**, por GPS (no el perfil). Las coordenadas se
+  convierten a localidad en el dispositivo y no se envían.
+- Sin ubicación precisa (sin permiso de GPS, zona rural fuera de toda localidad o fuera de Argentina) el cliente ve
   solo las nacionales. La IP no se usa: solo da la provincia.
-- Hasta 500 municipios por publicidad (Córdoba tiene 427).
+- Hasta 500 localidades por publicidad (Córdoba tiene 427).
 
 ## Cancelación
 
@@ -129,10 +129,10 @@ Relación clave:
 
 ## Ubicación de los complejos
 
-- Cada complejo pertenece a un **municipio** del catálogo oficial (`ar_localities`, el mismo de la publicidad y de
-  "¿Dónde querés jugar?"). Se guarda en `venues.locality_code`; la base completa `city` (nombre del municipio) y
+- Cada complejo pertenece a una **localidad** del catálogo oficial (`ar_localities`, el mismo de la publicidad y de
+  "¿Dónde querés jugar?"). Se guarda en `venues.locality_code`; la base completa `city` (nombre de la localidad) y
   `state` (provincia) con el trigger `venue_fill_municipality` (migración 041).
-- En la interfaz la palabra es siempre **"Municipio"**, nunca "Ciudad" ni "Localidad". Formularios: `MunicipalityFields`.
+- En la interfaz la palabra es siempre **"Localidad"**, nunca "Municipio" ni "Ciudad" (cambio pedido por el dueño; la base conserva `municipality`/`locality_code` internamente). Formularios: `MunicipalityFields`.
 
 ## Billetera de créditos (spec `.kiro/specs/billetera-créditos`)
 
@@ -217,11 +217,11 @@ Relación clave:
 ### Etapa 2: reservar una clase única
 
 - El cliente busca en **Entrenadores** (`/entrenadores`, menú "Más"): solo perfiles publicados, filtros por deporte,
-  día y **"¿Dónde querés entrenar?"** (municipio), resueltos y paginados en la base (`search_trainers`, migración 100;
-  ya no hay filtro de precio). El municipio de cada franja es el de su **complejo** (`venues.locality_code`) o, si
+  día y **"¿Dónde querés entrenar?"** (localidad), resueltos y paginados en la base (`search_trainers`, migración 100;
+  ya no hay filtro de precio). La localidad de cada franja es la de su **complejo** (`venues.locality_code`) o, si
   el lugar está escrito a mano, el que eligió el entrenador (`trainer_slots.locality_code`, obligatorio al guardar
-  una franja sin complejo, migración 101). Las franjas viejas sin municipio no entran en el filtro hasta editarlas. Se elige de la lista (sugiere los municipios con complejos y
-  busca cualquiera) o con "Buscar cerca de mí" (GPS, en el dispositivo). No cambia el municipio de las promociones.
+  una franja sin complejo, migración 101). Las franjas viejas sin localidad no entran en el filtro hasta editarlas. Se elige de la lista (sugiere las localidades con complejos y
+  busca cualquiera) o con "Buscar cerca de mí" (GPS, en el dispositivo). No cambia la localidad de las promociones.
 - Horarios (`trainer_availability` / `class_options`): inicio en pasos de 1 h dentro de una franja que da ese
   deporte (incluye la parte después de medianoche de la franja del día anterior); la clase entera entra en la
   franja; **desde 24 h y hasta 30 días** (hora AR); sin bloqueos en ningún día que toque la clase.
@@ -349,8 +349,8 @@ Relación clave:
 - Al crear o editar una franja (Disponibilidad), el entrenador elige **dónde da la clase** en un buscador con los
   complejos activos registrados, o **"Otro lugar"** para escribirlo a mano (hasta 200 caracteres).
 - La franja queda **vinculada al complejo** (`trainer_slots.venue_id`, migración 077). El texto del lugar
-  (`location`, `Nombre — dirección, municipio`) lo arma la base y **se actualiza solo** si el complejo cambia de
-  nombre, dirección o municipio; las fechas sin pagar de clases fijas toman el lugar nuevo (E23). Las clases ya
+  (`location`, `Nombre — dirección, localidad`) lo arma la base y **se actualiza solo** si el complejo cambia de
+  nombre, dirección o localidad; las fechas sin pagar de clases fijas toman el lugar nuevo (E23). Las clases ya
   pagadas conservan el lugar con el que se reservaron.
 - Solo se puede elegir un complejo **activo**. Si un complejo ya elegido se desactiva, la franja lo conserva; si se
   borra, la franja queda con el último texto como "Otro lugar".

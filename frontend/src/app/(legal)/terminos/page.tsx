@@ -155,9 +155,9 @@ export default function TermsPage() {
                             confirmaciones, recordatorios y avisos relacionados con el servicio.
                         </p>
                         <p>
-                            Para mostrarte promociones del municipio en el que estás, la plataforma puede usar
+                            Para mostrarte promociones de la localidad en el que estás, la plataforma puede usar
                             la ubicación de tu dispositivo, si nos das permiso en el navegador. La ubicación se
-                            convierte en municipio dentro del mismo dispositivo: solo se utiliza el municipio,
+                            convierte en localidad dentro del mismo dispositivo: solo se utiliza la localidad,
                             no se guarda y podés retirar el permiso cuando quieras desde la configuración de tu
                             navegador. Si no compartís tu ubicación, ves las promociones nacionales.
                         </p>

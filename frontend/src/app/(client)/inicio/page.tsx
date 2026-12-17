@@ -55,7 +55,7 @@ export default function ClientHomePage() {
 
     const { data: sports } = useSports();
 
-    // Publicidad según el MUNICIPIO en el que está el usuario AHORA (GPS), no según su perfil.
+    // Publicidad según la localidad en la que está el usuario AHORA (GPS), no según su perfil.
     // Sin ubicación precisa se ven las nacionales. Se pide recién con la sesión lista para no
     // disparar el cartel de permiso antes de tiempo.
     const location = useCurrentLocality(isHydrated && isAuthenticated);
@@ -111,8 +111,8 @@ export default function ClientHomePage() {
                         <Input
                             type="search"
                             enterKeyHint="search"
-                            aria-label="Buscar complejo o municipio"
-                            placeholder="Buscar complejo o municipio…"
+                            aria-label="Buscar complejo o localidad"
+                            placeholder="Buscar complejo o localidad…"
                             variant="bordered"
                             value={searchQuery}
                             onValueChange={setSearchQuery}

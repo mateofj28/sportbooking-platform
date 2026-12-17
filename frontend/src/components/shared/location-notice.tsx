@@ -8,12 +8,12 @@ import type { CurrentLocality } from "@/hooks/use-current-locality";
 import { LocationChooserModal } from "@/components/shared/location-chooser-modal";
 
 /**
- * Explica para qué municipio son las promociones y deja elegir el municipio a mano
+ * Explica para qué localidad son las promociones y deja elegir la localidad a mano
  * ("¿Dónde querés jugar?"), o activar la ubicación. Se apoya en useCurrentLocality.
  */
 export function LocationNotice({ location }: { location: CurrentLocality }) {
     const { locality, province, located, abroad, manual, locating, permission, gpsError, retry, choose, chooseNone, locateMe } = location;
-    // Eligió a mano "Sin municipio" (solo nacionales)
+    // Eligió a mano "Sin localidad" (solo nacionales)
     const noneChosen = manual && !locality;
     const [chooserOpen, setChooserOpen] = useState(false);
 
@@ -44,7 +44,7 @@ export function LocationNotice({ location }: { location: CurrentLocality }) {
                             ? "Te mostramos las promociones nacionales"
                         : abroad
                             ? "Estás fuera de Argentina: te mostramos las promociones nacionales"
-                            : `No estás dentro de un municipio${province ? ` de ${provinceName(province)}` : ""}: te mostramos las promociones nacionales`}
+                            : `No estás dentro de una localidad${province ? ` de ${provinceName(province)}` : ""}: te mostramos las promociones nacionales`}
                 </p>
                 <Button
                     size="sm"
@@ -53,7 +53,7 @@ export function LocationNotice({ location }: { location: CurrentLocality }) {
                     className="h-6 min-w-0 px-2 text-xs"
                     onPress={() => setChooserOpen(true)}
                 >
-                    {locality || noneChosen ? "Cambiar" : "Elegir municipio"}
+                    {locality || noneChosen ? "Cambiar" : "Elegir localidad"}
                 </Button>
                 {chooser}
             </div>
@@ -62,19 +62,19 @@ export function LocationNotice({ location }: { location: CurrentLocality }) {
 
     let message: string;
     if (permission === "unsupported") {
-        message = "Elegí tu municipio para ver sus promociones. Mientras tanto te mostramos las nacionales.";
+        message = "Elegí tu localidad para ver sus promociones. Mientras tanto te mostramos las nacionales.";
     } else if (locating) {
         message = "Buscando tu ubicación… Si el navegador te lo pide, permití el acceso.";
     } else if (permission === "denied") {
-        message = "La ubicación está bloqueada para este sitio. Elegí tu municipio, o activá la ubicación desde el candado de la barra de direcciones. Mientras tanto te mostramos las nacionales.";
+        message = "La ubicación está bloqueada para este sitio. Elegí tu localidad, o activá la ubicación desde el candado de la barra de direcciones. Mientras tanto te mostramos las nacionales.";
     } else if (gpsError === "timeout") {
-        message = "Tu dispositivo tardó demasiado en darnos la ubicación. Probá de nuevo o elegí tu municipio. Mientras tanto te mostramos las promociones nacionales.";
+        message = "Tu dispositivo tardó demasiado en darnos la ubicación. Probá de nuevo o elegí tu localidad. Mientras tanto te mostramos las promociones nacionales.";
     } else if (gpsError === "unavailable") {
-        message = "Tu dispositivo no pudo determinar la ubicación. Revisá que el GPS esté activado o elegí tu municipio. Mientras tanto te mostramos las promociones nacionales.";
+        message = "Tu dispositivo no pudo determinar la ubicación. Revisá que el GPS esté activado o elegí tu localidad. Mientras tanto te mostramos las promociones nacionales.";
     } else if (gpsError === "limits") {
-        message = "No pudimos procesar tu ubicación. Probá de nuevo o elegí tu municipio. Mientras tanto te mostramos las promociones nacionales.";
+        message = "No pudimos procesar tu ubicación. Probá de nuevo o elegí tu localidad. Mientras tanto te mostramos las promociones nacionales.";
     } else {
-        message = "Compartí tu ubicación o elegí tu municipio para ver sus promociones. Mientras tanto te mostramos las nacionales.";
+        message = "Compartí tu ubicación o elegí tu localidad para ver sus promociones. Mientras tanto te mostramos las nacionales.";
     }
 
     return (
@@ -93,13 +93,13 @@ export function LocationNotice({ location }: { location: CurrentLocality }) {
                     <p className="text-sm font-semibold">Promociones de donde estés</p>
                     <p className="text-xs text-default-500">{message}</p>
                     <p className="mt-1 text-[11px] text-default-400">
-                        Solo usamos tu municipio para elegir las promociones; tu ubicación no se guarda.
+                        Solo usamos tu localidad para elegir las promociones; tu ubicación no se guarda.
                     </p>
                 </div>
             </div>
             <div className="flex flex-shrink-0 gap-2">
                 <Button size="sm" variant="bordered" startContent={<MapPinIcon className="h-4 w-4" />} onPress={() => setChooserOpen(true)}>
-                    Elegir municipio
+                    Elegir localidad
                 </Button>
                 {canLocate && (
                     <Button

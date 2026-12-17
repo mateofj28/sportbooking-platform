@@ -3,19 +3,19 @@
 // ============================================================
 // hooks/use-current-locality.ts
 //
-// Localidad (municipio) en la que está el usuario AHORA, para elegir la publicidad.
+// Localidad en la que está el usuario AHORA, para elegir la publicidad.
 // No usa el perfil: alguien de La Plata que hoy está en Rosario ve la de Rosario.
 //
 // Dos fuentes, en este orden:
-//   1. El municipio que el usuario ELIGIÓ a mano ("¿Dónde querés jugar?"). Sirve cuando el
+//   1. La localidad que el usuario ELIGIÓ a mano ("¿Dónde querés jugar?"). Sirve cuando el
 //      GPS no la da (fuera de Argentina, sin permiso, zona rural) o cuando quiere ver otra.
 //      Se recuerda en localStorage hasta que la cambie o toque "Buscar cerca de mí".
-//      Con un municipio elegido no se pide el GPS.
+//      Con una localidad elegida no se pide el GPS.
 //   2. El GPS del navegador (pide permiso). Las coordenadas se convierten a localidad en
 //      el dispositivo (lib/geo/locality-locator.ts) y no se envían: a la base solo viaja
 //      el código de la localidad.
 //
-// Sin ninguna de las dos no hay municipio, y entonces se muestran solo las nacionales.
+// Sin ninguna de las dos no hay localidad, y entonces se muestran solo las nacionales.
 // (La IP solo da una provincia aproximada: no sirve para publicidad municipal.)
 //
 // El resultado del GPS se recuerda unos minutos en sessionStorage para no repetir el
@@ -35,9 +35,9 @@ export interface CurrentLocality {
     locality: LocalityInfo | null
     /** Provincia (ISO), aunque no esté dentro de una localidad (zona rural). */
     province: string | null
-    /** true si hay resultado (GPS respondió o el usuario eligió un municipio). */
+    /** true si hay resultado (GPS respondió o el usuario eligió una localidad). */
     located: boolean
-    /** true si el GPS lo ubicó fuera de Argentina (y no eligió un municipio). */
+    /** true si el GPS lo ubicó fuera de Argentina (y no eligió una localidad). */
     abroad: boolean
     /** true si la localidad la eligió el usuario a mano. */
     manual: boolean
@@ -49,11 +49,11 @@ export interface CurrentLocality {
     gpsError: GpsError
     /** Vuelve a intentar con el GPS: espera más y pide una posición nueva. */
     retry: () => void
-    /** Elige un municipio a mano (deja de usar el GPS). */
+    /** Elige una localidad a mano (deja de usar el GPS). */
     choose: (locality: LocalityInfo) => void
-    /** Sin municipio: solo promociones nacionales, sin usar el GPS (se recuerda). */
+    /** Sin localidad: solo promociones nacionales, sin usar el GPS (se recuerda). */
     chooseNone: () => void
-    /** Olvida el municipio elegido y busca con el GPS ("Buscar cerca de mí"). */
+    /** Olvida la localidad elegida y busca con el GPS ("Buscar cerca de mí"). */
     locateMe: () => void
 }
 
@@ -90,7 +90,7 @@ function writeCache(v: Omit<Cached, 'at'>) {
     }
 }
 
-/** Elección a mano: un municipio, o NONE = "sin municipio, solo promociones nacionales". */
+/** Elección a mano: una localidad, o NONE = "sin localidad, solo promociones nacionales". */
 const NONE = 'none' as const
 type Chosen = LocalityInfo | typeof NONE
 
@@ -159,7 +159,7 @@ export function useCurrentLocality(enabled = true): CurrentLocality {
 
     useEffect(() => {
         if (!enabled || typeof window === 'undefined') return
-        // Con un municipio elegido (o sin haber leído todavía si la hay) no se usa el GPS
+        // Con una localidad elegida (o sin haber leído todavía si la hay) no se usa el GPS
         if (chosen !== null) {
             setLocating(false)
             return

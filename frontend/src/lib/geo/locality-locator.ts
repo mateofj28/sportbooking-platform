@@ -1,11 +1,11 @@
 // ============================================================
 // lib/geo/locality-locator.ts
 //
-// ¿En qué localidad (municipio) está una coordenada? Se resuelve EN EL NAVEGADOR con
+// ¿En qué localidad está una coordenada? Se resuelve EN EL NAVEGADOR con
 // los límites oficiales (public/geo/ar-localities.json, generado por
 // scripts/build-ar-localities.mjs desde Georef / IGN, CC BY 4.0).
 //
-// Localidad = municipio (incluye partidos de Buenos Aires y comunas de CABA); en
+// Localidad = localidad (incluye partidos de Buenos Aires y comunas de CABA); en
 // Santiago del Estero y Santa Cruz, departamento. Código "mun-<id>" / "dep-<id>".
 //
 // Privacidad: las coordenadas nunca salen del dispositivo. A la base solo viaja el

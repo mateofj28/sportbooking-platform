@@ -58,7 +58,7 @@ export const NAV_SECTIONS: NavSection[] = [
     // Barra de abajo (celular)
     { key: "inicio", label: "Inicio", href: "/inicio", icon: HomeIcon, activeIcon: HomeSolid, tab: true, available: true, match: (p) => p === "/inicio" },
     { key: "canchas", label: "Canchas", href: "/facilities", icon: MapPinIcon, activeIcon: MapPinSolid, tab: true, available: true },
-    { key: "reservas", label: "Mis reservas", href: "/bookings", icon: CalendarIcon, activeIcon: CalendarSolid, tab: true, available: true },
+    { key: "reservas", label: "Mis reservas", href: "/bookings", icon: CalendarIcon, activeIcon: CalendarSolid, tab: true, available: true, dot: "trainerNotes" },
     { key: "billetera", label: "Billetera", href: "/wallet", icon: WalletIcon, activeIcon: WalletSolid, tab: true, available: true },
 
     // "Más" -> Mi cuenta
@@ -81,7 +81,7 @@ export const NAV_SECTIONS: NavSection[] = [
 ];
 
 /** Datos del usuario que habilitan secciones condicionales (onlyWith). */
-export interface NavContext { schools?: boolean; schoolDue?: boolean }
+export interface NavContext { schools?: boolean; schoolDue?: boolean; trainerNotes?: boolean }
 
 /** Desde cuántas opciones la hoja "Más" muestra un buscador. */
 export const MORE_SEARCH_FROM = 9;

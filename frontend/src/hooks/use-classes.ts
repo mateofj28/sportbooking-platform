@@ -419,6 +419,26 @@ export interface MyTrainerNote {
     trainer: { id: string; firstName: string; lastName: string; avatarUrl: string | null }
 }
 
+/** Observaciones sin ver (punto azul de Mis reservas, migración 104). */
+export function useMyTrainerNotesUnseen() {
+    const userId = useAuthStore((s) => s.user?.id)
+    return useQuery({
+        queryKey: [...CLASSES_KEY, 'my-trainer-notes-unseen', userId],
+        enabled: !!userId,
+        staleTime: 60_000,
+        queryFn: () => rpc<number>('my_trainer_notes_unseen'),
+    })
+}
+
+/** Al abrir Mis reservas → Clases, las observaciones pasan a vistas. */
+export function useMarkTrainerNotesSeen() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: () => rpc<null>('mark_trainer_notes_seen'),
+        onSuccess: () => { void queryClient.invalidateQueries({ queryKey: [...CLASSES_KEY, 'my-trainer-notes-unseen'] }) },
+    })
+}
+
 export function useMyTrainerNotes() {
     const userId = useAuthStore((s) => s.user?.id)
     return useQuery({

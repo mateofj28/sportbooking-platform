@@ -6,11 +6,11 @@ import {
     Button, Card, CardBody, Chip, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Pagination, Spinner, Textarea,
 } from "@heroui/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AcademicCapIcon, ArrowPathRoundedSquareIcon, ArrowTrendingUpIcon, CalendarIcon, ClockIcon, MapPinIcon, UserIcon } from "@heroicons/react/24/outline";
 import { PayClassButton } from "@/components/classes/pay-class-button";
 import {
-    useCancelClassBooking, useCancelRecurringClass, useMyClassBookings, useMyRecurringClasses, useMyTrainerNotes,
+    useCancelClassBooking, useCancelRecurringClass, useMarkTrainerNotesSeen, useMyClassBookings, useMyRecurringClasses, useMyTrainerNotes, useMyTrainerNotesUnseen,
     type MyClassBooking, type MyRecurringClass,
 } from "@/hooks/use-classes";
 import { serverNow } from "@/lib/clock";
@@ -27,6 +27,11 @@ export function MyClassesTab() {
     const { data, isLoading } = useMyClassBookings(scope, page, PAGE_SIZE);
     const { data: series } = useMyRecurringClasses();
     const { data: trainerNotes } = useMyTrainerNotes();
+    const { data: unseenNotes } = useMyTrainerNotesUnseen();
+    const markSeen = useMarkTrainerNotesSeen();
+    // Ver esta pantalla con las observaciones cargadas = verlas: se apaga el punto azul
+    const hasNotes = (trainerNotes ?? []).length > 0;
+    useEffect(() => { if (hasNotes && (unseenNotes ?? 0) > 0 && !markSeen.isPending) markSeen.mutate(); }, [hasNotes, unseenNotes]); // eslint-disable-line react-hooks/exhaustive-deps
     const cancel = useCancelClassBooking();
     const cancelSeries = useCancelRecurringClass();
     const addToast = useToastStore((s) => s.addToast);

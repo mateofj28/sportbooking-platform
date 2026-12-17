@@ -28,6 +28,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { MobileDrawer } from "@/components/layout/mobile-drawer";
 import { usePanelAccess } from "@/hooks/use-panel-access";
+import { useMyTrainerNotesUnseen } from "@/hooks/use-classes";
 import { useMySchoolAlerts, useMySchoolInvitations } from "@/hooks/use-schools";
 import { groupedSections, type NavContext } from "@/lib/navigation";
 import { ArrowRightStartOnRectangleIcon, Bars3Icon, CalendarIcon, CheckIcon, ChevronLeftIcon, ComputerDesktopIcon, EyeIcon, MoonIcon, Squares2X2Icon, SunIcon, TrophyIcon, WalletIcon } from "@heroicons/react/24/outline";
@@ -91,7 +92,9 @@ export function Navbar() {
     const { hasPanel: isAdminUser, panelLabel, isSchoolMember, isSchoolAdmin } = usePanelAccess();
     const { data: schoolInvites } = useMySchoolInvitations();
     const { data: schoolAlerts } = useMySchoolAlerts();
+    const { data: unseenNotes } = useMyTrainerNotesUnseen();
     const navCtx: NavContext = {
+        trainerNotes: (unseenNotes ?? 0) > 0,
         schools: isSchoolMember || (schoolInvites?.length ?? 0) > 0,
         schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0,
     };
@@ -129,7 +132,7 @@ export function Navbar() {
                                 className="relative flex items-center justify-center rounded-lg p-1 text-white hover:bg-white/10 sm:hidden"
                         >
                             <Bars3Icon className="h-6 w-6" aria-hidden="true" />
-                                {navCtx.schoolDue && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[#2F54D6]" aria-hidden="true" />}
+                                {(navCtx.schoolDue || navCtx.trainerNotes) && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[#2F54D6]" aria-hidden="true" />}
                         </button>
                 ) : null}
                 <NavbarBrand>
@@ -160,8 +163,9 @@ export function Navbar() {
                 )}
                 {showClientLinks && isAuthenticated && (
                     <NavbarItem>
-                        <Link href="/bookings" className="text-sm font-medium text-white hover:text-white/80">
+                        <Link href="/bookings" className="relative text-sm font-medium text-white hover:text-white/80">
                             Mis Reservas
+                            {navCtx.trainerNotes && <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-white" role="status" aria-label="Tenés una observación nueva" />}
                         </Link>
                     </NavbarItem>
                 )}
@@ -239,7 +243,7 @@ export function Navbar() {
                                         </div>
                                         {/* Items */}
                                         <div className="py-1">
-                                            <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" />
+                                            <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" dot={navCtx.trainerNotes} />
                                             <MenuItem href="/wallet" icon={<WalletIcon className="h-4 w-4" />} label="Mi billetera" />
                                             {/* Mi Perfil, Notificaciones y las secciones nuevas (lib/navigation.ts) */}
                                                 {groupedSections(user?.role, navCtx).map((g) => (

@@ -210,7 +210,9 @@ Relación clave:
 - Una categoría usada por alguna clase no se borra desde Deportes: se desactiva.
 - **Observaciones**: el entrenador las deja sobre un alumno que ya completó una clase con él (1 a 1000 caracteres). Las ven
   **el entrenador y el alumno** (en Mis reservas → Clases, "Observaciones de tus entrenadores"); solo el autor las edita
-  o borra. El admin general y el de sede no tienen vista nueva. Funciones: `trainer_list_student_notes`,
+  o borra. Una observación nueva (o editada) le prende al alumno un **punto azul** en *Mis reservas* (barra de arriba y menú);
+  se apaga al abrir Mis reservas → Clases (student_seen_at, migración 104; my_trainer_notes_unseen,
+  mark_trainer_notes_seen). Sin email. El admin general y el de sede no tienen vista nueva. Funciones: `trainer_list_student_notes`,
   `trainer_save_student_note`, `trainer_delete_student_note`, `my_trainer_notes`.
 ### Etapa 2: reservar una clase única
 

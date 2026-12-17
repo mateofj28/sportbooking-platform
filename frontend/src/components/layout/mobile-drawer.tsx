@@ -21,6 +21,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { usePanelAccess } from "@/hooks/use-panel-access";
+import { useMyTrainerNotesUnseen } from "@/hooks/use-classes";
 import { useMySchoolAlerts, useMySchoolInvitations } from "@/hooks/use-schools";
 import { groupedSections, isSectionActive, MORE_SEARCH_FROM, tabSections, type NavContext, type NavSection } from "@/lib/navigation";
 
@@ -39,8 +40,9 @@ export function MobileDrawer({ isOpen, onClose }: Props) {
     const { hasPanel: isAdminUser, panelLabel, isSchoolMember } = usePanelAccess();
     const { data: schoolInvites } = useMySchoolInvitations();
     const { data: schoolAlerts } = useMySchoolAlerts();
+    const { data: unseenNotes } = useMyTrainerNotesUnseen();
     const hasSchools = isSchoolMember || (schoolInvites?.length ?? 0) > 0;
-    const navCtx: NavContext = { schools: hasSchools, schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0 };
+    const navCtx: NavContext = { schools: hasSchools, schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0, trainerNotes: (unseenNotes ?? 0) > 0 };
 
     // Primero lo principal (antes la barra de abajo) y después los grupos
     const groups = useMemo(() => {

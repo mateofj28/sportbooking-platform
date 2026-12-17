@@ -448,7 +448,8 @@ Abrí la app en el celular, o con el navegador en modo celular (F12 → ícono d
 - [ ] 17b.3 **Observaciones → Agregar** un texto. Queda en la lista y el botón muestra "(1)".
 - [ ] 17b.4 Editala y borrala. Más de 1000 caracteres no se puede escribir.
 - [ ] 17b.5 **CLI:** en Mis reservas → Clases aparece "Observaciones de tus entrenadores" con el texto y el nombre del entrenador, y cada clase muestra su categoría.
-- [ ] 17b.6 Un cliente sin observaciones no ve esa sección.
+- [ ] 17b.6 Tras 17b.3, el **CLI** ve un punto azul en *Mis Reservas* (barra de arriba o menú del celular). Al abrir Clases el punto se apaga y no vuelve solo. Si el entrenador edita la observación, vuelve a aparecer.
+- [ ] 17b.7 Un cliente sin observaciones no ve esa sección.
 ---
 
 ## Registro de fallas

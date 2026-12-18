@@ -212,7 +212,11 @@ Relación clave:
   **el entrenador y el alumno** (en Mis reservas → Clases, "Observaciones de tus entrenadores"); solo el autor las edita
   o borra. Una observación nueva (o editada) le prende al alumno un **punto azul** en *Mis reservas* (barra de arriba y menú);
   se apaga al abrir Mis reservas → Clases (student_seen_at, migración 104; my_trainer_notes_unseen,
-  mark_trainer_notes_seen). Sin email. El admin general y el de sede no tienen vista nueva. Funciones: `trainer_list_student_notes`,
+  mark_trainer_notes_seen). Sin email. El admin general y el de sede no tienen vista nueva.
+- **Actividades** (migración 107): el entrenador también deja **actividades** a un alumno (lo que tiene que practicar), con
+  el botón "Actividades (N)" de Alumnos. Funcionan igual que las observaciones (mismo límite, mismas reglas, mismo
+  punto azul) y se guardan en la misma tabla con `kind = ACTIVITY`. El alumno las ve en Mis reservas → Clases,
+  "Actividades de tus entrenadores". Funciones: `trainer_list_student_notes`,
   `trainer_save_student_note`, `trainer_delete_student_note`, `my_trainer_notes`.
 ### Etapa 2: reservar una clase única
 

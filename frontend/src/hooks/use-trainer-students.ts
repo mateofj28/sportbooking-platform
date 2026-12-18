@@ -24,6 +24,8 @@ export interface TrainerStudent {
     categories: { sport: string; names: string[] }[]
     /** Cantidad de observaciones que dejó el entrenador. */
     notes: number
+    /** Cantidad de actividades que dejó el entrenador (migración 107). */
+    activities: number
 }
 
 export function useTrainerStudents(search: string) {
@@ -78,6 +80,9 @@ export function useAdminTrainerStudents(trainerId: string, search: string, page:
 // Observaciones sobre un alumno (migración 103): las ven el entrenador y el alumno
 // ---------------------------------------------------------------
 
+/** NOTE = observación; ACTIVITY = actividad (migración 107). */
+export type NoteKind = 'NOTE' | 'ACTIVITY'
+
 export interface StudentNote {
     id: string
     body: string
@@ -85,13 +90,13 @@ export interface StudentNote {
     editedAt: string | null
 }
 
-export function useStudentNotes(studentId: string | null) {
+export function useStudentNotes(studentId: string | null, kind: NoteKind = 'NOTE') {
     const userId = useAuthStore((s) => s.user?.id)
     return useQuery({
-        queryKey: ['trainer-student-notes', userId, studentId],
+        queryKey: ['trainer-student-notes', userId, studentId, kind],
         enabled: !!userId && !!studentId,
         queryFn: async () => {
-            const { data, error } = await callRpc<StudentNote[]>('trainer_list_student_notes', { p_student: studentId })
+            const { data, error } = await callRpc<StudentNote[]>('trainer_list_student_notes', { p_student: studentId, p_kind: kind })
             if (error) throw new Error(error)
             return data as StudentNote[]
         },
@@ -113,8 +118,8 @@ function useNoteMutation<V>(fn: string, params: (v: V) => Record<string, unknown
 }
 
 export function useSaveStudentNote() {
-    return useNoteMutation<{ studentId: string; id: string | null; body: string }>('trainer_save_student_note',
-        (v) => ({ p_student: v.studentId, p_id: v.id, p_body: v.body }))
+    return useNoteMutation<{ studentId: string; id: string | null; body: string; kind: NoteKind }>('trainer_save_student_note',
+        (v) => ({ p_student: v.studentId, p_id: v.id, p_body: v.body, p_kind: v.kind }))
 }
 
 export function useDeleteStudentNote() {

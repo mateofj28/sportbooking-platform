@@ -8,10 +8,10 @@ import {
     TableBody, TableCell, TableColumn, TableHeader, TableRow, useDisclosure,
 } from "@heroui/react";
 import { useState } from "react";
-import { ChatBubbleLeftRightIcon, MagnifyingGlassIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
+import { ChatBubbleLeftRightIcon, ClipboardDocumentListIcon, MagnifyingGlassIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { DataTable } from "@/components/shared/data-table";
 import { StudentNotesModal } from "@/components/trainer/student-notes-modal";
-import { useTrainerStudents, type TrainerStudent } from "@/hooks/use-trainer-students";
+import { useTrainerStudents, type NoteKind, type TrainerStudent } from "@/hooks/use-trainer-students";
 import { formatDateShortAr } from "@/lib/datetime";
 import { TRAINER_MESSAGE_MAX, trainerMessageSchema } from "@/lib/validations/trainer.schema";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -26,7 +26,7 @@ export default function TrainerStudentsPage() {
     const [current, setCurrent] = useState<TrainerStudent | null>(null);
     const [text, setText] = useState("");
     const [error, setError] = useState<string | null>(null);
-    const [notesFor, setNotesFor] = useState<TrainerStudent | null>(null);
+    const [notesFor, setNotesFor] = useState<{ student: TrainerStudent; kind: NoteKind } | null>(null);
 
     const openStudent = (s: TrainerStudent) => {
         setCurrent(s); setText(""); setError(null); modal.onOpen();
@@ -97,8 +97,12 @@ export default function TrainerStudentsPage() {
                                 <TableCell>
                                   <div className="flex flex-wrap gap-2">
                                     <Button size="sm" variant="flat" startContent={<PencilSquareIcon className="h-4 w-4" aria-hidden="true" />}
-                                        onPress={() => setNotesFor(s)}>
+                                        onPress={() => setNotesFor({ student: s, kind: "NOTE" })}>
                                         Observaciones{s.notes > 0 ? ` (${s.notes})` : ""}
+                                    </Button>
+                                    <Button size="sm" variant="flat" startContent={<ClipboardDocumentListIcon className="h-4 w-4" aria-hidden="true" />}
+                                        onPress={() => setNotesFor({ student: s, kind: "ACTIVITY" })}>
+                                        Actividades{s.activities > 0 ? ` (${s.activities})` : ""}
                                     </Button>
                                     <Button size="sm" variant="flat" color="primary" isDisabled={!whatsappUrl(s.phone)}
                                         startContent={<ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden="true" />}
@@ -113,7 +117,7 @@ export default function TrainerStudentsPage() {
                 </DataTable>
             )}
 
-            <StudentNotesModal studentId={notesFor?.studentId ?? null} studentName={notesFor ? fullName(notesFor) : ""} onClose={() => setNotesFor(null)} />
+            <StudentNotesModal studentId={notesFor?.student.studentId ?? null} studentName={notesFor ? fullName(notesFor.student) : ""} kind={notesFor?.kind} onClose={() => setNotesFor(null)} />
 
             <Modal isOpen={modal.isOpen} onClose={modal.onClose} size="lg" scrollBehavior="inside" placement="center">
                 <ModalContent>

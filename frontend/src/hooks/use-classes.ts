@@ -413,6 +413,8 @@ export function useCancelRecurringClass() {
 /** Observaciones que dejaron los entrenadores sobre el alumno (migración 103). */
 export interface MyTrainerNote {
     id: string
+    /** NOTE = observación; ACTIVITY = actividad (migración 107). */
+    kind: 'NOTE' | 'ACTIVITY'
     body: string
     createdAt: string
     editedAt: string | null

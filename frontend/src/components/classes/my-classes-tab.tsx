@@ -68,22 +68,25 @@ export function MyClassesTab() {
 
     return (
         <div className="mt-6 space-y-4">
-            {(trainerNotes ?? []).length > 0 && (
-                <section className="space-y-2" aria-labelledby="obs-entrenadores">
-                    <h2 id="obs-entrenadores" className="text-base font-semibold">Observaciones de tus entrenadores</h2>
-                    {trainerNotes!.map((n) => (
-                        <Card key={n.id} shadow="none" className="w-full bg-content1">
-                            <CardBody className="gap-1 p-4">
-                                <p className="whitespace-pre-wrap break-words text-sm">{n.body}</p>
-                                <p className="text-xs text-default-500">
-                                    {n.trainer.firstName} {n.trainer.lastName} · {formatDateTimeAr(n.createdAt)}{n.editedAt ? " · editada" : ""}
-                                </p>
-                            </CardBody>
-                        </Card>
-                    ))}
-                </section>
-            )}
-
+            {([["NOTE", "Observaciones de tus entrenadores", "obs-entrenadores"], ["ACTIVITY", "Actividades de tus entrenadores", "act-entrenadores"]] as const).map(([kind, title, id]) => {
+                const items = (trainerNotes ?? []).filter((n) => (n.kind ?? "NOTE") === kind);
+                if (items.length === 0) return null;
+                return (
+                    <section key={kind} className="space-y-2" aria-labelledby={id}>
+                        <h2 id={id} className="text-base font-semibold">{title}</h2>
+                        {items.map((n) => (
+                            <Card key={n.id} shadow="none" className="w-full bg-content1">
+                                <CardBody className="gap-1 p-4">
+                                    <p className="whitespace-pre-wrap break-words text-sm">{n.body}</p>
+                                    <p className="text-xs text-default-500">
+                                        {n.trainer.firstName} {n.trainer.lastName} · {formatDateTimeAr(n.createdAt)}{n.editedAt ? " · editada" : ""}
+                                    </p>
+                                </CardBody>
+                            </Card>
+                        ))}
+                    </section>
+                );
+            })}
             {activeSeries.length > 0 && (
                 <section className="space-y-2" aria-labelledby="clases-fijas">
                     <h2 id="clases-fijas" className="text-base font-semibold">Clases fijas</h2>

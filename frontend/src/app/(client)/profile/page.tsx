@@ -189,11 +189,11 @@ export default function ProfilePage() {
 
                         {/* 6. Eliminar cuenta: al final, aparte y con poco peso */}
                         <Section title="Eliminar cuenta">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <p className="min-w-[16rem] flex-1 text-sm text-default-500">
+                            <div className="flex flex-col gap-4">
+                                <p className="text-sm text-default-500">
                                     Borra tus datos personales y cierra tu acceso. Es definitivo y no se puede deshacer.
                                 </p>
-                                <Button color="danger" variant="bordered" className="sm:ml-auto" startContent={<TrashIcon className="h-4 w-4" aria-hidden="true" />}
+                                <Button color="danger" variant="bordered" className="self-end" startContent={<TrashIcon className="h-4 w-4" aria-hidden="true" />}
                                     onPress={() => setEditing("delete")}>
                                     Eliminar mi cuenta
                                 </Button>

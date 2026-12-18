@@ -17,8 +17,10 @@ import { useToastStore } from "@/stores/toast-store";
 import { Navbar } from "@/components/layout/navbar";
 import { PhoneInput, COUNTRY_CODES, validatePhoneNumber } from "@/components/shared/phone-input";
 import {
-    CameraIcon, EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, PhoneIcon, ShieldCheckIcon,
+    CameraIcon, DocumentTextIcon, EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, PhoneIcon, ShieldCheckIcon, TrashIcon,
 } from "@heroicons/react/24/outline";
+import Link from "next/link";
+import { DeleteAccountModal } from "@/components/shared/delete-account-modal";
 import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -58,7 +60,7 @@ type Profile = {
 export default function ProfilePage() {
     const { user, isAuthenticated, isHydrated } = useAuthStore();
     const router = useRouter();
-    const [editing, setEditing] = useState<"email" | "phone" | "password" | null>(null);
+    const [editing, setEditing] = useState<"email" | "phone" | "password" | "delete" | null>(null);
 
     useEffect(() => {
         if (isHydrated && !isAuthenticated) router.replace("/login");
@@ -171,9 +173,37 @@ export default function ProfilePage() {
                             </div>
                         </Section>
 
+                        {/* 5. Legal */}
+                        <Section title="Legal">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                    <IconBox><DocumentTextIcon className="h-5 w-5" /></IconBox>
+                                    <div>
+                                        <p className="text-base font-semibold">Términos y condiciones</p>
+                                        <p className="text-xs text-default-500">Cómo funcionan las reservas, los créditos y el uso de la plataforma.</p>
+                                    </div>
+                                </div>
+                                <Button as={Link} href="/terminos" variant="bordered">Leer</Button>
+                            </div>
+                        </Section>
+
+                        {/* 6. Eliminar cuenta: al final, aparte y con poco peso */}
+                        <Section title="Eliminar cuenta">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <p className="max-w-md text-sm text-default-500">
+                                    Borra tus datos personales y cierra tu acceso. Es definitivo y no se puede deshacer.
+                                </p>
+                                <Button color="danger" variant="bordered" startContent={<TrashIcon className="h-4 w-4" aria-hidden="true" />}
+                                    onPress={() => setEditing("delete")}>
+                                    Eliminar mi cuenta
+                                </Button>
+                            </div>
+                        </Section>
+
                         <EmailModal isOpen={editing === "email"} current={currentEmail} onClose={() => setEditing(null)} />
                         <PhoneModal isOpen={editing === "phone"} current={profile.phone} onClose={() => setEditing(null)} />
                         <PasswordModal isOpen={editing === "password"} onClose={() => setEditing(null)} />
+                        <DeleteAccountModal isOpen={editing === "delete"} onClose={() => setEditing(null)} />
                     </>
                 )}
             </main>

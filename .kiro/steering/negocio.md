@@ -116,6 +116,13 @@ Relación clave:
 
 ## Perfil del usuario
 
+- **Legal y baja** (Mi Perfil, migraciones 109 y 110): la sección *Legal* lleva a /terminos. *Eliminar cuenta* **anonimiza** (no borra filas:
+  reservas, créditos y cuotas son registros de dinero): se borran nombre, DNI, teléfono, foto, email y datos de los hijos, la cuenta
+  queda inactiva y bloqueada en Auth, y el email se libera. Pide **contraseña** y escribir **ELIMINAR** (Edge Function `delete-account`).
+  Solo los **clientes** se eliminan solos; admin y entrenador piden la baja a la administración. **Se bloquea** si hay reservas de cancha
+  o clases próximas, hijos postulados/inscriptos, cuotas de escuela pendientes o si es parte del equipo de una escuela. Los créditos
+  disponibles **se pierden** (se avisa antes). Funciones: `account_deletion_status`, `account_deletion_blockers`, `anonymize_account`.
+
 - En "Mi Perfil" el usuario (cliente o admin de sede) edita su **teléfono** (con `PhoneInput`: país + validación)
   y su **email**. **Nombre y apellido** se muestran como texto (fijos; los corrige el admin general).
 - El email se cambia por Supabase Auth (`auth.updateUser`), que manda un link de confirmación; al confirmarlo, el

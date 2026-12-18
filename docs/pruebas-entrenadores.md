@@ -441,6 +441,13 @@ Abrí la app en el celular, o con el navegador en modo celular (F12 → ícono d
 
 ---
 
+## 17d. Mi Perfil: términos y eliminar cuenta
+
+- [ ] 17d.1 **Mi Perfil → Legal → Leer** abre los términos y condiciones (sección 8 explica la eliminación de cuenta).
+- [ ] 17d.2 **Eliminar mi cuenta** con una reserva próxima: la ventana lista el motivo y solo tiene *Entendido*.
+- [ ] 17d.3 **ENT/ADMIN:** la ventana dice que pidan la baja a la administración.
+- [ ] 17d.4 Cliente **sin pendientes** (usar uno de prueba): contraseña mal → "La contraseña no es correcta"; sin escribir ELIMINAR el botón está apagado. Con todo bien: se cierra la sesión, no puede volver a entrar y su nombre figura como "Cuenta eliminada" en el historial del admin.
+
 ## 17c. Trabajo realizado en la clase
 
 - [ ] 17c.1 **ENT → Mis clases → Historial:** una clase ya empezada dice **Sin cargar** en *Trabajo realizado*. En **Ver** hay un cuadro para escribirlo; **Guardar** lo graba y la tabla lo muestra.

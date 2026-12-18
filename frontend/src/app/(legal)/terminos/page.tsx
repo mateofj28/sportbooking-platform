@@ -155,7 +155,7 @@ export default function TermsPage() {
                             confirmaciones, recordatorios y avisos relacionados con el servicio.
                         </p>
                         <p>
-                            Para mostrarte promociones de la localidad en el que estás, la plataforma puede usar
+                            Para mostrarte promociones de la localidad en la que estás, la plataforma puede usar
                             la ubicación de tu dispositivo, si nos das permiso en el navegador. La ubicación se
                             convierte en localidad dentro del mismo dispositivo: solo se utiliza la localidad,
                             no se guarda y podés retirar el permiso cuando quieras desde la configuración de tu
@@ -163,8 +163,17 @@ export default function TermsPage() {
                         </p>
                         <p>
                             No compartimos tus datos con terceros ajenos a la operación del servicio sin tu
-                            consentimiento, salvo obligación legal. Podés solicitar la actualización o baja
-                            de tu cuenta en cualquier momento.
+                            consentimiento, salvo obligación legal. Podés solicitar la actualización de tus
+                            datos en cualquier momento.
+                        </p>
+                        <p>
+                            Podés eliminar tu cuenta desde Mi Perfil. Al hacerlo, borramos tu nombre, DNI,
+                            teléfono, foto y correo electrónico, y cerramos tu acceso. No se puede deshacer.
+                            Las reservas, los movimientos de créditos y las cuotas ya realizados se conservan sin
+                            tu nombre, porque son registros de dinero que debemos guardar. Los créditos que
+                            tengas disponibles se pierden: no se devuelven en dinero ni se transfieren. No
+                            podés eliminar la cuenta mientras tengas reservas o clases próximas, hijos
+                            inscriptos en una escuela o cuotas de escuela pendientes.
                         </p>
                     </Section>
 

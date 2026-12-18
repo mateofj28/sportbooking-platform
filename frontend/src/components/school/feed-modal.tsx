@@ -12,7 +12,7 @@ export function FeedModal({ enrollmentId, title, onClose }: { enrollmentId: stri
     const { data, isLoading } = useMySchoolFeed(enrollmentId);
     const seen = useMarkSchoolFeedSeen();
     const { mutate: markSeen } = seen;
-    useEffect(() => { if (enrollmentId) markSeen(); }, [enrollmentId, markSeen]);
+    useEffect(() => { if (enrollmentId) markSeen(enrollmentId); }, [enrollmentId, markSeen]);
     const a = data?.attendance;
     const total = a ? a.present + a.absent + a.excused : 0;
 

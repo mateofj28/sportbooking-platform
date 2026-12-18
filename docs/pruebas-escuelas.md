@@ -314,6 +314,8 @@ Los pasos con 📧 mandan un email: si no te llega, no es un error todavía. Se 
 ### Lo que ve el padre (PADRE-1)
 - [ ] **4.14 Hacé:** como **PADRE-1**, mirá el menú.
   - ✅ **Punto azul** en "Mis hijos" (y en el botón del menú en celular).
+- [ ] **4.14b Hacé:** en **Mis hijos**, mirá el botón **"Ver seguimiento"** de Sofía.
+  - ✅ Tiene un **punto azul** y dice "Hay novedades sin ver". Al abrirlo el punto desaparece (el de otro hijo, si tiene novedades, sigue). Una observación compartida nueva o editada lo vuelve a prender.
 - [ ] **4.15 Hacé:** **Mis hijos** → Sofía → **"Ver seguimiento (asistencia y observaciones)"**.
   - ✅ "Clases suspendidas": la de la semana siguiente con "Feriado".
   - ✅ "Asistencia": 100%, con el chip del día "Presente".

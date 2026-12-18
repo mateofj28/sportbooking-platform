@@ -307,6 +307,8 @@ export interface MyEnrollment {
     divisionName: string | null; requestedDivisionName: string | null; holdAmount: number
     /** Cobro automático de la cuota (migración 089). */
     autoPay: boolean
+    /** Novedades del seguimiento sin ver (observaciones, actividades, suspensiones): punto azul (migración 106). */
+    news: number
     requestedAt: string; decidedAt: string | null; rejectReason: string | null; endedAt: string | null
     waitlistPosition: number | null; whatsappSchool: string | null; whatsappDivision: string | null
     fees: { feeId: string; period: string; total: number; status: FeeStatus; dueDate: string; paidAt: string | null }[]
@@ -517,7 +519,10 @@ export function useMySchoolFeed(enrollmentId: string | null) {
 export function useMarkSchoolFeedSeen() {
     const queryClient = useQueryClient()
     return useMutation({
-        mutationFn: () => rpc<void>('mark_school_feed_seen'),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: [...SCHOOLS_KEY, 'alerts'] }),
+        mutationFn: (enrollmentId: string) => rpc<void>('mark_school_feed_seen', { p_enrollment: enrollmentId }),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: [...SCHOOLS_KEY, 'alerts'] })
+            void queryClient.invalidateQueries({ queryKey: [...SCHOOLS_KEY, 'students', 'mine'] })
+        },
     })
 }

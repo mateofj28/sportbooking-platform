@@ -6,7 +6,7 @@ import { Avatar, Button, Card, CardBody, Chip, Spinner, Switch, useDisclosure } 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChatBubbleLeftRightIcon, ExclamationTriangleIcon, PencilIcon, PlusIcon, TrashIcon, UserGroupIcon } from "@heroicons/react/24/outline";
+import { ChatBubbleLeftRightIcon, ChevronRightIcon, ClipboardDocumentListIcon, ExclamationTriangleIcon, PencilIcon, PlusIcon, TrashIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { Credits } from "@/components/trainer/credits";
@@ -97,13 +97,14 @@ export default function MyStudentsPage() {
                         </div>
                     ) : students!.map((s) => (
                         <Card key={s.studentId} shadow="none" className="bg-content1">
-                            <CardBody className="gap-4 p-5">
+                            <CardBody className="gap-5 p-4 sm:p-6">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <div className="flex items-center gap-3">
-                                        <Avatar name={`${s.firstName} ${s.lastName}`} />
-                                        <div>
-                                            <p className="text-base font-semibold">{s.firstName} {s.lastName}</p>
-                                            <p className="text-xs text-default-500">{s.age} años · DNI {s.dni} · Emergencia: {s.emergencyName} ({s.emergencyPhone})</p>
+                                    <div className="flex items-center gap-4">
+                                        <Avatar size="lg" name={`${s.firstName} ${s.lastName}`} className="shrink-0" />
+                                        <div className="min-w-0">
+                                            <h2 className="text-lg font-semibold leading-tight">{s.firstName} {s.lastName}</h2>
+                                            <p className="mt-0.5 text-sm text-default-500">{s.age} años · DNI {s.dni}</p>
+                                            <p className="text-xs text-default-500">Emergencia: {s.emergencyName} · {s.emergencyPhone}</p>
                                         </div>
                                     </div>
                                     <div className="flex gap-1">
@@ -117,7 +118,7 @@ export default function MyStudentsPage() {
                                 {s.enrollments.length === 0 ? (
                                     <p className="text-sm text-default-500">Sin escuelas todavía. <Link href="/escuelas" className="text-primary">Buscá una</Link> y postulalo.</p>
                                 ) : (
-                                    <ul className="space-y-3">
+                                    <ul className="space-y-4">
                                             {s.enrollments.map((e) => <EnrollmentItem key={e.enrollmentId} e={e} student={s} onAsk={setPending}
                                                 onFeed={(id, title) => setFeed({ id, title })} />)}
                                     </ul>
@@ -142,15 +143,21 @@ function EnrollmentItem({ e, student, onAsk, onFeed }: {
 }) {
     const meta = ENROLLMENT_STATUS_META[e.status];
     const open = e.status === "PENDING" || e.status === "WAITLIST";
-    const paid = e.fees.filter((f) => f.status !== "VOID");
+    const fees = e.fees.filter((f) => f.status !== "VOID");
+    const hasNews = (e.news ?? 0) > 0;
+    const showTracking = e.status === "ACTIVE" || e.status === "DROPPED";
+    const groups = e.status === "ACTIVE" && (e.whatsappSchool || e.whatsappDivision);
     return (
-        <li className="rounded-xl border border-divider p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+        <li className="overflow-hidden rounded-2xl border border-divider bg-background">
+            {/* 1. Quién y en qué estado está: lo primero que se lee */}
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3">
-                    <Avatar size="sm" radius="lg" src={e.schoolLogoUrl ?? undefined} name={e.schoolName} />
+                    <Avatar radius="lg" src={e.schoolLogoUrl ?? undefined} name={e.schoolName} className="shrink-0" />
                     <div className="min-w-0">
-                        <Link href={`/escuelas/${e.schoolId}`} className="font-medium text-foreground hover:text-primary">{e.schoolName}</Link>
-                        <p className="text-xs text-default-500">{e.divisionName ?? e.requestedDivisionName ?? ""} · desde {formatDateShortAr(e.requestedAt)}</p>
+                        <Link href={`/escuelas/${e.schoolId}`} className="block truncate text-base font-semibold text-foreground hover:text-primary">{e.schoolName}</Link>
+                        <p className="text-sm text-default-500">
+                            {e.divisionName ?? e.requestedDivisionName ?? "Sin división"} · Desde {formatDateShortAr(e.requestedAt)}
+                        </p>
                     </div>
                 </div>
                 <Chip size="sm" variant="flat" color={meta.color}>
@@ -158,53 +165,81 @@ function EnrollmentItem({ e, student, onAsk, onFeed }: {
                 </Chip>
             </div>
 
+            {/* 2. Mensajes del estado (postulación, rechazo) */}
             {open && (
-                <p className="mt-3 text-sm text-default-500">
-                    Tenés <Credits amount={e.holdAmount} className="font-semibold" /> retenidos hasta que la escuela decida.
+                <p className="border-t border-divider px-4 py-3 text-sm text-default-500">
+                    Tenés <Credits amount={e.holdAmount} className="font-semibold text-foreground" /> retenidos hasta que la escuela decida.
                     Si no lo aprueban, te los devolvemos.
                 </p>
             )}
             {e.status === "REJECTED" && (
-                <p className="mt-3 text-sm text-default-500">No lo aprobaron{e.rejectReason ? `: ${e.rejectReason}` : ""}. Te devolvimos lo retenido.</p>
+                <p className="border-t border-divider px-4 py-3 text-sm text-default-500">
+                    No lo aprobaron{e.rejectReason ? `: ${e.rejectReason}` : ""}. Te devolvimos lo retenido.
+                </p>
             )}
-            {e.status === "ACTIVE" && (e.whatsappSchool || e.whatsappDivision) && (
-                <div className="mt-3 flex flex-wrap gap-2">
+
+            {/* 3. Acción principal: el seguimiento, con punto azul si hay novedades */}
+            {showTracking && (
+                <button type="button" onClick={() => onFeed(e.enrollmentId, `${student.firstName} · ${e.schoolName}`)}
+                    className="flex w-full items-center gap-3 border-t border-divider px-4 py-3 text-left hover:bg-default-100 focus-visible:outline-2 focus-visible:outline-primary">
+                    <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <ClipboardDocumentListIcon className="h-5 w-5" aria-hidden="true" />
+                        {hasNews && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-primary ring-2 ring-background" role="status" aria-label="Hay novedades sin ver" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-foreground">Ver seguimiento</span>
+                        <span className={`block text-xs ${hasNews ? "font-medium text-primary" : "text-default-500"}`}>
+                            {hasNews ? "Hay novedades sin ver" : "Asistencia y observaciones"}
+                        </span>
+                    </span>
+                    <ChevronRightIcon className="h-4 w-4 shrink-0 text-default-400" aria-hidden="true" />
+                </button>
+            )}
+
+            {/* 4. Grupos de WhatsApp */}
+            {groups && (
+                <div className="flex flex-wrap gap-2 border-t border-divider px-4 py-3">
                     {e.whatsappDivision && <Button as="a" href={e.whatsappDivision} target="_blank" rel="noopener noreferrer" size="sm" variant="flat" color="success"
                         startContent={<ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden="true" />}>Grupo de {e.divisionName}</Button>}
                     {e.whatsappSchool && <Button as="a" href={e.whatsappSchool} target="_blank" rel="noopener noreferrer" size="sm" variant="flat" color="success"
                         startContent={<ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden="true" />}>Grupo general</Button>}
                 </div>
             )}
+
+            {/* 5. Cuotas */}
             {e.status === "ACTIVE" && <AutoPaySwitch e={e} />}
-            {(e.status === "ACTIVE" || e.status === "DROPPED") && (
-                <Button size="sm" variant="bordered" className="mt-3" onPress={() => onFeed(e.enrollmentId, `${student.firstName} · ${e.schoolName}`)}>
-                    Ver seguimiento (asistencia y observaciones)
-                </Button>
+            {fees.length > 0 && (
+                <div className="border-t border-divider px-4 py-3">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-default-500">Cuotas</h4>
+                    <ul className="mt-1 divide-y divide-divider">
+                        {fees.map((f) => {
+                            const unpaid = f.status === "PENDING" || f.status === "OVERDUE";
+                            return (
+                                <li key={f.feeId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
+                                    <div>
+                                        <p className="text-sm font-medium">Cuota {feePeriodLabel(f.period)}</p>
+                                        {unpaid && <p className={`text-xs ${f.status === "OVERDUE" ? "text-danger" : "text-default-500"}`}>Vence {formatDateShortAr(`${f.dueDate}T12:00:00-03:00`)}</p>}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Credits amount={f.total} className="text-sm font-semibold" />
+                                        <Chip size="sm" variant="flat" color={FEE_STATUS_META[f.status].color}>{FEE_STATUS_META[f.status].label}</Chip>
+                                        {unpaid && (
+                                            <Button size="sm" color="primary" variant={f.status === "OVERDUE" ? "solid" : "flat"}
+                                                onPress={() => onAsk({ kind: "pay", id: f.feeId, label: `cuota de ${feePeriodLabel(f.period)} de ${student.firstName}`, amount: f.total })}>
+                                                Pagar
+                                            </Button>
+                                        )}
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
             )}
-            {paid.length > 0 && (
-                <ul className="mt-3 space-y-2 border-t border-divider pt-3 text-sm">
-                    {paid.map((f) => {
-                        const unpaid = f.status === "PENDING" || f.status === "OVERDUE";
-                        return (
-                            <li key={f.feeId} className="flex flex-wrap items-center justify-between gap-2">
-                                <span>Cuota {feePeriodLabel(f.period)}{unpaid && <span className="text-xs text-default-500"> · vence {formatDateShortAr(`${f.dueDate}T12:00:00-03:00`)}</span>}</span>
-                                <span className="flex items-center gap-2">
-                                    <Credits amount={f.total} />
-                                    <Chip size="sm" variant="flat" color={FEE_STATUS_META[f.status].color}>{FEE_STATUS_META[f.status].label}</Chip>
-                                    {unpaid && (
-                                        <Button size="sm" color="primary" variant={f.status === "OVERDUE" ? "solid" : "flat"}
-                                            onPress={() => onAsk({ kind: "pay", id: f.feeId, label: `cuota de ${feePeriodLabel(f.period)} de ${student.firstName}`, amount: f.total })}>
-                                            Pagar
-                                        </Button>
-                                    )}
-                                </span>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
+
+            {/* 6. Acción destructiva: al final y con poco peso */}
             {(open || e.status === "ACTIVE") && (
-                <div className="mt-3 flex justify-end">
+                <div className="flex justify-end border-t border-divider px-4 py-2">
                     {open ? (
                         <Button size="sm" variant="light" color="danger"
                             onPress={() => onAsk({ kind: "withdraw", id: e.enrollmentId, label: student.firstName, amount: e.holdAmount })}>Retirar postulación</Button>
@@ -223,17 +258,18 @@ function AutoPaySwitch({ e }: { e: MyEnrollment }) {
     const addToast = useToastStore((x) => x.addToast);
     const set = useSetSchoolAutoPay();
     return (
-        <div className="mt-3 rounded-lg bg-default-100 px-3 py-2">
-            <Switch size="sm" isSelected={e.autoPay} isDisabled={set.isPending}
+        <div className="flex items-center justify-between gap-4 border-t border-divider px-4 py-3">
+            <div className="min-w-0">
+                <p id={`autopay-${e.enrollmentId}`} className="text-sm font-medium">Cobro automático de la cuota</p>
+                <p className="mt-0.5 text-xs text-default-500">
+                    {e.autoPay ? "La descontamos de tu saldo del 1 al 10 de cada mes. Si no alcanza, te avisamos." : "Te avisamos cada mes y la pagás vos (del 1 al 10)."}
+                </p>
+            </div>
+            <Switch size="sm" aria-labelledby={`autopay-${e.enrollmentId}`} isSelected={e.autoPay} isDisabled={set.isPending}
                 onValueChange={(v) => set.mutate({ enrollmentId: e.enrollmentId, autoPay: v }, {
                     onSuccess: () => addToast(v ? "Cobro automático activado" : "Cobro automático desactivado: pagás cada cuota con el botón Pagar"),
                     onError: (err) => addToast(err.message),
-                })}>
-                <span className="text-sm">Cobro automático de la cuota</span>
-            </Switch>
-            <p className="mt-1 text-xs text-default-500">
-                {e.autoPay ? "La descontamos de tu saldo del 1 al 10 de cada mes. Si no alcanza, te avisamos." : "Te avisamos cada mes y la pagás vos (del 1 al 10)."}
-            </p>
+                })} />
         </div>
     );
 }

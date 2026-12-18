@@ -440,7 +440,7 @@ Relación clave:
 - **Suspender una clase** (`school_suspend_class`): solo los administradores, con motivo. No se puede si ya se tomó
   asistencia. Se avisa por email a los padres de la división.
 - El padre ve en **Mis hijos → Ver seguimiento** (`my_school_feed`) la asistencia, lo compartido y las clases
-  suspendidas. Lo nuevo prende el **punto azul** del menú hasta que lo ve (`mark_school_feed_seen`).
+  suspendidas. Lo nuevo prende el **punto azul** del menú y el de **cada "Ver seguimiento"** (por inscripción, migración 106: `school_enrollment_seen`, `school_enrollment_news`) hasta que ese seguimiento se abre (`mark_school_feed_seen(p_enrollment)`). El punto del menú suma el de todos los hijos.
 - Seguimiento del alumno en el panel (`school_student_tracking`): asistencia, porcentaje y observaciones (todas).
 ### Escuelas — Etapa 5: dinero de la escuela y estadísticas (migraciones 091 y 092)
 - **Saldo de la escuela** = cuotas cobradas (la cuota entera, sin comisión) − pagos recibidos.

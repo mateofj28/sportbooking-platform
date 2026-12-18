@@ -177,9 +177,14 @@ export default function FacilityDetailPage({
     // cambia de turno, día, duración o modo, ese mensaje ya no aplica: se limpia.
     const resetBooking = createBooking.reset;
     const resetRecurring = createRecurring.reset;
+    // OJO: nunca durante el envío. Un reset() desprende la mutación en curso y los onSuccess pasados a mutate()
+    // no se ejecutan: el turno se creaba (y se cobraba) pero la pantalla no se enteraba.
+    const submitting = createBooking.isPending || createRecurring.isPending;
     useEffect(() => {
+        if (submitting) return;
         resetBooking();
         resetRecurring();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedSlot, selectedDate, duration, mode, resetBooking, resetRecurring]);
 
     /** ¿El día tiene al menos un slot disponible? Se evalúa localmente
@@ -217,6 +222,8 @@ export default function FacilityDetailPage({
     // (otro usuario lo reservó), quitar la selección para no confirmar un turno tomado.
     useEffect(() => {
         if (!selectedSlot) return;
+        // Mientras se crea la reserva (o justo después) el turno propio aparece ocupado: no es un aviso ni se limpia
+        if (submitting || createBooking.isSuccess || createRecurring.isSuccess || recurringResult) return;
         const current = timeSlots.find((s) => (typeof s === "string" ? s : s.time) === selectedSlot);
         const stillAvailable = !!current && (typeof current === "string" || current.available);
         if (!stillAvailable) {
@@ -229,7 +236,7 @@ export default function FacilityDetailPage({
             setSelectedSlot(null);
             setStep("select");
         }
-    }, [timeSlots, selectedSlot]);
+    }, [timeSlots, selectedSlot, submitting, createBooking.isSuccess, createRecurring.isSuccess, recurringResult]);
 
     // Duration options (según deporte: fútbol solo 60 min)
     const durationOptions = useMemo(() => {

@@ -119,6 +119,9 @@ export interface ClassInfo {
     trainer: { id: string; firstName: string; lastName: string; avatarUrl: string | null }
     cancelledAt: string | null
     cancellationReason: string | null
+    /** Trabajo realizado en la clase, escrito por el entrenador (migración 108). */
+    workDone?: string | null
+    workDoneAt?: string | null
     taken: number
     /** Solo para el entrenador y el admin general. */
     students: ClassStudent[] | null
@@ -336,6 +339,15 @@ export function useAdminClasses(f: AdminClassFilters, page: number, size = 20) {
 }
 
 /** Cancelar la clase entera (entrenador de la clase o admin general), con motivo. */
+/** El entrenador escribe (o borra, con texto vacío) el trabajo realizado en una clase que ya empezó. */
+export function useSetClassWork() {
+    const invalidate = useInvalidateClasses()
+    return useMutation({
+        mutationFn: (v: { classId: string; text: string }) => rpc<null>('trainer_set_class_work', { p_class: v.classId, p_text: v.text }),
+        onSuccess: invalidate,
+    })
+}
+
 export function useCancelTrainerClass() {
     const invalidate = useInvalidateClasses()
     return useMutation({

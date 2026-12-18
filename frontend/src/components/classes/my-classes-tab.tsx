@@ -161,6 +161,12 @@ export function MyClassesTab() {
                                         <span className="flex items-center gap-1"><MapPinIcon className="h-3 w-3" />{c.location}</span>
                                     </div>
                                     <p className="mt-1 text-sm font-medium">{paid ? "Total" : "A pagar"}: {formatPoints(Number(b.totalPrice))}</p>
+                                    {c.workDone && b.status !== "CANCELLED" && (
+                                        <div className="mt-2 rounded-lg bg-default-100 px-3 py-2">
+                                            <p className="text-xs font-semibold text-default-600">Trabajo realizado en la clase</p>
+                                            <p className="mt-0.5 whitespace-pre-wrap break-words text-sm">{c.workDone}</p>
+                                        </div>
+                                    )}
                                     {b.payable && b.change && <ClassChangeNote change={b.change} />}
                                     {b.status === "CANCELLED" && (
                                         <p className="mt-1 text-xs text-default-500">

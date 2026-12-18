@@ -218,6 +218,13 @@ Relación clave:
   punto azul) y se guardan en la misma tabla con `kind = ACTIVITY`. El alumno las ve en Mis reservas → Clases,
   "Actividades de tus entrenadores". Funciones: `trainer_list_student_notes`,
   `trainer_save_student_note`, `trainer_delete_student_note`, `my_trainer_notes`.
+### Trabajo realizado en la clase (migración 108)
+
+- El entrenador escribe **qué se hizo** en cada clase (hasta 1000 caracteres) desde Mis clases → Ver (`trainer_set_class_work`).
+  Solo cuando la clase **ya empezó** y no está cancelada; texto vacío lo borra. Lo ven el entrenador, el admin general (solo
+  lectura) y los alumnos que reservaron esa clase (Mis reservas → Clases). La tabla de Mis clases tiene la columna
+  \"Trabajo realizado\" con \"Sin cargar\" cuando la clase ya pasó y falta escribirlo. Sin aviso al alumno por ahora.
+
 ### Etapa 2: reservar una clase única
 
 - El cliente busca en **Entrenadores** (`/entrenadores`, menú "Más"): solo perfiles publicados, filtros por deporte,

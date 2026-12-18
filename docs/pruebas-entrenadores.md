@@ -441,6 +441,13 @@ Abrí la app en el celular, o con el navegador en modo celular (F12 → ícono d
 
 ---
 
+## 17c. Trabajo realizado en la clase
+
+- [ ] 17c.1 **ENT → Mis clases → Historial:** una clase ya empezada dice **Sin cargar** en *Trabajo realizado*. En **Ver** hay un cuadro para escribirlo; **Guardar** lo graba y la tabla lo muestra.
+- [ ] 17c.2 En una clase **futura** no aparece el cuadro. En una cancelada tampoco.
+- [ ] 17c.3 **CLI** (alumno de esa clase): en Mis reservas → Clases ve *Trabajo realizado en la clase* con el texto.
+- [ ] 17c.4 **ADMIN → Clases → Ver:** ve el texto, sin poder editarlo. Borrar el texto (vacío + Guardar) lo saca de todos lados.
+
 ## 17b. Categoría y observaciones de alumnos
 
 - [ ] 17b.1 Para que aparezca categoría: una franja de **un solo deporte** con categorías (ej. Pádel 7ª), una clase reservada en esa franja y ya terminada.

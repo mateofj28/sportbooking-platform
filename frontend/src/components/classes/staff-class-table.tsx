@@ -7,15 +7,15 @@ import {
     Button, Chip, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, TableBody, TableCell, TableColumn,
     TableHeader, TableRow, Textarea,
 } from "@heroui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EyeIcon } from "@heroicons/react/24/outline";
 import { DataTable } from "@/components/shared/data-table";
 import { Credits } from "@/components/trainer/credits";
-import { useCancelClassBooking, useCancelTrainerClass, type ClassInfo, type ClassStudent } from "@/hooks/use-classes";
+import { useCancelClassBooking, useCancelTrainerClass, useSetClassWork, type ClassInfo, type ClassStudent } from "@/hooks/use-classes";
 import { serverNow } from "@/lib/clock";
 import { formatDateShortAr, formatTimeAr } from "@/lib/datetime";
 import { CANCELLED_BY_LABEL, classChip } from "@/lib/trainers";
-import { suspendReasonSchema } from "@/lib/validations/trainer.schema";
+import { TRAINER_NOTE_MAX, suspendReasonSchema } from "@/lib/validations/trainer.schema";
 import { useToastStore } from "@/stores/toast-store";
 
 type Target = { kind: "class"; cls: ClassInfo } | { kind: "student"; cls: ClassInfo; student: ClassStudent };
@@ -27,10 +27,26 @@ export function StaffClassTable({ items, view, emptyContent }: { items: ClassInf
     const [reasonError, setReasonError] = useState<string | null>(null);
     const cancelClass = useCancelTrainerClass();
     const cancelStudent = useCancelClassBooking();
+    const setWork = useSetClassWork();
+    const [work, setWorkText] = useState("");
+    const [workError, setWorkError] = useState<string | null>(null);
     const addToast = useToastStore((s) => s.addToast);
     const nowMs = serverNow();
     const open = items.find((c) => c.classId === openId) ?? null;
     const isAdmin = view === "ADMIN";
+    // Al abrir otra clase, el texto del trabajo realizado es el de esa clase
+    useEffect(() => { setWorkText(open?.workDone ?? ""); setWorkError(null); }, [open?.classId, open?.workDone]); // eslint-disable-line react-hooks/exhaustive-deps
+    const started = (c: ClassInfo) => c.status !== "CANCELLED" && new Date(c.start).getTime() <= nowMs;
+    const saveWork = () => {
+        if (!open) return;
+        const text = work.trim();
+        if (text.length > TRAINER_NOTE_MAX) { setWorkError(`Hasta ${TRAINER_NOTE_MAX} caracteres`); return; }
+        setWorkError(null);
+        setWork.mutate({ classId: open.classId, text }, {
+            onSuccess: () => addToast(text ? "Trabajo realizado guardado" : "Trabajo realizado borrado"),
+            onError: (e) => setWorkError(e.message),
+        });
+    };
 
     const canCancel = (c: ClassInfo) => c.status === "OPEN" && new Date(c.end).getTime() > nowMs;
 
@@ -63,6 +79,7 @@ export function StaffClassTable({ items, view, emptyContent }: { items: ClassInf
                     <TableColumn>DEPORTE</TableColumn>
                     <TableColumn>{isAdmin ? "ENTRENADOR" : "LUGAR"}</TableColumn>
                     <TableColumn>ALUMNOS</TableColumn>
+                    <TableColumn>TRABAJO REALIZADO</TableColumn>
                     <TableColumn>ESTADO</TableColumn>
                     <TableColumn>ACCIONES</TableColumn>
                 </TableHeader>
@@ -78,6 +95,10 @@ export function StaffClassTable({ items, view, emptyContent }: { items: ClassInf
                                     {isAdmin ? `${c.trainer.firstName} ${c.trainer.lastName}` : c.location}
                                 </TableCell>
                                 <TableCell>{c.taken}/{c.capacity}</TableCell>
+                                <TableCell className="max-w-[220px]">
+                                    {c.workDone ? <span className="line-clamp-2 text-sm">{c.workDone}</span>
+                                        : started(c) ? <span className="text-xs text-warning-600">Sin cargar</span> : <span className="text-default-400">—</span>}
+                                </TableCell>
                                 <TableCell><Chip size="sm" variant="flat" color={chip.color}>{chip.label}</Chip></TableCell>
                                 <TableCell>
                                     <Button size="sm" variant="light" color="primary" startContent={<EyeIcon className="h-4 w-4" />} onPress={() => setOpenId(c.classId)}>
@@ -104,6 +125,22 @@ export function StaffClassTable({ items, view, emptyContent }: { items: ClassInf
                                 {isAdmin && <p className="text-sm">Entrenador: {open.trainer.firstName} {open.trainer.lastName}</p>}
                                 {open.status === "CANCELLED" && (
                                     <p className="rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger">Clase cancelada{open.cancellationReason ? `: ${open.cancellationReason}` : ""}.</p>
+                                )}
+                                {(open.workDone || (!isAdmin && started(open))) && (
+                                    <section aria-labelledby="trabajo" className="space-y-2 rounded-xl border border-divider p-3">
+                                        <h3 id="trabajo" className="text-sm font-semibold">Trabajo realizado</h3>
+                                        {isAdmin ? <p className="whitespace-pre-wrap break-words text-sm">{open.workDone}</p> : (
+                                            <>
+                                                <Textarea aria-label="Trabajo realizado" variant="bordered" minRows={2} maxLength={TRAINER_NOTE_MAX} value={work} onValueChange={setWorkText}
+                                                    placeholder="Ej. Calentamiento, saque y volea (3 series), partido de práctica"
+                                                    description={`${work.length}/${TRAINER_NOTE_MAX} · Lo ven los alumnos de esta clase`}
+                                                    isInvalid={!!workError} errorMessage={workError} />
+                                                <div className="flex justify-end">
+                                                    <Button size="sm" color="primary" isLoading={setWork.isPending} isDisabled={work.trim() === (open.workDone ?? "")} onPress={saveWork}>Guardar</Button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </section>
                                 )}
                                 <ul className="divide-y divide-divider">
                                     {(open.students ?? []).map((s) => (

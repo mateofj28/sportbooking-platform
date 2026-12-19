@@ -108,8 +108,11 @@ export function Navbar() {
         <HeroNavbar
             maxWidth="xl"
             classNames={{
-                base: "bg-[#2F54D6] border-b border-[#2F54D6] dark:bg-gradient-to-r dark:from-blue-400 dark:to-blue-900 dark:border-blue-800",
-                content: "text-white gap-2 sm:gap-4",
+                // Panel (/dashboard): barra blanca con línea fina (modo claro); en la vista de cliente sigue azul
+                base: inDashboard
+                    ? "bg-background border-b border-divider dark:bg-gradient-to-r dark:from-blue-400 dark:to-blue-900 dark:border-blue-800"
+                    : "bg-[#2F54D6] border-b border-[#2F54D6] dark:bg-gradient-to-r dark:from-blue-400 dark:to-blue-900 dark:border-blue-800",
+                content: `${inDashboard ? "text-foreground dark:text-white" : "text-white"} gap-2 sm:gap-4`,
                 // Móvil: menos padding y separación para que todo entre sin desbordar
                 wrapper: "px-3 gap-2 sm:px-6 sm:gap-4",
             }}
@@ -119,7 +122,7 @@ export function Navbar() {
                     <button
                         onClick={openSidebar}
                         aria-label="Abrir menú"
-                        className="flex items-center justify-center rounded-lg p-1 text-white hover:bg-white/10 lg:hidden"
+                        className="flex items-center justify-center rounded-lg p-1 text-foreground hover:bg-default-100 dark:text-white dark:hover:bg-white/10 lg:hidden"
                     >
                         <Bars3Icon className="h-6 w-6" />
                     </button>
@@ -136,11 +139,11 @@ export function Navbar() {
                         </button>
                 ) : null}
                 <NavbarBrand>
-                    <Link href="/" className="flex items-center gap-2 text-white">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
+                    <Link href="/" className={`flex items-center gap-2 ${inDashboard ? "text-foreground dark:text-white" : "text-white"}`}>
+                        <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${inDashboard ? "bg-primary dark:bg-white/20" : "bg-white/20"}`}>
                             <TrophyIcon className="h-4 w-4 text-white" />
                         </div>
-                        <p className="font-bold text-lg text-white! max-[419px]:hidden">SportBooking</p>
+                        <p className={`font-bold text-lg max-[419px]:hidden ${inDashboard ? "text-foreground! dark:text-white!" : "text-white!"}`}>SportBooking</p>
                     </Link>
                 </NavbarBrand>
             </NavbarContent>
@@ -174,7 +177,7 @@ export function Navbar() {
                     <NavbarItem>
                         <Link
                             href={inDashboard ? "/inicio" : "/dashboard"}
-                            className="flex items-center gap-1.5 rounded-full border border-white/40 px-3 py-1 text-sm font-medium text-white hover:bg-white/10"
+                            className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium ${inDashboard ? "border-divider text-foreground hover:bg-default-100 dark:border-white/40 dark:text-white dark:hover:bg-white/10" : "border-white/40 text-white hover:bg-white/10"}`}
                         >
                             {inDashboard
                                 ? <EyeIcon className="h-3.5 w-3.5" aria-hidden="true" />

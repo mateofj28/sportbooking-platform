@@ -72,8 +72,10 @@ Estas reglas aplican a cualquier pantalla o componente nuevo y a las correccione
   | `#FFFFFF` | Texto sobre botones y sobre el banner azul | `primary-foreground` |
   | `#E5E5E5` | Líneas divisorias y bordes de botones secundarios | `divider` y `.border-default` |
 
-- **Barra superior** (navbar), en modo claro: fondo `#2F54D6` (el azul de los botones primarios), textos e
-  íconos `#FFFFFF`. En modo oscuro mantiene el degradado azul con texto blanco.
+- **Barra superior** (navbar), en modo claro: en la **vista de cliente** va con fondo `#2F54D6` (el azul de los botones primarios) y textos e
+  íconos `#FFFFFF`. En el **panel** (`/dashboard`) va **blanca** (`background`) con una línea fina `divider` abajo, textos `foreground`, la
+  marca como cuadrado azul con el trofeo blanco y la píldora "Vista de cliente" con borde `divider`. En modo oscuro ambas mantienen el
+  degradado azul con texto blanco.
 - **Menú lateral del panel** (sidebar de escritorio y drawer de móvil), en modo claro: fondo `#2F54D6`,
   íconos y textos `#FFFFFF`. El ítem activo se marca con `bg-white/20` y el hover con `bg-white/10`.
   "Cerrar sesión" también va en blanco (el rojo no se lee sobre el azul).

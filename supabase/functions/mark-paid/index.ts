@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       // Avisos al complejo (best-effort)
       const { data: paidRows } = await supabase
         .from('bookings')
-        .select('id, user_id, total_price, currency, start_datetime, end_datetime, facility:facilities!facility_id(venue_id, name, venue:venues!venue_id(id, name)), user:profiles!user_id(first_name, last_name)')
+        .select('id, user_id, total_price, base_price, commission_amount, currency, start_datetime, end_datetime, facility:facilities!facility_id(venue_id, name, venue:venues!venue_id(id, name)), user:profiles!user_id(first_name, last_name)')
         .in('id', rows.map((r) => r.id))
       for (const b of paidRows ?? []) void notifyBookingPaid(b as any)
 
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     if (!result?.already) {
       const { data: booking } = await supabase
         .from('bookings')
-        .select('id, user_id, total_price, currency, start_datetime, end_datetime, facility:facilities!facility_id(venue_id, name, venue:venues!venue_id(id, name)), user:profiles!user_id(first_name, last_name)')
+        .select('id, user_id, total_price, base_price, commission_amount, currency, start_datetime, end_datetime, facility:facilities!facility_id(venue_id, name, venue:venues!venue_id(id, name)), user:profiles!user_id(first_name, last_name)')
         .eq('id', booking_id)
         .single()
       if (booking) void notifyBookingPaid(booking as any)

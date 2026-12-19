@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
     const { data: candidates, error: fetchError } = await supabase
       .from('bookings')
       .select(`
-        id, created_at, start_datetime, end_datetime, total_price, currency, payment_status,
+        id, created_at, start_datetime, end_datetime, total_price, base_price, commission_amount, currency, payment_status,
         user:profiles!user_id(email, first_name, last_name),
         facility:facilities!facility_id(
           name,

@@ -23,12 +23,21 @@ export function arMidnightUtc(dateStr: string): Date {
   return new Date(`${dateStr}T03:00:00.000Z`)
 }
 
-/** Hora 12h en AR: "9:00 p. m." */
+/** Hora de reloj "21:00" -> "9:00 pm" (12 h, am/pm en minúscula y sin puntos; igual que la app). */
+export function clock12(hhmm: string): string {
+  const [hs, ms] = String(hhmm).split(':')
+  const h24 = Number(hs) % 24
+  const m = String(Number(ms) || 0).padStart(2, '0')
+  const h = h24 % 12 === 0 ? 12 : h24 % 12
+  return `${h}:${m} ${h24 < 12 ? 'am' : 'pm'}`
+}
+
+/** Hora 12h en AR: "9:00 pm" */
 export function arTime(d: Date | string): string {
   const ar = toArDate(d)
   let h = ar.getUTCHours()
   const m = ar.getUTCMinutes()
-  const ampm = h < 12 ? 'a. m.' : 'p. m.'
+  const ampm = h < 12 ? 'am' : 'pm'
   h = h % 12
   if (h === 0) h = 12
   return `${h}:${String(m).padStart(2, '0')} ${ampm}`

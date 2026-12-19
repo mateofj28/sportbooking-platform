@@ -12,7 +12,7 @@ import { createAdminClient, ok, err, corsHeaders } from '../_shared/db.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { sendBookingConfirmation } from '../_shared/email.ts'
 import { notifyRecurringCreated } from '../_shared/notifications.ts'
-import { arMidnightUtc } from '../_shared/ar-time.ts'
+import { arMidnightUtc, clock12 } from '../_shared/ar-time.ts'
 import { actorFromUser, canManage } from '../_shared/permissions.ts'
 import { bookingInsertProblem } from '../_shared/booking-errors.ts'
 import { walletProblem } from '../_shared/wallet-errors.ts'
@@ -220,7 +220,7 @@ Deno.serve(async (req) => {
       venueName: (facility as any).venue?.name ?? '',
       facilityName: (facility as any).name ?? '',
       dateLabel: `Todos los días (${created.length} fechas)`,
-      timeLabel: `${startClock} - ${endClock}`,
+      timeLabel: `${clock12(startClock)} - ${clock12(endClock)}`,
       paymentPending: paidCount < created.length,
     })
 

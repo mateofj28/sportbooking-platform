@@ -6,7 +6,7 @@
 // ============================================================
 
 import { createAdminClient } from './db.ts'
-import { arDateLabel, arTime } from './ar-time.ts'
+import { arDateLabel, arTime, clock12 } from './ar-time.ts'
 
 type NotificationType =
   | 'BOOKING_CREATED'
@@ -148,13 +148,13 @@ export async function notifyRecurringCreated(input: {
   await emit({
     type: 'RECURRING_CREATED',
     title: 'Nuevo turno fijo',
-    body: `${clientName} creó un turno fijo en ${facility}: los ${day} de ${input.startTime} a ${input.endTime} (${input.createdCount} fechas).`,
+    body: `${clientName} creó un turno fijo en ${facility}: los ${day} de ${clock12(input.startTime)} a ${clock12(input.endTime)} (${input.createdCount} fechas).`,
     venueId: input.venueId,
     data: {
       cliente: clientName,
       cancha: input.facilityName ?? '',
       dia: day,
-      horario: `${input.startTime} - ${input.endTime}`,
+      horario: `${clock12(input.startTime)} - ${clock12(input.endTime)}`,
       fechas: input.createdCount,
     },
   })

@@ -106,7 +106,7 @@ export function Navbar() {
     return (
         <>
         <HeroNavbar
-            maxWidth="xl"
+            maxWidth={inDashboard ? "full" : "xl"}
             classNames={{
                 // Panel (/dashboard): barra blanca con línea fina (modo claro); en la vista de cliente sigue azul
                 base: inDashboard
@@ -138,7 +138,8 @@ export function Navbar() {
                                 {(navCtx.schoolDue || navCtx.trainerNotes) && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[#2F54D6]" aria-hidden="true" />}
                         </button>
                 ) : null}
-                <NavbarBrand>
+                {/* En el panel la marca vive en el menú lateral (escritorio); acá solo se ve en celular */}
+                <NavbarBrand className={inDashboard ? "lg:hidden" : undefined}>
                     <Link href="/" className={`flex items-center gap-2 ${inDashboard ? "text-foreground dark:text-white" : "text-white"}`}>
                         <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${inDashboard ? "bg-primary dark:bg-white/20" : "bg-white/20"}`}>
                             <TrophyIcon className="h-4 w-4 text-white" />
@@ -173,7 +174,7 @@ export function Navbar() {
                     </NavbarItem>
                 )}
                 {/* Cambio de contexto para administradores: panel de gestión <-> vista de cliente */}
-                {isAdminUser && (
+                {isAdminUser && !inDashboard && (
                     <NavbarItem>
                         <Link
                             href={inDashboard ? "/inicio" : "/dashboard"}
@@ -189,6 +190,16 @@ export function Navbar() {
             </NavbarContent>
 
             <NavbarContent justify="end">
+                {/* Panel: salida a la vista de cliente, a la derecha junto a la campana y la cuenta */}
+                {inDashboard && isAdminUser && (
+                    <NavbarItem className="hidden sm:flex">
+                        <Link href="/inicio"
+                            className="flex items-center gap-1.5 rounded-full border border-divider px-3 py-1.5 text-sm font-medium text-foreground hover:bg-default-100 dark:border-white/40 dark:text-white dark:hover:bg-white/10">
+                            <EyeIcon className="h-4 w-4" aria-hidden="true" />
+                            Vista de cliente
+                        </Link>
+                    </NavbarItem>
+                )}
                 {/* Saldo de créditos: en la vista de cliente (R1.8) */}
                 {isHydrated && isAuthenticated && !inDashboard && (
                     <NavbarItem>

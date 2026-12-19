@@ -79,6 +79,10 @@ Estas reglas aplican a cualquier pantalla o componente nuevo y a las correccione
 - **Menú lateral del panel** (sidebar de escritorio y drawer de móvil), en modo claro: fondo `#2F54D6`,
   íconos y textos `#FFFFFF`. El ítem activo se marca con `bg-white/20` y el hover con `bg-white/10`.
   "Cerrar sesión" también va en blanco (el rojo no se lee sobre el azul).
+  **Estructura del panel (escritorio):** el menú lateral ocupa **toda la altura** y lleva arriba la **marca** (cuadrado blanco con el trofeo
+  azul + "SportBooking") y un recuadro con el nombre del panel; abajo, "Cerrar sesión". La barra de arriba empieza **a la derecha del menú**,
+  es blanca y lleva solo lo de la cuenta: "Vista de cliente", campana y avatar. En celular la barra sí lleva la marca y el botón de menú,
+  y "Vista de cliente" queda dentro del menú que se abre.
 - Modo oscuro: fondo `#1f1f21`; el menú lateral usa `content1` y los colores de siempre.
 - Los colores salen de los tokens del tema (`bg-background`, `bg-content1`, `text-foreground`, `text-default-*`),
   definidos en `tailwind.config.ts`. No hardcodear hex en componentes salvo casos puntuales.

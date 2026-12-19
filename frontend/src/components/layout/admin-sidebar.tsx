@@ -70,21 +70,27 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
 
     return (
       <div className="flex h-full flex-col">
-          <div className="mb-6 flex items-center justify-between px-3 pt-2">
-              <div>
-                    {/* text-white! porque globals.css fuerza el color de h2 / .font-bold */}
-                    <h2 className="text-lg font-bold text-white! dark:text-foreground!">{schoolOnly ? "Mi escuela" : isTrainer ? "Mi panel" : "Admin Panel"}</h2>
-                    <p className="text-xs text-white/80 dark:text-default-500">
-                        {schoolOnly ? "Escuela de fútbol en SportBooking" : isTrainer ? "Entrenador en SportBooking" : "Gestión de SportBooking"}
-                    </p>
-              </div>
+          {/* Marca arriba del menú: ocupa la altura completa y la barra de arriba queda solo para la cuenta */}
+          <div className="mb-4 flex items-center justify-between px-1 pt-1">
+              <Link href="/" className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#2F54D6] dark:bg-primary dark:text-white">
+                      <TrophyIcon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  {/* text-white! porque globals.css fuerza el color de .font-bold */}
+                  <span className="text-lg font-bold text-white! dark:text-foreground!">SportBooking</span>
+              </Link>
               {onClose && (
                     <button onClick={onClose} aria-label="Cerrar menú" className="lg:hidden p-1 rounded-lg hover:bg-white/10 dark:hover:bg-default-100">
                         <XMarkIcon className="h-5 w-5 text-white dark:text-default-500" />
                   </button>
               )}
           </div>
-
+          <div className="mb-4 rounded-xl bg-white/10 px-3 py-2.5 dark:bg-default-100">
+              <p className="text-sm font-semibold text-white! dark:text-foreground!">{schoolOnly ? "Mi escuela" : isTrainer ? "Mi panel" : "Admin Panel"}</p>
+              <p className="text-xs text-white/80 dark:text-default-500">
+                  {schoolOnly ? "Escuela de fútbol en SportBooking" : isTrainer ? "Entrenador en SportBooking" : "Gestión de SportBooking"}
+              </p>
+          </div>
             <nav className="flex-1 space-y-1 overflow-y-auto scrollbar-hide">
                 {visibleItems.map((item) => {
                   const Icon = item.icon;
@@ -116,6 +122,8 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
 
             <div className="space-y-1 border-t border-white/20 pt-4 dark:border-divider">
                 {/* Salida del panel hacia la vista de cliente (reservar, ver mis reservas) */}
+              {/* En escritorio la salida está en la barra de arriba; en el menú del celular se mantiene acá */}
+              {onClose && (
               <Link
                     href="/inicio"
                     className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white hover:bg-white/10 dark:text-default-600 dark:hover:bg-default-100"
@@ -123,6 +131,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
                   <ArrowLeftIcon className="h-4 w-4" />
                     Vista de cliente
               </Link>
+              )}
                 {/* Sobre el azul, el rojo no se lee: en claro va en blanco como el resto */}
               <button
                   onClick={logout}

@@ -41,10 +41,11 @@ export default function DashboardLayout({
     }
 
     return (
-        <div className="h-screen overflow-hidden flex flex-col">
-            <Navbar />
-            <div className="flex flex-1 overflow-hidden">
-                <AdminSidebar />
+        // Menú lateral a toda la altura; a su derecha, la barra de la cuenta y el contenido
+        <div className="flex h-screen overflow-hidden">
+            <AdminSidebar />
+            <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+                <Navbar />
                 <main className="flex-1 overflow-y-auto overflow-x-hidden bg-default-50 p-6 lg:p-8">
                     {children}
                 </main>

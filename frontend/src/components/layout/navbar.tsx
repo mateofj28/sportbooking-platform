@@ -249,16 +249,16 @@ export function Navbar() {
                                     src={user?.avatarUrl ?? undefined}
                             />
                             </PopoverTrigger>
-                            <PopoverContent className="p-0 w-56 max-h-[calc(100vh-5rem)] overflow-y-auto overflow-x-hidden rounded-xl shadow-xl border border-divider bg-content1">
+                            <PopoverContent className="p-0 w-56 overflow-hidden rounded-xl shadow-xl border border-divider bg-content1">
                             {dropdownView === "main" ? (
-                                    <div className="w-full">
-                                        {/* Info */}
-                                        <div className="px-4 py-3 border-b border-divider">
+                                    <div className="flex max-h-[calc(100vh-5rem)] w-full flex-col">
+                                        {/* Info: queda fija arriba; solo la lista de opciones se desplaza */}
+                                        <div className="shrink-0 px-4 py-3 border-b border-divider">
                                             <p className="font-semibold text-sm">{user?.firstName} {user?.lastName}</p>
                                             <p className="text-xs text-default-500 truncate">{user?.email}</p>
                                         </div>
                                         {/* Items */}
-                                        <div className="py-1">
+                                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 [scrollbar-width:thin]">
                                             <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" />
                                             <MenuItem href="/wallet" icon={<WalletIcon className="h-4 w-4" />} label="Mi billetera" />
                                             {/* Mi Perfil, Notificaciones y las secciones nuevas (lib/navigation.ts) */}

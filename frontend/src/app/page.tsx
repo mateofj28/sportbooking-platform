@@ -231,7 +231,7 @@ export default function HomePage() {
                                             href="/register"
                                             size="lg"
                                             radius="full"
-                                            className="font-semibold bg-white text-indigo-700 hover:bg-white/90 shadow-md"
+                                            className="font-semibold bg-white text-indigo-700! hover:bg-white/90 shadow-md"
                                         >
                                             Registrá tu complejo
                                         </Button>
@@ -241,7 +241,7 @@ export default function HomePage() {
                                             variant="bordered"
                                             size="lg"
                                             radius="full"
-                                            className="font-semibold border-white/50 text-white hover:bg-white/10"
+                                            className="font-semibold border-white/50 text-white! hover:bg-white/10"
                                         >
                                             Ver demo
                                         </Button>

@@ -174,13 +174,22 @@ export default function AdminFacilitiesPage() {
 
     const deleteMutation = useMutation({
         mutationFn: async (id: string) => {
-            const { error } = await supabase.from("facilities").delete().eq("id", id);
+            const { data, error } = await supabase.from("facilities").delete().eq("id", id).select("id");
+            // Las reservas son registros de dinero: una instalación con reservas no se borra (se desactiva)
+            if (error?.code === "23503") {
+                throw new Error("Esta instalación tiene reservas registradas y no se puede eliminar. Desactivala (tocá el estado \"Activa\") para que deje de poder reservarse.");
+            }
             if (error) throw toAppError(error);
+            // La base no avisa cuando no te deja borrar por permisos: simplemente no borra nada
+            if (!data || data.length === 0) {
+                throw new Error("No se pudo eliminar. Solo el administrador general puede eliminar instalaciones; podés desactivarla.");
+            }
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["facilities"] });
-            addToast("Item eliminado correctamente");
+            addToast("Instalación eliminada");
         },
+        onError: (error: Error) => addToast(error.message),
     });
 
     const toggleActiveMutation = useMutation({
@@ -471,15 +480,19 @@ export default function AdminFacilitiesPage() {
                                         >
                                             <PencilIcon className="h-4 w-4" />
                                         </Button>
+                                        {/* Solo el administrador general elimina (la base lo exige); el de complejo desactiva */}
+                                        {!isVenueAdmin && (
                                         <Button
                                             size="sm"
                                             color="danger"
                                             variant="light"
                                             isIconOnly
+                                            aria-label="Eliminar instalación"
                                             onPress={() => setDeleteId(facility.id)}
                                         >
                                             <TrashIcon className="h-4 w-4" />
                                         </Button>
+                                        )}
                                     </div>
                                 </TableCell>,
                             ]}

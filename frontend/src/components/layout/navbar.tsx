@@ -259,7 +259,7 @@ export function Navbar() {
                             src={user?.avatarUrl ?? undefined}
                         />
                         {menuOpen && (
-                        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-divider bg-content1 p-0 shadow-xl">
+                        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-divider bg-content1 p-0 text-foreground shadow-xl">
                             {dropdownView === "main" ? (
                                     <div className="flex max-h-[calc(100vh-5rem)] w-full flex-col">
                                         {/* Info: queda fija arriba; solo la lista de opciones se desplaza */}

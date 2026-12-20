@@ -179,7 +179,7 @@ export default function NewManualBookingPage() {
                 </Button>
                 <div>
                     <h1 className="text-2xl font-bold">Nueva reserva manual</h1>
-                    <p className="text-sm text-default-500">Crea una reserva a nombre de un cliente</p>
+                    <p className="text-sm text-default-500">Creá una reserva a nombre de un cliente</p>
                 </div>
             </div>
 
@@ -249,7 +249,7 @@ export default function NewManualBookingPage() {
 
                                 <Select
                                     label="Instalación"
-                                            placeholder={!isVenueAdmin && !venueId ? "Primero elige un complejo" : "Seleccionar"}
+                                            placeholder={!isVenueAdmin && !venueId ? "Primero elegí un complejo" : "Seleccionar"}
                                     variant="bordered"
                                             isDisabled={!isVenueAdmin && !venueId}
                                     selectedKeys={facilityId ? [facilityId] : []}
@@ -357,7 +357,7 @@ export default function NewManualBookingPage() {
                                         <p className="text-xl font-bold text-success">${formatPrice(selection.price)} ARS {mode === "recurring" && <span className="text-xs font-normal text-default-400">por fecha</span>}</p>
                                     </div>
                                 ) : (
-                                    <p className="text-sm text-default-400">Selecciona día y hora en el panel de la derecha.</p>
+                                    <p className="text-sm text-default-400">Seleccioná día y hora en el panel de la derecha.</p>
                                 )}
                                 <Divider />
                                         {bookingError && <p className="text-xs text-danger">{bookingError}</p>}
@@ -370,7 +370,7 @@ export default function NewManualBookingPage() {
                                                     Crear turno fijo (8 fechas)
                                     </Button>
                                 )}
-                                {!userId && <p className="text-xs text-default-400">Busca y selecciona un cliente para continuar.</p>}
+                                {!userId && <p className="text-xs text-default-400">Buscá y seleccioná un cliente para continuar.</p>}
                             </CardBody>
                         </Card>
                     </div>
@@ -384,7 +384,7 @@ export default function NewManualBookingPage() {
                             {!facilityId ? (
                                 <div className="flex flex-col items-center justify-center py-16 text-center">
                                     <CalendarDaysIcon className="h-10 w-10 text-default-200" />
-                                    <p className="mt-3 text-sm text-default-500">Selecciona una instalación para ver los horarios disponibles</p>
+                                    <p className="mt-3 text-sm text-default-500">Seleccioná una instalación para ver los horarios disponibles</p>
                                 </div>
                             ) : !selectedFacility ? (
                                 <div className="flex justify-center py-16"><Spinner size="lg" /></div>
@@ -393,7 +393,7 @@ export default function NewManualBookingPage() {
                                     key={facilityId}
                                     facility={selectedFacility}
                                     onChange={setSelection}
-                                    dayLabel={mode === "recurring" ? "1. Elige el día de la semana" : "1. Elige el día"}
+                                    dayLabel={mode === "recurring" ? "1. Elegí el día de la semana" : "1. Elegí el día"}
                                 />
                             )}
                         </CardBody>

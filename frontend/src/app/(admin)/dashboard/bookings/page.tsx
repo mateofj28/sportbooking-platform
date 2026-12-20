@@ -197,7 +197,7 @@ export default function AdminBookingsPage() {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-bold">Gestión de Reservas</h1>
-                    <p className="text-sm text-default-500 mt-1">Gestiona y cancela las reservas</p>
+                    <p className="text-sm text-default-500 mt-1">Gestioná y cancelá las reservas</p>
                 </div>
                 <Button color="primary" startContent={<PlusIcon className="h-4 w-4" />} onPress={() => router.push("/dashboard/bookings/nueva")}>
                     Reserva Manual

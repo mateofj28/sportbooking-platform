@@ -306,7 +306,7 @@ export default function AdminUsersPage() {
                 <div>
                     <h1 className="text-2xl font-bold">Usuarios</h1>
                     <p className="text-sm text-default-500 mt-1">
-                        {totalUsers > 0 ? `${totalUsers} usuario${totalUsers !== 1 ? "s" : ""} en el sistema` : "Gestiona los usuarios de la plataforma"}
+                        {totalUsers > 0 ? `${totalUsers} usuario${totalUsers !== 1 ? "s" : ""} en el sistema` : "Gestioná los usuarios de la plataforma"}
                     </p>
                 </div>
                 <Button color="primary" startContent={<PlusIcon className="h-4 w-4" />} onPress={onCreateOpen}>
@@ -631,7 +631,7 @@ export default function AdminUsersPage() {
                 onClose={() => setReactivateId(null)}
                 onConfirm={() => { reactivateMutation.mutate(reactivateId!); setReactivateId(null); }}
                 title="Reactivar usuario"
-                message="¿Deseas volver a activar este usuario? Podrá acceder nuevamente al sistema."
+                message="¿Querés volver a activar este usuario? Podrá acceder nuevamente al sistema."
                 confirmLabel="Reactivar"
             />
         </div>

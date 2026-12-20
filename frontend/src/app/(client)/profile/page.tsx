@@ -191,7 +191,7 @@ export default function ProfilePage() {
                         <Section title="Eliminar cuenta">
                             <div className="flex flex-col gap-4">
                                 <p className="text-sm text-default-500">
-                                    Borra tus datos personales y cierra tu acceso. Es definitivo y no se puede deshacer.
+                                    Borramos tus datos personales y cerramos tu acceso. Es definitivo y no se puede deshacer.
                                 </p>
                                 <Button color="danger" variant="bordered" className="self-end" startContent={<TrashIcon className="h-4 w-4" aria-hidden="true" />}
                                     onPress={() => setEditing("delete")}>

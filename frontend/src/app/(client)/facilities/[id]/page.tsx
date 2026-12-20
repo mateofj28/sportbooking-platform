@@ -496,7 +496,7 @@ export default function FacilityDetailPage({
                 <Card className="shadow-sm">
                     <CardHeader className="flex-col items-start gap-1 pb-0">
                         <h2 className="text-lg font-bold">Reservar horario</h2>
-                        <p className="text-xs text-default-500">Selecciona el día, horario y duración</p>
+                        <p className="text-xs text-default-500">Seleccioná el día, horario y duración</p>
                     </CardHeader>
                     <CardBody className="gap-6">
                         {/* Selector de modo: reserva única o turno fijo */}
@@ -526,7 +526,7 @@ export default function FacilityDetailPage({
                         {/* Step 1: Date Selector - Horizontal scroll of days */}
                         <div>
                             <p className="mb-3 text-sm font-semibold text-default-700">
-                                {mode === "recurring" ? "1. Elige el día de la semana" : "1. Elige el día"}
+                                {mode === "recurring" ? "1. Elegí el día de la semana" : "1. Elegí el día"}
                             </p>
                             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                                 {days.map((day) => {
@@ -561,14 +561,14 @@ export default function FacilityDetailPage({
 
                         {/* Step 2: Time Slots */}
                         <div>
-                            <p className="mb-3 text-sm font-semibold text-default-700">2. Elige la hora de inicio</p>
+                            <p className="mb-3 text-sm font-semibold text-default-700">2. Elegí la hora de inicio</p>
                             {!schedule ? (
                                 <div className="rounded-lg bg-warning/10 p-4 text-center text-sm text-warning">
                                     La instalación está cerrada este día
                                 </div>
                             ) : timeSlots.length === 0 ? (
                                 <div className="rounded-lg bg-danger/10 p-4 text-center text-sm text-danger">
-                                    No hay horarios disponibles para hoy. Selecciona otro día.
+                                    No hay horarios disponibles para hoy. Seleccioná otro día.
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">

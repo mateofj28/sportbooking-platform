@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
                     <TrophyIcon className="h-10 w-10 text-primary" />
                     <h1 className="text-2xl font-bold">Recuperar Contraseña</h1>
                     <p className="text-center text-sm text-default-500">
-                        Ingresa tu email y te enviaremos un link para restablecer tu
+                        Ingresá tu email y te enviaremos un link para restablecer tu
                         contraseña
                     </p>
                 </CardHeader>

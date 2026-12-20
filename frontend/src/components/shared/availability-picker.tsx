@@ -124,7 +124,7 @@ interface AvailabilityPickerProps {
     dayLabel?: string;
 }
 
-export function AvailabilityPicker({ facility, onChange, dayLabel = "1. Elige el día" }: AvailabilityPickerProps) {
+export function AvailabilityPicker({ facility, onChange, dayLabel = "1. Elegí el día" }: AvailabilityPickerProps) {
     const [selectedDate, setSelectedDate] = useState<Date>(() => arTodayLocalDate());
     const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
     const [duration, setDuration] = useState<number>(facility.minBookingDuration || 60);
@@ -325,14 +325,14 @@ export function AvailabilityPicker({ facility, onChange, dayLabel = "1. Elige el
 
             {/* Paso 2: hora */}
             <div>
-                <p className="mb-3 text-sm font-semibold text-default-700">2. Elige la hora de inicio</p>
+                <p className="mb-3 text-sm font-semibold text-default-700">2. Elegí la hora de inicio</p>
                 {!schedule ? (
                     <div className="rounded-lg bg-warning/10 p-4 text-center text-sm text-warning">
                         La instalación está cerrada este día
                     </div>
                 ) : timeSlots.length === 0 ? (
                     <div className="rounded-lg bg-danger/10 p-4 text-center text-sm text-danger">
-                        No hay horarios disponibles. Selecciona otro día.
+                        No hay horarios disponibles. Seleccioná otro día.
                     </div>
                 ) : (
                     <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">

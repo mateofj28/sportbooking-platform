@@ -189,6 +189,24 @@ conservan su tamaño.
 - Teléfono, DNI y provincia usan los componentes compartidos (`PhoneInput`, `DniInput`, `ProvinceSelect`),
   nunca un input suelto.
 
+## Idioma y tono: español rioplatense con voseo
+
+Todo texto que ve una persona (pantallas, botones, avisos, errores, emails, mensajes de la base, ayuda, términos) va en
+**español rioplatense de Argentina, con voseo**. Nunca "tú" ni las formas de tú. Aplica a todo texto nuevo y a lo que se toque.
+
+- **Pronombre:** "vos" (nunca "tú"), "con vos" (nunca "contigo"), "para vos" (nunca "para ti"). Los posesivos no cambian: "tu", "tus", "te".
+- **Presente:** `tenés`, `podés`, `querés`, `necesitás`, `sabés`, `preferís`, `venís`, `hacés`, `sos` (nunca `tienes`, `puedes`, `quieres`, `necesitas`, `eres`).
+  "Estás" y "vas" no cambian.
+- **Imperativo** (botones, títulos, ayudas): el verbo termina en vocal **acentuada** → `Elegí`, `Seleccioná`, `Ingresá`, `Confirmá`,
+  `Revisá`, `Probá`, `Volvé`, `Buscá`, `Reservá`, `Cancelá`, `Gestioná`, `Creá`, `Completá`, `Repetí`, `Usá`, `Andá a…` (nunca `Ve a`),
+  `Hacé` (nunca `Haz`), `Registrate`, `Iniciá sesión`, `Escribinos`, `Contactanos`, `Asegurate`. Con pronombre: `Pagala`, `Publicalo`, `Cargá`.
+- **Subjuntivo y futuro** no cambian: "que tengas", "vas a poder", "recibirás" están bien.
+- **Pregunta de confirmación:** "¿Querés…?" (nunca "¿Deseas…?"); "¿Seguro que querés…?".
+- Mensajes cortos y directos; sin "usted". Sin voseo no es válido ni siquiera en un mensaje de error técnico.
+- **Cuidado con los falsos positivos:** "Reserva", "Cancela", "Vuelve", "Activa", "Carga" son correctos cuando son sustantivo, estado o
+  tercera persona ("Reserva cancelada", "La reserva vuelve a pendiente", "Activa"). Solo se corrige cuando le hablan a la persona.
+- Alcance: `frontend/src`, `supabase/functions` (errores y emails), `RAISE EXCEPTION` y avisos en las migraciones, docs de prueba.
+- Para revisar, buscar en el código: `tienes|puedes|quieres|necesitas|deseas|debes|Haz |Ve a |Ingresa |Selecciona |Elige |Confirma |Revisa |Intenta |Escribe |Usa |Busca |Crea |Gestiona`.
 ## Mensajes de error
 
 - Todo error que ve el usuario va en **español**. Los de Supabase (Auth, Postgres, Storage, Edge Functions) y del

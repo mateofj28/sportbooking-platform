@@ -129,7 +129,7 @@ export default function BookingsPage() {
             <Navbar />
             <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">
                 <h1 className="text-3xl font-bold">Mis Reservas</h1>
-              <p className="mt-2 text-default-500">Gestiona todas tus reservas deportivas</p>
+              <p className="mt-2 text-default-500">Gestioná todas tus reservas deportivas</p>
 
                 {/* Main tabs: reservas vs turnos fijos */}
                 <div className="mt-6 flex gap-2 border-b border-divider">
@@ -224,7 +224,7 @@ export default function BookingsPage() {
                         ) : (
                             <div className="py-12 text-center">
                                 <ArrowPathRoundedSquareIcon className="mx-auto h-12 w-12 text-default-300" />
-                                <p className="mt-4 text-lg text-default-500">No tienes turnos fijos</p>
+                                <p className="mt-4 text-lg text-default-500">No tenés turnos fijos</p>
                                 <Button color="primary" variant="flat" className="mt-4" as="a" href="/facilities">
                                     Explorar instalaciones
                                 </Button>
@@ -316,7 +316,7 @@ export default function BookingsPage() {
                           <div className="py-12 text-center">
                               <CalendarIcon className="mx-auto h-12 w-12 text-default-300" />
                               <p className="mt-4 text-lg text-default-500">
-                                      {activeFilter === "ALL" ? "No tienes reservas aún" : `No hay reservas ${FILTER_TABS.find(t => t.key === activeFilter)?.label.toLowerCase()}`}
+                                      {activeFilter === "ALL" ? "No tenés reservas aún" : `No hay reservas ${FILTER_TABS.find(t => t.key === activeFilter)?.label.toLowerCase()}`}
                                   </p>
                                   {activeFilter === "ALL" && (
                                       <Button color="primary" variant="flat" className="mt-4" as="a" href="/facilities">
@@ -334,7 +334,7 @@ export default function BookingsPage() {
               <ModalContent>
                   <ModalHeader>Cancelar Reserva</ModalHeader>
                   <ModalBody>
-                      <p className="text-default-600">¿Estás seguro que deseas cancelar esta reserva?</p>
+                      <p className="text-default-600">¿Estás seguro de que querés cancelar esta reserva?</p>
                         {selectedBooking?.paymentStatus === "PAID" && (
                             <p className="rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
                                 Te devolvemos {formatPoints(Number(selectedBooking.totalPrice))} a tu billetera (el 100% de lo pagado).

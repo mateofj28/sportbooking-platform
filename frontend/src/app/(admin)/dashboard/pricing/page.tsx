@@ -197,7 +197,7 @@ export default function AdminPricingPage() {
 
   const handleCreate = async () => {
     if (!hasDaySelection) {
-      addToast("Selecciona 'Todos los días' o al menos un día");
+      addToast("Seleccioná 'Todos los días' o al menos un día");
       return;
     }
     setIsCreating(true);
@@ -301,7 +301,7 @@ export default function AdminPricingPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Configuración de Precios</h1>
-        <p className="text-sm text-default-500 mt-1">Define las tarifas por franja horaria</p>
+        <p className="text-sm text-default-500 mt-1">Definí las tarifas por franja horaria</p>
       </div>
 
       <VenueFacilityPicker
@@ -479,7 +479,7 @@ export default function AdminPricingPage() {
                   <p className="text-xs text-default-400 mt-3">Se crearán {form.days.length} tarifa{form.days.length !== 1 ? "s" : ""} (una por día seleccionado)</p>
                 )}
                 {!hasDaySelection && (
-                  <p className="text-xs text-warning mt-3">Selecciona &quot;Todos los días&quot; o al menos un día para poder crear la tarifa</p>
+                  <p className="text-xs text-warning mt-3">Seleccioná &quot;Todos los días&quot; o al menos un día para poder crear la tarifa</p>
                 )}
               </div>
             </div>

@@ -209,7 +209,7 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
                     { onSuccess: () => { setConfirmCancel(false); router.push("/bookings"); } },
                 )}
                 title="Cancelar reserva"
-                message={`¿Seguro que deseas cancelar la reserva en ${booking.facility.name} del ${formatDateLong(booking.startDatetime)}?${booking.paymentStatus === "PAID" ? ` Te devolvemos ${formatPoints(Number(booking.totalPrice))} a tu billetera.` : ""} Esta acción no se puede deshacer.`}
+                message={`¿Seguro que querés cancelar la reserva en ${booking.facility.name} del ${formatDateLong(booking.startDatetime)}?${booking.paymentStatus === "PAID" ? ` Te devolvemos ${formatPoints(Number(booking.totalPrice))} a tu billetera.` : ""} Esta acción no se puede deshacer.`}
                 confirmLabel="Sí, cancelar reserva"
                 isLoading={cancelBooking.isPending}
             />

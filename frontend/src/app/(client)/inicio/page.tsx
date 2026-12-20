@@ -181,7 +181,7 @@ export default function ClientHomePage() {
                         <Card className="border border-divider">
                             <CardBody className="flex flex-col items-center py-10">
                                 <CalendarIcon className="h-10 w-10 text-default-200" />
-                                <p className="mt-3 text-sm text-default-500">No tienes reservas próximas</p>
+                                <p className="mt-3 text-sm text-default-500">No tenés reservas próximas</p>
                                 <Button as="a" href="/facilities" size="sm" color="primary" variant="flat" className="mt-3">
                                     Explorar instalaciones
                                 </Button>
@@ -218,10 +218,10 @@ export default function ClientHomePage() {
                     </section>
                 )}
 
-                {/* 4. Explora por deporte */}
+                {/* 4. Explorá por deporte */}
                 {sports && sports.length > 0 && (
                     <section>
-                        <h2 className="text-lg font-bold mb-4">Explora por deporte</h2>
+                        <h2 className="text-lg font-bold mb-4">Explorá por deporte</h2>
                         <div className="flex flex-wrap gap-3">
                             {sports.map((s) => (
                                 <button

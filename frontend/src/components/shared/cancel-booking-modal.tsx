@@ -75,7 +75,7 @@ export function CancelBookingModal({ booking, onClose, onCancelled }: CancelBook
                 <ModalBody className="gap-3">
                     {booking && (
                         <p className="text-sm text-default-600">
-                            ¿Seguro que deseas cancelar la reserva de <strong>{booking.clientName}</strong> en{" "}
+                            ¿Seguro que querés cancelar la reserva de <strong>{booking.clientName}</strong> en{" "}
                             <strong>{booking.facilityName}</strong> del{" "}
                             {formatDateShortAr(booking.startDatetime)}{" "}
                             a las {formatTimeAr(booking.startDatetime)}? Esta acción no se puede deshacer.

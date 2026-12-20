@@ -69,7 +69,7 @@ export default function AdminSchedulesPage() {
   // Crear horarios para todos los días seleccionados
   const handleCreate = async () => {
     if (form.days.length === 0) {
-      addToast("Selecciona al menos un día");
+      addToast("Seleccioná al menos un día");
       return;
     }
     setIsCreating(true);
@@ -146,7 +146,7 @@ export default function AdminSchedulesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Configuración de Horarios</h1>
-        <p className="text-sm text-default-500 mt-1">Define los horarios de apertura de cada instalación</p>
+        <p className="text-sm text-default-500 mt-1">Definí los horarios de apertura de cada instalación</p>
       </div>
 
       <VenueFacilityPicker

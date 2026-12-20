@@ -5,39 +5,39 @@ import { Card, CardBody } from "@heroui/react";
 const FAQ = [
   {
     question: "¿Cómo creo una nueva instalación?",
-    answer: "Ve a Dashboard → Instalaciones → Nueva Instalación. Selecciona el complejo, el deporte, define la superficie y las duraciones permitidas.",
+    answer: "Andá a Dashboard → Instalaciones → Nueva Instalación. Seleccioná el complejo, el deporte, definí la superficie y las duraciones permitidas.",
   },
   {
     question: "¿Cómo configuro los horarios de una cancha?",
-    answer: "Ve a Dashboard → Horarios, selecciona la instalación y agrega los horarios de apertura/cierre para cada día de la semana.",
+    answer: "Andá a Dashboard → Horarios, seleccioná la instalación y agregá los horarios de apertura/cierre para cada día de la semana.",
   },
   {
     question: "¿Cómo bloqueo un horario por mantenimiento?",
-    answer: "Ve a Dashboard → Bloqueos, selecciona la instalación, elige la fecha y el rango horario, y opcionalmente agrega un motivo.",
+    answer: "Andá a Dashboard → Bloqueos, seleccioná la instalación, elegí la fecha y el rango horario, y opcionalmente agregá un motivo.",
   },
   {
     question: "¿Cómo cancelo una reserva?",
-    answer: "Ve a Dashboard → Reservas, busca la reserva y presiona el botón Cancelar. El horario se liberará automáticamente.",
+    answer: "Andá a Dashboard → Reservas, buscá la reserva y presioná el botón Cancelar. El horario se liberará automáticamente.",
   },
   {
     question: "¿Cómo creo una reserva manual para un cliente?",
-    answer: "En Dashboard → Reservas, presiona 'Reserva Manual'. Selecciona la instalación, el usuario, fecha y horario. La reserva se confirma automáticamente.",
+    answer: "En Dashboard → Reservas, presioná 'Reserva Manual'. Seleccioná la instalación, el usuario, fecha y horario. La reserva se confirma automáticamente.",
   },
   {
     question: "¿Cómo cambio el precio de una instalación?",
-    answer: "Ve a Dashboard → Precios, selecciona la instalación, elimina la tarifa anterior y crea una nueva con el precio actualizado.",
+    answer: "Andá a Dashboard → Precios, seleccioná la instalación, eliminá la tarifa anterior y creá una nueva con el precio actualizado.",
   },
   {
     question: "¿Puedo tener diferentes precios por día?",
-    answer: "Sí. Al crear una tarifa puedes seleccionar un día específico. Si dejas vacío el día, aplica para todos los días de la semana.",
+    answer: "Sí. Al crear una tarifa podés seleccionar un día específico. Si dejás vacío el día, aplica para todos los días de la semana.",
   },
   {
     question: "¿Cómo agrego un nuevo deporte?",
-    answer: "Ve a Dashboard → Deportes → Nuevo Deporte. Ingresa el nombre, slug (URL amigable) y un ícono opcional.",
+    answer: "Andá a Dashboard → Deportes → Nuevo Deporte. Ingresá el nombre, slug (URL amigable) y un ícono opcional.",
   },
   {
     question: "¿Cómo desactivo una instalación temporalmente?",
-    answer: "En Dashboard → Instalaciones, puedes eliminar (desactivar) una instalación. Los clientes no podrán reservarla hasta que se reactive.",
+    answer: "En Dashboard → Instalaciones, podés eliminar (desactivar) una instalación. Los clientes no podrán reservarla hasta que se reactive.",
   },
   {
     question: "¿Los clientes pueden cancelar sus propias reservas?",
@@ -45,19 +45,19 @@ const FAQ = [
   },
   {
     question: "¿Cómo veo las estadísticas de mi complejo?",
-    answer: "Ve a Dashboard → Estadísticas. Ahí encontrarás gráficas de ingresos, reservas por deporte, demanda semanal y más indicadores clave.",
+    answer: "Andá a Dashboard → Estadísticas. Ahí encontrarás gráficas de ingresos, reservas por deporte, demanda semanal y más indicadores clave.",
   },
   {
     question: "¿Cómo recupero mi contraseña?",
-    answer: "En la pantalla de login, presiona '¿Olvidaste tu contraseña?'. Recibirás un email con un enlace para crear una nueva contraseña.",
+    answer: "En la pantalla de login, presioná '¿Olvidaste tu contraseña?'. Recibirás un email con un enlace para crear una nueva contraseña.",
   },
   {
     question: "¿Puedo tener múltiples complejos?",
-    answer: "Sí. En Dashboard → Complejos puedes crear tantos complejos como necesites. Cada complejo puede tener sus propias instalaciones y deportes.",
+    answer: "Sí. En Dashboard → Complejos podés crear tantos complejos como necesites. Cada complejo puede tener sus propias instalaciones y deportes.",
   },
   {
     question: "¿Qué pasa si un cliente reserva y no asiste?",
-    answer: "Actualmente el sistema no tiene penalización automática por no-show. Puedes gestionar esto manualmente desde la sección de reservas.",
+    answer: "Actualmente el sistema no tiene penalización automática por no-show. Podés gestionar esto manualmente desde la sección de reservas.",
   },
 ];
 

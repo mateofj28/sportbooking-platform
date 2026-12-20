@@ -57,12 +57,12 @@ export default function LoginPage() {
                         La forma más fácil de reservar tu cancha
                     </h2>
                     <p className="mt-4 text-white/70 leading-relaxed">
-                        Accede a cientos de instalaciones deportivas, elige tu horario y
-                        confirma en segundos. Sin llamadas, sin esperas.
+                        Accedé a cientos de instalaciones deportivas, elegí tu horario y
+                        confirmá en segundos. Sin llamadas, sin esperas.
                     </p>
                     <div className="mt-10 space-y-4">
                         <FeatureItem text="Reserva confirmada al instante" />
-                        <FeatureItem text="Cancela hasta 24h antes sin costo" />
+                        <FeatureItem text="Cancelá hasta 24h antes sin costo" />
                         <FeatureItem text="Múltiples deportes y complejos" />
                     </div>
                 </div>

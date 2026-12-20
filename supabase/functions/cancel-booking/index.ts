@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     if (appliesClientRules(actor, booking.user_id)) {
       const LIMIT_MS = 24 * 60 * 60 * 1000
       if (new Date(booking.start_datetime).getTime() - Date.now() < LIMIT_MS) {
-        return err('Solo puedes cancelar hasta 24 horas antes del inicio del turno')
+        return err('Solo podés cancelar hasta 24 horas antes del inicio del turno')
       }
     }
 

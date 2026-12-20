@@ -4,7 +4,7 @@ import { ToastContainer } from "@/components/shared/toast-container";
 import "./globals.css";
 
 export const metadata: Metadata = {
-    title: "SportBooking - Reserva instalaciones deportivas",
+    title: "SportBooking - Reservá instalaciones deportivas",
     description:
         "Plataforma para la gestión y reserva de instalaciones deportivas",
 };

@@ -41,7 +41,7 @@ function ResetPasswordContent() {
           </div>
           <h1 className="text-2xl font-bold">Nueva Contraseña</h1>
           <p className="text-center text-sm text-default-500">
-            Ingresa tu nueva contraseña
+            Ingresá tu nueva contraseña
           </p>
         </CardHeader>
         <CardBody className="px-8 py-6">
@@ -54,7 +54,7 @@ function ResetPasswordContent() {
                 ¡Contraseña actualizada correctamente!
               </p>
               <p className="text-sm text-default-500">
-                Ya puedes iniciar sesión con tu nueva contraseña.
+                Ya podés iniciar sesión con tu nueva contraseña.
               </p>
               <Button
                 as={Link}
@@ -87,7 +87,7 @@ function ResetPasswordContent() {
               <Input
                 {...register("confirmPassword")}
                 label="Confirmar Contraseña"
-                placeholder="Repite la contraseña"
+                placeholder="Repetí la contraseña"
                 type="password"
                 variant="bordered"
                 startContent={<LockClosedIcon className="h-4 w-4 text-default-400" />}

@@ -103,7 +103,7 @@ export default function RegisterPage() {
                     </h2>
                     <p className="mt-4 text-white/70 leading-relaxed">
                         Miles de jugadores ya reservan sus canchas con nosotros.
-                        Crea tu cuenta y empieza a jugar hoy mismo.
+                        Creá tu cuenta y empezá a jugar hoy mismo.
                     </p>
 
                   <div className="mt-10 space-y-5">
@@ -112,11 +112,11 @@ export default function RegisterPage() {
                           description="Sin cargos ocultos ni suscripciones"
                       />
                       <BenefitCard
-                          title="Reserva en 30 segundos"
+                          title="Reservá en 30 segundos"
                           description="Proceso rápido y sin complicaciones"
                       />
                       <BenefitCard
-                          title="Gestiona tus reservas"
+                          title="Gestioná tus reservas"
                           description="Historial, cancelaciones y más desde tu perfil"
                       />
                   </div>
@@ -185,7 +185,7 @@ export default function RegisterPage() {
                   <div className="mb-6">
                       <h1 className="text-2xl font-bold text-foreground">Crear tu cuenta</h1>
                       <p className="mt-1 text-sm text-default-500">
-                          Completa tus datos para empezar a reservar
+                          Completá tus datos para empezar a reservar
                       </p>
                   </div>
 
@@ -267,7 +267,7 @@ export default function RegisterPage() {
                           <Input
                               {...register("confirmPassword")}
                               label="Confirmar Contraseña"
-                              placeholder="Repite tu contraseña"
+                              placeholder="Repetí tu contraseña"
                               type={showConfirmPassword ? "text" : "password"}
                               variant="bordered"
                               startContent={<LockClosedIcon className="h-4 w-4 text-default-400" />}
@@ -330,9 +330,9 @@ export default function RegisterPage() {
                   <Divider className="my-5" />
 
                   <p className="text-center text-sm text-default-500">
-                      ¿Ya tienes cuenta?{" "}
+                      ¿Ya tenés cuenta?{" "}
                       <Link href="/login" className="font-semibold text-primary">
-                          Inicia Sesión
+                          Iniciá sesión
                       </Link>
                   </p>
                         </>

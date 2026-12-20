@@ -47,7 +47,7 @@ export function ImageUpload({
         // Validar tipo
         const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
         if (!ALLOWED.includes(file.type)) {
-            addToast("Formato no permitido. Usa JPG, PNG, WEBP o GIF");
+            addToast("Formato no permitido. Usá JPG, PNG, WEBP o GIF");
             return;
         }
 

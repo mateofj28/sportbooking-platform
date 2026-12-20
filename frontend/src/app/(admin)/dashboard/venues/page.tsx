@@ -154,7 +154,7 @@ export default function AdminVenuesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div><h1 className="text-2xl font-bold">Complejos</h1><p className="text-sm text-default-500 mt-1">Gestiona los complejos deportivos</p></div>
+        <div><h1 className="text-2xl font-bold">Complejos</h1><p className="text-sm text-default-500 mt-1">Gestioná los complejos deportivos</p></div>
         <Button color="primary" startContent={<PlusIcon className="h-4 w-4" />} onPress={() => { setForm({ name: "", slug: "", address: "", provinceCode: "", localityCode: "", description: "", amenities: [], imageUrl: "" }); onOpen(); }}>Nuevo Complejo</Button>
       </div>
 

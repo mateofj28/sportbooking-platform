@@ -352,7 +352,7 @@ export default function AdminFacilitiesPage() {
                             ? `Instalaciones de ${myVenueName}`
                             : "Instalaciones"}
                     </h1>
-                    <p className="text-sm text-default-500 mt-1">Gestiona las canchas y campos</p>
+                    <p className="text-sm text-default-500 mt-1">Gestioná las canchas y campos</p>
                 </div>
                 <div className="flex gap-2">
                     {isVenueAdmin && myVenue && (

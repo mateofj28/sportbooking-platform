@@ -90,7 +90,7 @@ function FacilitiesContent() {
                         {/* NIVEL 1: listado de complejos */}
                         <h1 className="text-3xl font-bold">Complejos Deportivos</h1>
                         <p className="mt-2 text-default-500">
-                            Elige un complejo para ver sus canchas disponibles
+                            Elegí un complejo para ver sus canchas disponibles
                         </p>
 
                         <div className="mt-6">
@@ -174,7 +174,7 @@ function FacilitiesContent() {
                                                 {venueSearch ? "No se encontraron complejos" : "No hay complejos disponibles por el momento"}
                                     </p>
                                     <p className="text-sm text-default-400">
-                                                {venueSearch ? "Intenta con otro nombre" : "Vuelve más tarde"}
+                                                {venueSearch ? "Probá con otro nombre" : "Volvé más tarde"}
                                     </p>
                                 </div>
                             )}
@@ -253,7 +253,7 @@ function FacilitiesContent() {
                                                     Este complejo no tiene canchas disponibles
                                                 </p>
                                                 <p className="text-sm text-default-400">
-                                            {sportId ? "Prueba con otro deporte" : "Vuelve más tarde"}
+                                            {sportId ? "Probá con otro deporte" : "Volvé más tarde"}
                                         </p>
                                     </div>
                                 )}

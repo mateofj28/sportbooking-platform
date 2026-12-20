@@ -119,10 +119,17 @@ export default function AdminVenuesPage() {
   });
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("venues").delete().eq("id", id);
+      const { data, error } = await supabase.from("venues").delete().eq("id", id).select("id");
+      // Las reservas son registros de dinero: un complejo con instalaciones que tuvieron reservas no se borra
+      if (error?.code === "23503") {
+        throw new Error("No se puede eliminar el complejo: tiene instalaciones con reservas registradas o usuarios, entrenadores o escuelas asociados.");
+      }
       if (error) throw toAppError(error);
+      // La base no avisa cuando no deja borrar por permisos: simplemente no borra nada
+      if (!data || data.length === 0) throw new Error("No se pudo eliminar el complejo. Solo el administrador general puede hacerlo.");
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["venues"] }); addToast("Complejo eliminado"); },
+    onError: (error: Error) => addToast(error.message),
   });
 
   const handleEdit = (venue: Venue) => {

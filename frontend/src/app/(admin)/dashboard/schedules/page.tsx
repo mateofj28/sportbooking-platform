@@ -113,8 +113,10 @@ export default function AdminSchedulesPage() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("schedules").delete().eq("id", id);
+      const { data, error } = await supabase.from("schedules").delete().eq("id", id).select("id");
       if (error) throw toAppError(error);
+      // La base no avisa cuando no deja borrar por permisos: simplemente no borra nada
+      if (!data || data.length === 0) throw new Error("No se pudo eliminar: no tenés permiso sobre este registro.");
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["schedules", selectedFacility] }); addToast("Item eliminado correctamente"); },
   });

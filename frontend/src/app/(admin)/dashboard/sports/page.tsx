@@ -50,10 +50,15 @@ export default function AdminSportsPage() {
 
     const deleteMutation = useMutation({
         mutationFn: async (id: string) => {
-            const { error } = await supabase.from("sports").delete().eq("id", id);
+            const { data, error } = await supabase.from("sports").delete().eq("id", id).select("id");
+            if (error?.code === "23503") {
+                throw new Error("No se puede eliminar el deporte: hay instalaciones, entrenadores o clases que lo usan.");
+            }
             if (error) throw toAppError(error);
+            if (!data || data.length === 0) throw new Error("No se pudo eliminar el deporte. Solo el administrador general puede hacerlo.");
         },
         onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["sports"] }); addToast("Deporte eliminado"); },
+        onError: (error: Error) => addToast(error.message),
     });
 
     const editMutation = useMutation({

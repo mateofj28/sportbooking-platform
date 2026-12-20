@@ -14,7 +14,7 @@
 // ============================================================
 
 import {
-    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, FireIcon, FlagIcon, UserGroupIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
+    AcademicCapIcon, BellIcon, CalendarIcon, ChartBarIcon, ChatBubbleBottomCenterTextIcon, FireIcon, FlagIcon, UserGroupIcon, HomeIcon, MapPinIcon, UserIcon, WalletIcon,
 } from "@heroicons/react/24/outline";
 import {
     CalendarIcon as CalendarSolid, HomeIcon as HomeSolid, MapPinIcon as MapPinSolid, WalletIcon as WalletSolid,
@@ -58,7 +58,7 @@ export const NAV_SECTIONS: NavSection[] = [
     // Barra de abajo (celular)
     { key: "inicio", label: "Inicio", href: "/inicio", icon: HomeIcon, activeIcon: HomeSolid, tab: true, available: true, match: (p) => p === "/inicio" },
     { key: "canchas", label: "Canchas", href: "/facilities", icon: MapPinIcon, activeIcon: MapPinSolid, tab: true, available: true },
-    { key: "reservas", label: "Mis reservas", href: "/bookings", icon: CalendarIcon, activeIcon: CalendarSolid, tab: true, available: true, dot: "trainerNotes" },
+    { key: "reservas", label: "Mis reservas", href: "/bookings", icon: CalendarIcon, activeIcon: CalendarSolid, tab: true, available: true },
     { key: "billetera", label: "Billetera", href: "/wallet", icon: WalletIcon, activeIcon: WalletSolid, tab: true, available: true },
 
     // "Más" -> Mi cuenta
@@ -69,6 +69,8 @@ export const NAV_SECTIONS: NavSection[] = [
 
     // "Más" -> Actividad (las que no existen todavía: poner href y available: true cuando estén)
     { key: "estadisticas", label: "Estadísticas", href: "/estadisticas", icon: ChartBarIcon, group: "activity", available: true },
+    // Lo que los entrenadores dejan al alumno: observaciones, actividades y trabajo de cada clase (punto azul si hay nuevas)
+    { key: "observaciones", label: "Observaciones", href: "/observaciones", icon: ChatBubbleBottomCenterTextIcon, group: "activity", available: true, dot: "trainerNotes" },
     // Clases con entrenadores (spec entrenadores, E21: antes "Entrenamientos")
     { key: "entrenadores", label: "Entrenadores", href: "/entrenadores", icon: FireIcon, group: "activity", available: true },
     // Grupo "Escuela de fútbol" (spec escuela-futbol)

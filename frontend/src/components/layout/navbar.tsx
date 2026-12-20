@@ -169,7 +169,6 @@ export function Navbar() {
                     <NavbarItem>
                         <Link href="/bookings" className="relative text-sm font-medium text-white hover:text-white/80">
                             Mis Reservas
-                            {navCtx.trainerNotes && <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-white" role="status" aria-label="Tenés una observación nueva" />}
                         </Link>
                     </NavbarItem>
                 )}
@@ -226,6 +225,7 @@ export function Navbar() {
                         <div className="h-8 w-8 animate-pulse rounded-full bg-default-200" />
                     </NavbarItem>
                 ) : isAuthenticated ? (
+                    <div className="relative">
                         <Popover
                             placement="bottom-end"
                             onOpenChange={(open) => { if (!open) setDropdownView("main"); }}
@@ -257,7 +257,7 @@ export function Navbar() {
                                         </div>
                                         {/* Items */}
                                         <div className="py-1">
-                                            <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" dot={navCtx.trainerNotes} />
+                                            <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" />
                                             <MenuItem href="/wallet" icon={<WalletIcon className="h-4 w-4" />} label="Mi billetera" />
                                             {/* Mi Perfil, Notificaciones y las secciones nuevas (lib/navigation.ts) */}
                                                 {groupedSections(user?.role, navCtx).map((g) => (
@@ -340,6 +340,11 @@ export function Navbar() {
                             )}
                             </PopoverContent>
                         </Popover>
+                        {/* Punto azul: hay observaciones nuevas de un entrenador (están en el menú > Observaciones) */}
+                        {!inDashboard && navCtx.trainerNotes && (
+                            <span className="pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-white ring-2 ring-[#2F54D6]" role="status" aria-label="Tenés una observación nueva" />
+                        )}
+                    </div>
                 ) : (
                     <>
                         <NavbarItem>

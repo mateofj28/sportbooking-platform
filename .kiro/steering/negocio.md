@@ -216,20 +216,20 @@ Relación clave:
   historial. Si la franja no tenía categorías, o la clase es anterior, no aporta ninguna ("—").
 - Una categoría usada por alguna clase no se borra desde Deportes: se desactiva.
 - **Observaciones**: el entrenador las deja sobre un alumno que ya completó una clase con él (1 a 1000 caracteres). Las ven
-  **el entrenador y el alumno** (en Mis reservas → Clases, "Observaciones de tus entrenadores"); solo el autor las edita
-  o borra. Una observación nueva (o editada) le prende al alumno un **punto azul** en *Mis reservas* (barra de arriba y menú);
-  se apaga al abrir Mis reservas → Clases (student_seen_at, migración 104; my_trainer_notes_unseen,
+  **el entrenador y el alumno** (en **Observaciones** (menú del avatar / "Más"), sección "Observaciones de tus entrenadores"); solo el autor las edita
+  o borra. Una observación nueva (o editada) le prende al alumno un **punto azul** en **Observaciones** del menú (y en el avatar / botón de menú);
+  se apaga al abrir Observaciones (student_seen_at, migración 104; my_trainer_notes_unseen,
   mark_trainer_notes_seen). Sin email. El admin general y el de sede no tienen vista nueva.
 - **Actividades** (migración 107): el entrenador también deja **actividades** a un alumno (lo que tiene que practicar), con
   el botón "Actividades (N)" de Alumnos. Funcionan igual que las observaciones (mismo límite, mismas reglas, mismo
-  punto azul) y se guardan en la misma tabla con `kind = ACTIVITY`. El alumno las ve en Mis reservas → Clases,
-  "Actividades de tus entrenadores". Funciones: `trainer_list_student_notes`,
+  punto azul) y se guardan en la misma tabla con `kind = ACTIVITY`. El alumno las ve en Observaciones,
+  "Actividades para practicar". Funciones: `trainer_list_student_notes`,
   `trainer_save_student_note`, `trainer_delete_student_note`, `my_trainer_notes`.
 ### Trabajo realizado en la clase (migración 108)
 
 - El entrenador escribe **qué se hizo** en cada clase (hasta 1000 caracteres) desde Mis clases → Ver (`trainer_set_class_work`).
   Solo cuando la clase **ya empezó** y no está cancelada; texto vacío lo borra. Lo ven el entrenador, el admin general (solo
-  lectura) y los alumnos que reservaron esa clase (Mis reservas → Clases). La tabla de Mis clases tiene la columna
+  lectura) y los alumnos que reservaron esa clase (Observaciones → "Trabajo realizado en tus clases"). La tabla de Mis clases tiene la columna
   \"Trabajo realizado\" con \"Sin cargar\" cuando la clase ya pasó y falta escribirlo. Sin aviso al alumno por ahora.
 
 ### Etapa 2: reservar una clase única

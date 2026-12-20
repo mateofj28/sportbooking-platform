@@ -6,15 +6,15 @@ import {
     Button, Card, CardBody, Chip, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Pagination, Spinner, Textarea,
 } from "@heroui/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AcademicCapIcon, ArrowPathRoundedSquareIcon, ArrowTrendingUpIcon, CalendarIcon, ClockIcon, MapPinIcon, UserIcon } from "@heroicons/react/24/outline";
 import { PayClassButton } from "@/components/classes/pay-class-button";
 import {
-    useCancelClassBooking, useCancelRecurringClass, useMarkTrainerNotesSeen, useMyClassBookings, useMyRecurringClasses, useMyTrainerNotes, useMyTrainerNotesUnseen,
+    useCancelClassBooking, useCancelRecurringClass, useMyClassBookings, useMyRecurringClasses,
     type MyClassBooking, type MyRecurringClass,
 } from "@/hooks/use-classes";
 import { serverNow } from "@/lib/clock";
-import { formatDateAr, formatDateShortAr, formatDateTimeAr, formatTimeAr } from "@/lib/datetime";
+import { formatDateAr, formatDateShortAr, formatTimeAr } from "@/lib/datetime";
 import { formatPoints } from "@/lib/points";
 import { CANCELLED_BY_LABEL, classBookingChip, WEEKDAYS } from "@/lib/trainers";
 import { useToastStore } from "@/stores/toast-store";
@@ -26,12 +26,6 @@ export function MyClassesTab() {
     const [page, setPage] = useState(1);
     const { data, isLoading } = useMyClassBookings(scope, page, PAGE_SIZE);
     const { data: series } = useMyRecurringClasses();
-    const { data: trainerNotes } = useMyTrainerNotes();
-    const { data: unseenNotes } = useMyTrainerNotesUnseen();
-    const markSeen = useMarkTrainerNotesSeen();
-    // Ver esta pantalla con las observaciones cargadas = verlas: se apaga el punto azul
-    const hasNotes = (trainerNotes ?? []).length > 0;
-    useEffect(() => { if (hasNotes && (unseenNotes ?? 0) > 0 && !markSeen.isPending) markSeen.mutate(); }, [hasNotes, unseenNotes]); // eslint-disable-line react-hooks/exhaustive-deps
     const cancel = useCancelClassBooking();
     const cancelSeries = useCancelRecurringClass();
     const addToast = useToastStore((s) => s.addToast);
@@ -68,25 +62,6 @@ export function MyClassesTab() {
 
     return (
         <div className="mt-6 space-y-4">
-            {([["NOTE", "Observaciones de tus entrenadores", "obs-entrenadores"], ["ACTIVITY", "Actividades de tus entrenadores", "act-entrenadores"]] as const).map(([kind, title, id]) => {
-                const items = (trainerNotes ?? []).filter((n) => (n.kind ?? "NOTE") === kind);
-                if (items.length === 0) return null;
-                return (
-                    <section key={kind} className="space-y-2" aria-labelledby={id}>
-                        <h2 id={id} className="text-base font-semibold">{title}</h2>
-                        {items.map((n) => (
-                            <Card key={n.id} shadow="none" className="w-full bg-content1">
-                                <CardBody className="gap-1 p-4">
-                                    <p className="whitespace-pre-wrap break-words text-sm">{n.body}</p>
-                                    <p className="text-xs text-default-500">
-                                        {n.trainer.firstName} {n.trainer.lastName} · {formatDateTimeAr(n.createdAt)}{n.editedAt ? " · editada" : ""}
-                                    </p>
-                                </CardBody>
-                            </Card>
-                        ))}
-                    </section>
-                );
-            })}
             {activeSeries.length > 0 && (
                 <section className="space-y-2" aria-labelledby="clases-fijas">
                     <h2 id="clases-fijas" className="text-base font-semibold">Clases fijas</h2>
@@ -161,12 +136,6 @@ export function MyClassesTab() {
                                         <span className="flex items-center gap-1"><MapPinIcon className="h-3 w-3" />{c.location}</span>
                                     </div>
                                     <p className="mt-1 text-sm font-medium">{paid ? "Total" : "A pagar"}: {formatPoints(Number(b.totalPrice))}</p>
-                                    {c.workDone && b.status !== "CANCELLED" && (
-                                        <div className="mt-2 rounded-lg bg-default-100 px-3 py-2">
-                                            <p className="text-xs font-semibold text-default-600">Trabajo realizado en la clase</p>
-                                            <p className="mt-0.5 whitespace-pre-wrap break-words text-sm">{c.workDone}</p>
-                                        </div>
-                                    )}
                                     {b.payable && b.change && <ClassChangeNote change={b.change} />}
                                     {b.status === "CANCELLED" && (
                                         <p className="mt-1 text-xs text-default-500">

@@ -13,12 +13,9 @@ import {
     DropdownItem,
     DropdownSection,
     Avatar,
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
     useDisclosure,
 } from "@heroui/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
@@ -69,6 +66,8 @@ function NavBalance() {
 
 export function Navbar() {
     const [dropdownView, setDropdownView] = useState<"main" | "theme">("main");
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
     // Selectores granulares: el Navbar solo re-renderiza cuando cambia
     // el campo exacto que necesita, no en cada escritura al store
     const user = useAuthStore((s) => s.user);
@@ -77,6 +76,24 @@ export function Navbar() {
     const { logout } = useAuth();
     const { isDark, toggleTheme, mounted } = useTheme();
     const pathname = usePathname();
+
+    // Menú de la cuenta: se cierra al tocar afuera, con Esc y al cambiar de pantalla (no al desplazar la página)
+    useEffect(() => { setMenuOpen(false); setDropdownView("main"); }, [pathname]);
+    useEffect(() => {
+        if (!menuOpen) return;
+        const onDown = (e: MouseEvent | TouchEvent) => {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) { setMenuOpen(false); setDropdownView("main"); }
+        };
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenuOpen(false); setDropdownView("main"); } };
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("touchstart", onDown);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("mousedown", onDown);
+            document.removeEventListener("touchstart", onDown);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [menuOpen]);
     const openSidebar = useSidebarStore((s) => s.open);
     // Menú lateral de la vista de cliente en celular (reemplaza la barra de abajo)
     const { isOpen: drawerOpen, onOpen: openDrawer, onClose: closeDrawer } = useDisclosure();
@@ -225,31 +242,24 @@ export function Navbar() {
                         <div className="h-8 w-8 animate-pulse rounded-full bg-default-200" />
                     </NavbarItem>
                 ) : isAuthenticated ? (
-                    <div className="relative">
-                        <Popover
-                            placement="bottom-end"
-                            // El menú queda abierto al hacer scroll en la página; se cierra al tocar afuera o con Esc
-                            shouldCloseOnScroll={false}
-                            onOpenChange={(open) => { if (!open) setDropdownView("main"); }}
-                            motionProps={{
-                                variants: {
-                                    enter: { opacity: 1, scale: 1, transition: { duration: 0 } },
-                                    exit: { opacity: 0, scale: 1, transition: { duration: 0 } },
-                                },
-                            }}
-                        >
-                            <PopoverTrigger>
-                                <Avatar
-                                as="button"
-                                        // En celular (fuera del panel) el menú está en el drawer (botón de arriba a la izquierda)
-                                className={`transition-transform ${inDashboard ? "" : "hidden sm:flex"}`}
-                                color="primary"
-                                name={`${user?.firstName} ${user?.lastName}`}
-                                size="sm"
-                                    src={user?.avatarUrl ?? undefined}
-                            />
-                            </PopoverTrigger>
-                            <PopoverContent className="p-0 w-56 overflow-hidden rounded-xl shadow-xl border border-divider bg-content1">
+                    <div className="relative" ref={menuRef}>
+                        {/* Menú de la cuenta anclado a la barra (que es fija): sigue al avatar cuando la página se desplaza */}
+                        <Avatar
+                            as="button"
+                            type="button"
+                            aria-haspopup="menu"
+                            aria-expanded={menuOpen}
+                            aria-label="Menú de la cuenta"
+                            onClick={() => { setMenuOpen((o) => !o); setDropdownView("main"); }}
+                            // En celular (fuera del panel) el menú está en el drawer (botón de arriba a la izquierda)
+                            className={`transition-transform ${inDashboard ? "" : "hidden sm:flex"}`}
+                            color="primary"
+                            name={`${user?.firstName} ${user?.lastName}`}
+                            size="sm"
+                            src={user?.avatarUrl ?? undefined}
+                        />
+                        {menuOpen && (
+                        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-divider bg-content1 p-0 shadow-xl">
                             {dropdownView === "main" ? (
                                     <div className="flex max-h-[calc(100vh-5rem)] w-full flex-col">
                                         {/* Info: queda fija arriba; solo la lista de opciones se desplaza */}
@@ -340,8 +350,8 @@ export function Navbar() {
                                             </div>
                                         </div>
                             )}
-                            </PopoverContent>
-                        </Popover>
+                        </div>
+                        )}
                         {/* Punto azul: hay observaciones nuevas de un entrenador (están en el menú > Observaciones) */}
                         {!inDashboard && navCtx.trainerNotes && (
                             <span className="pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-white ring-2 ring-[#2F54D6]" role="status" aria-label="Tenés una observación nueva" />
@@ -369,7 +379,7 @@ export function Navbar() {
     );
 }
 
-/** Item de menú reutilizable para el popover del usuario */
+/** Item de menú reutilizable para el menú de la cuenta */
 function MenuItem({ href, icon, label, dot }: { href: string; icon: React.ReactNode; label: string; dot?: boolean }) {
     return (
         <NextLink

@@ -41,13 +41,13 @@ export default function HomePage() {
                                 </h1>
 
                                 <p className="mt-5 max-w-lg text-base text-white/80 leading-relaxed md:text-lg">
-                                    Busca, compara y reserva instalaciones deportivas en segundos.
+                                    Buscá, compará y reservá instalaciones deportivas en segundos.
                                     Sin llamadas, sin esperas. Más de 500 canchas disponibles.
                                 </p>
 
                                 <div className="mt-8 flex max-w-md items-center gap-2">
                                     <Input
-                                        placeholder="¿Qué deporte buscas?"
+                                        placeholder="¿Qué deporte buscás?"
                                         size="lg"
                                         radius="full"
                                         variant="bordered"
@@ -148,7 +148,7 @@ export default function HomePage() {
                     <div className="mx-auto max-w-5xl">
                         <div className="text-center mb-14">
                             <h2 className="text-3xl font-bold">
-                                Reserva en <span className="text-primary">3 simples pasos</span>
+                                Reservá en <span className="text-primary">3 simples pasos</span>
                             </h2>
                             <p className="mt-3 text-default-500">
                                 Sin complicaciones, sin llamadas
@@ -156,9 +156,9 @@ export default function HomePage() {
                         </div>
 
                         <div className="grid gap-8 md:grid-cols-3">
-                            <StepCard step={1} icon={<MagnifyingGlassIcon className="h-6 w-6" />} title="Busca" description="Filtra por deporte, ubicación, fecha y horario disponible" />
-                            <StepCard step={2} icon={<CalendarIcon className="h-6 w-6" />} title="Elige tu horario" description="Selecciona el día y la hora que más te convenga" />
-                            <StepCard step={3} icon={<CheckCircleIcon className="h-6 w-6" />} title="¡Listo!" description="Confirma tu reserva y recibe la notificación al instante" />
+                            <StepCard step={1} icon={<MagnifyingGlassIcon className="h-6 w-6" />} title="Buscá" description="Filtrá por deporte, ubicación, fecha y horario disponible" />
+                            <StepCard step={2} icon={<CalendarIcon className="h-6 w-6" />} title="Elegí tu horario" description="Seleccioná el día y la hora que más te convenga" />
+                            <StepCard step={3} icon={<CheckCircleIcon className="h-6 w-6" />} title="¡Listo!" description="Confirmá tu reserva y recibí la notificación al instante" />
                         </div>
                     </div>
                 </section>
@@ -192,7 +192,7 @@ export default function HomePage() {
                     <div className="mx-auto max-w-6xl">
                         <div className="text-center mb-14">
                             <h2 className="text-3xl font-bold">
-                                Todo lo que necesitas para jugar
+                                Todo lo que necesitás para jugar
                             </h2>
                             <p className="mt-3 text-default-500 max-w-xl mx-auto">
                                 Una plataforma completa para deportistas y administradores de complejos deportivos
@@ -201,11 +201,11 @@ export default function HomePage() {
 
                         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                             <FeatureCard icon={<TrophyIcon className="h-5 w-5 text-primary" />} title="Múltiples deportes" description="Fútbol, tenis, pádel, básquet, vóley y más. Todo en un solo lugar." />
-                            <FeatureCard icon={<ClockIcon className="h-5 w-5 text-success" />} title="Disponibilidad en tiempo real" description="Consulta horarios actualizados y reserva al instante sin sorpresas." />
-                            <FeatureCard icon={<MapPinIcon className="h-5 w-5 text-secondary" />} title="Múltiples complejos" description="Encuentra la cancha más cercana y compara precios entre complejos." />
+                            <FeatureCard icon={<ClockIcon className="h-5 w-5 text-success" />} title="Disponibilidad en tiempo real" description="Consultá horarios actualizados y reservá al instante, sin sorpresas." />
+                            <FeatureCard icon={<MapPinIcon className="h-5 w-5 text-secondary" />} title="Múltiples complejos" description="Encontrá la cancha más cercana y compará precios entre complejos." />
                             <FeatureCard icon={<ShieldCheckIcon className="h-5 w-5 text-warning" />} title="Reserva segura" description="Tu reserva queda confirmada al instante. Cancelación flexible." />
-                            <FeatureCard icon={<UsersIcon className="h-5 w-5 text-danger" />} title="Gestión de equipos" description="Organiza partidos, invita amigos y gestiona tus reservas grupales." />
-                            <FeatureCard icon={<BoltIcon className="h-5 w-5 text-primary" />} title="Panel administrativo" description="Si tienes un complejo, gestiona reservas, precios y horarios fácilmente." />
+                            <FeatureCard icon={<UsersIcon className="h-5 w-5 text-danger" />} title="Gestión de equipos" description="Organizá partidos, invitá a tus amigos y gestioná tus reservas grupales." />
+                            <FeatureCard icon={<BoltIcon className="h-5 w-5 text-primary" />} title="Panel administrativo" description="Si tenés un complejo, gestioná reservas, precios y horarios fácilmente." />
                         </div>
                     </div>
                 </section>
@@ -219,11 +219,11 @@ export default function HomePage() {
                                 <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-white/5 blur-2xl" />
                                 <div className="relative z-10 max-w-lg">
                                     <h2 className="text-2xl font-bold text-white md:text-3xl">
-                                        ¿Tienes un complejo deportivo?
+                                        ¿Tenés un complejo deportivo?
                                     </h2>
                                     <p className="mt-4 text-white/80 leading-relaxed">
-                                        Digitaliza tu negocio. Recibe reservas online 24/7, reduce cancelaciones
-                                        y aumenta la ocupación de tus canchas con nuestro panel de gestión.
+                                        Digitalizá tu negocio. Recibí reservas online 24/7, reducí las cancelaciones
+                                        y aumentá la ocupación de tus canchas con nuestro panel de gestión.
                                     </p>
                                     <div className="mt-8 flex flex-wrap gap-3">
                                         <Button
@@ -233,7 +233,7 @@ export default function HomePage() {
                                             radius="full"
                                             className="font-semibold bg-white text-indigo-700 hover:bg-white/90 shadow-md"
                                         >
-                                            Registra tu complejo
+                                            Registrá tu complejo
                                         </Button>
                                         <Button
                                             as={Link}

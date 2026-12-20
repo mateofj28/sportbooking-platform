@@ -228,6 +228,8 @@ export function Navbar() {
                     <div className="relative">
                         <Popover
                             placement="bottom-end"
+                            // El menú queda abierto al hacer scroll en la página; se cierra al tocar afuera o con Esc
+                            shouldCloseOnScroll={false}
                             onOpenChange={(open) => { if (!open) setDropdownView("main"); }}
                             motionProps={{
                                 variants: {
@@ -247,7 +249,7 @@ export function Navbar() {
                                     src={user?.avatarUrl ?? undefined}
                             />
                             </PopoverTrigger>
-                            <PopoverContent className="p-0 w-56 overflow-hidden rounded-xl shadow-xl border border-divider bg-content1">
+                            <PopoverContent className="p-0 w-56 max-h-[calc(100vh-5rem)] overflow-y-auto overflow-x-hidden rounded-xl shadow-xl border border-divider bg-content1">
                             {dropdownView === "main" ? (
                                     <div className="w-full">
                                         {/* Info */}

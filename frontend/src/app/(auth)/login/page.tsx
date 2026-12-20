@@ -80,9 +80,9 @@ export default function LoginPage() {
                     </div>
 
                     <div className="mb-8">
-                        <h1 className="text-2xl font-bold text-foreground">Bienvenido de nuevo</h1>
+                        <h1 className="text-2xl font-bold text-foreground">¡Hola de nuevo!</h1>
                         <p className="mt-1 text-sm text-default-500">
-                            Ingresa tus credenciales para continuar
+                            Ingresá tus credenciales para continuar
                         </p>
                     </div>
 
@@ -149,9 +149,9 @@ export default function LoginPage() {
                     <Divider className="my-6" />
 
                     <p className="text-center text-sm text-default-500">
-                        ¿No tienes cuenta?{" "}
+                        ¿No tenés cuenta?{" "}
                         <Link href="/register" className="font-semibold text-primary">
-                            Regístrate gratis
+                            Registrate gratis
                         </Link>
                     </p>
                 </div>

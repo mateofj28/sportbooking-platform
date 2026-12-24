@@ -127,7 +127,7 @@ export function Navbar() {
             classNames={{
                 // Panel (/dashboard): barra blanca con línea fina (modo claro); en la vista de cliente sigue azul
                 base: inDashboard
-                    ? "bg-background border-b border-divider dark:bg-gradient-to-r dark:from-blue-400 dark:to-blue-900 dark:border-blue-800"
+                    ? "bg-background border-b border-divider"
                     : "bg-[#2F54D6] border-b border-[#2F54D6] dark:bg-gradient-to-r dark:from-blue-400 dark:to-blue-900 dark:border-blue-800",
                 content: `${inDashboard ? "text-foreground dark:text-white" : "text-white"} gap-2 sm:gap-4`,
                 // Móvil: menos padding y separación para que todo entre sin desbordar
@@ -158,7 +158,7 @@ export function Navbar() {
                 {/* En el panel la marca vive en el menú lateral (escritorio); acá solo se ve en celular */}
                 <NavbarBrand className={inDashboard ? "lg:hidden" : undefined}>
                     <Link href="/" className={`flex items-center gap-2 ${inDashboard ? "text-foreground dark:text-white" : "text-white"}`}>
-                        <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${inDashboard ? "bg-primary dark:bg-white/20" : "bg-white/20"}`}>
+                        <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${inDashboard ? "bg-primary" : "bg-white/20"}`}>
                             <TrophyIcon className="h-4 w-4 text-white" />
                         </div>
                         <p className={`font-bold text-lg max-[419px]:hidden ${inDashboard ? "text-foreground! dark:text-white!" : "text-white!"}`}>SportBooking</p>

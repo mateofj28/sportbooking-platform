@@ -50,6 +50,8 @@ Deno.serve(async (req) => {
     // Regla de las 24 h (D1): el cliente (o un admin con su propio turno fijo) solo cancela
     // las fechas que empiezan dentro de 24 h o más; las más cercanas se mantienen y se juegan.
     // Un admin cancelando el turno fijo de otra persona no tiene límite.
+    // El modal del frontend calcula lo mismo en frontend/src/lib/recurring-cancel.ts
+    // (summarizeSeriesCancel): si cambia este filtro, cambiar ese archivo en el mismo commit.
     const DAY_MS = 24 * 60 * 60 * 1000
     const cutoff = appliesClientRules(actor, recurring.user_id)
       ? new Date(Date.now() + DAY_MS).toISOString()

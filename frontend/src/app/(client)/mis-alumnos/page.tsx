@@ -6,7 +6,7 @@ import { Avatar, Button, Card, CardBody, Chip, Spinner, Switch, useDisclosure } 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChatBubbleLeftRightIcon, ChevronRightIcon, ClipboardDocumentListIcon, ExclamationTriangleIcon, PencilIcon, PlusIcon, TrashIcon, UserGroupIcon } from "@heroicons/react/24/outline";
+import { ChatBubbleLeftRightIcon, ChevronRightIcon, ClipboardDocumentListIcon, ExclamationTriangleIcon, PencilIcon, TrashIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { Credits } from "@/components/trainer/credits";
@@ -71,7 +71,7 @@ export default function MyStudentsPage() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <Button as={Link} href="/escuelas" variant="bordered">Buscar escuelas</Button>
-                        <Button color="primary" startContent={<PlusIcon className="h-4 w-4" />} onPress={() => { setEditing(null); form.onOpen(); }}>Agregar hijo</Button>
+                        <Button color="primary" onPress={() => { setEditing(null); form.onOpen(); }}>+Agregar hijo/a</Button>
                     </div>
                 </div>
 
@@ -116,7 +116,7 @@ export default function MyStudentsPage() {
                                     </div>
                                 </div>
                                 {s.enrollments.length === 0 ? (
-                                    <p className="text-sm text-default-500">Sin escuelas todavía. <Link href="/escuelas" className="text-primary">Buscá una</Link> y postulalo.</p>
+                                    <p className="text-sm text-default-500">Sin escuelas todavía. <Link href="/escuelas?desde=hijos" className="text-primary">Buscá una</Link> y postulalo/a</p>
                                 ) : (
                                     <ul className="space-y-4">
                                             {s.enrollments.map((e) => <EnrollmentItem key={e.enrollmentId} e={e} student={s} onAsk={setPending}

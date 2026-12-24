@@ -4,6 +4,7 @@
 // complejo si es uno registrado), cuota y profesores. La postulación llega en la Etapa 2.
 import { Avatar, Button, Card, CardBody, Chip, Spinner, useDisclosure } from "@heroui/react";
 import { ApplyModal } from "@/components/school/apply-modal";
+import { ApplyBanner } from "@/components/school/apply-banner";
 import { useAuthStore } from "@/stores/auth-store";
 import Link from "next/link";
 import { use, useState } from "react";
@@ -154,12 +155,10 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
                     <Card shadow="none" className="bg-content1">
                         <CardBody className="gap-3 p-5">
                             <h2 id="inscripcion" className="text-lg font-semibold">Inscripción</h2>
-                            <p className="text-sm text-default-500">
-                                Postulá a tu hijo: se retiene la primera cuota y la escuela lo aprueba. Si no lo aprueban, te devolvemos todo.
-                            </p>
+                            <ApplyBanner />
                             {isAuthenticated && s.status === "PUBLISHED" && missing.length > 0 && (
                                 <div className="space-y-2 rounded-xl border border-divider p-3">
-                                    <p className="text-sm font-medium">Tus hijos sin postular a esta escuela</p>
+                                    <p className="text-sm font-medium">Sin postular a esta escuela:</p>
                                     <ul className="space-y-2">
                                         {missing.map((c) => (
                                             <li key={c.studentId} className="flex items-center justify-between gap-2">
@@ -180,7 +179,7 @@ export default function SchoolProfilePage({ params }: { params: Promise<{ id: st
                                 isAuthenticated
                                     ? <Button color={missing.length > 0 ? "default" : "primary"} variant={missing.length > 0 ? "bordered" : "solid"}
                                         className="w-full sm:w-full" onPress={() => openApply(null)}>
-                                        {missing.length > 0 ? "Agregar otro hijo y postularlo" : "Postular a mi hijo"}
+                                        {missing.length > 0 ? "Agregar y postular." : "Postular a mi hijo"}
                                     </Button>
                                     : <Button as={Link} href="/login" color="primary" className="w-full sm:w-full">Iniciá sesión para postular</Button>
                             )}

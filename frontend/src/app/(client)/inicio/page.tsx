@@ -100,7 +100,7 @@ export default function ClientHomePage() {
                 {/* 1. Saludo + búsqueda rápida */}
                 <section>
                     <h1 className="text-2xl font-bold">Hola, {user?.firstName} 👋</h1>
-                    <p className="text-sm text-default-500 mt-1">¿Listo para tu próximo partido?</p>
+                    <p className="text-sm text-default-500 mt-1">Agendá tu próximo partido</p>
                     {/* Un solo campo a todo el ancho: se busca con Enter ("Buscar" en el teclado del
                         celular) o con la flecha de la derecha. Lleva a Canchas con la búsqueda aplicada. */}
                     <form
@@ -181,7 +181,7 @@ export default function ClientHomePage() {
                         <Card className="border border-divider">
                             <CardBody className="flex flex-col items-center py-10">
                                 <CalendarIcon className="h-10 w-10 text-default-200" />
-                                <p className="mt-3 text-sm text-default-500">No tenés reservas próximas</p>
+                                        <p className="mt-3 text-sm text-default-500">No tenés reservas próximas.</p>
                                 <Button as="a" href="/facilities" size="sm" color="primary" variant="flat" className="mt-3">
                                     Explorar instalaciones
                                 </Button>

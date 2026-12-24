@@ -6,6 +6,7 @@ import { PhotoIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
+import { validatePhotoFile } from "@/lib/image-validation";
 
 type StorageBucket = "venues" | "facilities" | "avatars" | "schools";
 
@@ -21,6 +22,8 @@ interface ImageUploadProps {
     ownerId?: string;
     /** Alto de la vista previa (por defecto h-40). */
     heightClass?: string;
+    /** Con false solo se aceptan JPG, PNG y WebP (fotos de profesores). Por defecto true. */
+    allowGif?: boolean;
 }
 
 /**
@@ -35,6 +38,7 @@ export function ImageUpload({
     label = "Foto del complejo",
     ownerId,
     heightClass = "h-40",
+    allowGif = true,
 }: ImageUploadProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
@@ -44,17 +48,27 @@ export function ImageUpload({
     const handleFile = async (file: File | undefined) => {
         if (!file) return;
 
-        // Validar tipo
-        const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-        if (!ALLOWED.includes(file.type)) {
-            addToast("Formato no permitido. Usá JPG, PNG, WEBP o GIF");
-            return;
-        }
+        if (!allowGif) {
+            // Fotos de profesores: sin GIF
+            const photoError = validatePhotoFile(file);
+            if (photoError) {
+                addToast(photoError);
+                if (inputRef.current) inputRef.current.value = "";
+                return;
+            }
+        } else {
+            // Validar tipo
+            const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+            if (!ALLOWED.includes(file.type)) {
+                addToast("Formato no permitido. Usá JPG, PNG, WEBP o GIF");
+                return;
+            }
 
-        // Validar tamaño (5 MB)
-        if (file.size > 5 * 1024 * 1024) {
-            addToast("La imagen supera los 5 MB");
-            return;
+            // Validar tamaño (5 MB)
+            if (file.size > 5 * 1024 * 1024) {
+                addToast("La imagen supera los 5 MB");
+                return;
+            }
         }
 
         setUploading(true);
@@ -95,7 +109,7 @@ export function ImageUpload({
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
+                accept={allowGif ? "image/png,image/jpeg,image/webp,image/gif" : "image/png,image/jpeg,image/webp"}
                 className="hidden"
                 onChange={(e) => handleFile(e.target.files?.[0])}
             />

@@ -6,7 +6,7 @@ import { Button, Card, CardBody, Chip, Divider, Spinner } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { useBooking, useCancelBooking, usePriceChanges } from "@/hooks/use-bookings";
 import { PayWithPointsButton } from "@/components/shared/pay-with-points-button";
-import { formatPoints } from "@/lib/points";
+import { cancelBookingText } from "@/lib/ajustes-textos";
 import { PriceChangeNote } from "@/components/shared/price-change-note";
 import { getBookingStatusChip, isPayable } from "@/lib/booking-status";
 import { formatTimeAr, formatDateAr } from "@/lib/datetime";
@@ -209,7 +209,12 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
                     { onSuccess: () => { setConfirmCancel(false); router.push("/bookings"); } },
                 )}
                 title="Cancelar reserva"
-                message={`¿Seguro que querés cancelar la reserva en ${booking.facility.name} del ${formatDateLong(booking.startDatetime)}?${booking.paymentStatus === "PAID" ? ` Te devolvemos ${formatPoints(Number(booking.totalPrice))} a tu billetera.` : ""} Esta acción no se puede deshacer.`}
+                message={cancelBookingText({
+                    facilityName: booking.facility.name,
+                    startDatetime: booking.startDatetime,
+                    paid: booking.paymentStatus === "PAID",
+                    totalPrice: Number(booking.totalPrice),
+                })}
                 confirmLabel="Sí, cancelar reserva"
                 isLoading={cancelBooking.isPending}
             />

@@ -237,7 +237,7 @@ export function useCreateBooking() {
                 end_datetime: data.endDatetime,
                 notes: data.notes,
             })
-            if (error) throw new Error(error)
+            if (error) throw toAppError(error)
             return result!
         },
         onSuccess: () => invalidateAll(queryClient),
@@ -261,7 +261,7 @@ export function useCreateRecurringBooking() {
                 notes: data.notes,
                 pay_mode: data.payMode ?? 'NONE',
             })
-            if (error) throw new Error(error)
+            if (error) throw toAppError(error)
             return result!
         },
         onSuccess: () => invalidateAll(queryClient),

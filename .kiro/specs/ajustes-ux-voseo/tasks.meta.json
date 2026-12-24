@@ -1,0 +1,628 @@
+{
+  "pbtResults": {
+    "1.3 Escribir property test de `cancelBookingText`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798103028531
+    },
+    "1.5 Escribir property test de `recurringDatesText`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798103033244
+    },
+    "1.6 Escribir property test de las descripciones de pago": {
+      "status": "passed",
+      "lastRunTimestamp": 1798103033431
+    },
+    "1.7 Escribir property test de `slotTakenMessage`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798103229519
+    },
+    "1.11 Escribir property test de `validatePhotoFile`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798103232598
+    },
+    "1.9 Escribir property test de `summarizeSeriesCancel`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798103235881
+    }
+  },
+  "executionHistory": {
+    "1.1 Agregar `vitest` y `fast-check` como dependencias de desarrollo": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102679991
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102704258
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102857990
+      }
+    ],
+    "1.2 Crear `frontend/src/lib/ajustes-textos.ts`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102690249
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102885252
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102948370
+      }
+    ],
+    "1.8 Crear `frontend/src/lib/recurring-cancel.ts`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102690743
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102885953
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102948908
+      }
+    ],
+    "1.10 Crear `frontend/src/lib/image-validation.ts`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102690835
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102704698
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102858553
+      }
+    ],
+    "2. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102690967
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798104084215
+      }
+    ],
+    "3.1 Usar `cancelBookingText` en la cancelación de reserva única": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691064
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103054376
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103170542
+      }
+    ],
+    "3.2 Usar `summarizeSeriesCancel` y `seriesCancelText` en el modal de cancelar serie": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691153
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103263437
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103365577
+      }
+    ],
+    "3.3 Actualizar el modal de no cancelación": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691253
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103055300
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103171290
+      }
+    ],
+    "3.4 Mostrar los horarios no disponibles en gris": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691344
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103264166
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103366368
+      }
+    ],
+    "3.5 Redirigir a \"Mis reservas\" tras crear un turno fijo": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691429
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103376090
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103486440
+      }
+    ],
+    "4.1 Arreglar contraste del email en el login y actualizar sus textos": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691513
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103056098
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103172110
+      }
+    ],
+    "4.2 Actualizar la Landing": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691598
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103056889
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103173145
+      }
+    ],
+    "4.3 Actualizar textos del listado de complejos y de la pantalla de reserva": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691682
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103495532
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103561225
+      }
+    ],
+    "4.4 Actualizar el modal de pago del turno fijo": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691793
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103057599
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103173789
+      }
+    ],
+    "4.5 Actualizar registro, inicio y Mis reservas": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691879
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103376708
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103487307
+      }
+    ],
+    "4.6 Actualizar textos de escuelas e hijos": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102691969
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103265217
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103367417
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102692055
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798104085235
+      }
+    ],
+    "6.1 Restringir tipos de imagen en `ImageUpload` para fotos de profesores": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102692137
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102968029
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103044129
+      }
+    ],
+    "6.2 Verificar el avatar con iniciales en el perfil de escuela y en el panel": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102692227
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103187448
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103253677
+      }
+    ],
+    "6.3 Crear `supabase/migrations/113_ajustes_textos.sql`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102692322
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102886571
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102947586
+      }
+    ],
+    "7.1 Buscar formas de \"tú\" y mensajes en inglés": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102692426
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103712468
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103784499
+      }
+    ],
+    "7.2 Compilar el frontend": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102692525
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103790639
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798104075399
+      }
+    ],
+    "8. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102692701
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798104085857
+      }
+    ],
+    "1.3 Escribir property test de `cancelBookingText`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102870775
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102968999
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103044926
+      }
+    ],
+    "1.4 Escribir property test de `startsWithinCancelWindow`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102871580
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102969833
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103045833
+      }
+    ],
+    "1.5 Escribir property test de `recurringDatesText`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102872369
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102970607
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103046581
+      }
+    ],
+    "1.6 Escribir property test de las descripciones de pago": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102873226
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102971337
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103047264
+      }
+    ],
+    "1.7 Escribir property test de `slotTakenMessage`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102874022
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103188294
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103252795
+      }
+    ],
+    "1.9 Escribir property test de `summarizeSeriesCancel`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102874797
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103189103
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103254697
+      }
+    ],
+    "1.11 Escribir property test de `validatePhotoFile`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102875638
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103190152
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103255431
+      }
+    ],
+    "3.6 Escribir pruebas por ejemplo de la redirección y del selector": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102876382
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103562244
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103705861
+      }
+    ],
+    "4.7 Escribir pruebas de render de los textos fijos": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102877229
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103562938
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103706549
+      }
+    ],
+    "6.4 Escribir property test de la corrección de nombres": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102877993
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103190816
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103256022
+      }
+    ],
+    "6.5 Escribir prueba SQL de `school_image_ok`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102878730
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103265820
+      },
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103368149
+      }
+    ],
+    "1. Preparar pruebas y funciones puras de `lib/`": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798102949074
+      }
+    ],
+    "6. Fotos de profesores y migración 113": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103253791
+      }
+    ],
+    "3. Cancelaciones, aviso de 24 h, horarios y redirección": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103486638
+      }
+    ],
+    "4. Textos fijos de pantallas": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798103561371
+      }
+    ],
+    "7. Voseo transversal y verificación final": [
+      {
+        "executionId": "15b892d1-f488-45e2-9ed1-2b5cdb51a9f6",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798104075571
+      }
+    ]
+  }
+}

@@ -120,7 +120,7 @@ interface AvailabilityPickerProps {
     facility: Facility;
     /** Notifica la selección actual (o null si está incompleta) */
     onChange: (selection: AvailabilitySelection | null) => void;
-    /** Etiqueta del primer paso (por defecto "Elige el día") */
+    /** Etiqueta del primer paso (por defecto "Elegí el día") */
     dayLabel?: string;
 }
 
@@ -346,11 +346,13 @@ export function AvailabilityPicker({ facility, onChange, dayLabel = "1. Elegí e
                                     type="button"
                                     onClick={() => { if (slotAvailable) setSelectedSlot(slotTime); }}
                                     disabled={!slotAvailable}
+                                    aria-disabled={!slotAvailable ? "true" : undefined}
+                                    title={!slotAvailable ? "No disponible" : undefined}
                                     className={`rounded-lg border px-2 py-2.5 text-sm font-medium transition-all ${isSelected
                                         ? "border-primary bg-primary text-white shadow-sm"
                                         : slotAvailable
                                             ? "border-divider bg-background hover:border-primary hover:text-primary"
-                                            : "border-divider bg-default-100 text-default-300 cursor-not-allowed line-through"
+                                            : "bg-default-200 text-default-500 border-default-200 cursor-not-allowed"
                                         }`}
                                 >
                                     {formatTime12h(slotTime)}

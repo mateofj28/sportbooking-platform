@@ -104,7 +104,7 @@ export function SchoolTeachersTab({ school, canEdit }: { school: SchoolPanel; ca
                     <ModalBody className="gap-4">
                         <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
                             <ImageUpload value={f.photoUrl} onChange={(url) => setF({ ...f, photoUrl: url })} bucket="schools"
-                                ownerId={school.schoolId} label="Foto" heightClass="h-36" />
+                                ownerId={school.schoolId} label="Foto" heightClass="h-36" allowGif={false} />
                             <div className="space-y-3">
                                 <Input label="Nombre" variant="bordered" isRequired maxLength={SCHOOL_LIMITS.teacherName}
                                     value={f.firstName} onValueChange={(v) => setF({ ...f, firstName: v })} />

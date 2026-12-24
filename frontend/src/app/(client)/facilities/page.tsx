@@ -90,12 +90,12 @@ function FacilitiesContent() {
                         {/* NIVEL 1: listado de complejos */}
                         <h1 className="text-3xl font-bold">Complejos Deportivos</h1>
                         <p className="mt-2 text-default-500">
-                            Elegí un complejo para ver sus canchas disponibles
+                            Elegí un complejo para ver sus canchas disponibles.
                         </p>
 
                         <div className="mt-6">
                             <Input
-                                placeholder="Buscar complejo por nombre o localidad..."
+                                placeholder="Buscar complejo por nombre o localidad…"
                                 value={venueSearch}
                                 onValueChange={setVenueSearch}
                                 startContent={<MagnifyingGlassIcon className="h-4 w-4 text-default-400" />}
@@ -174,7 +174,7 @@ function FacilitiesContent() {
                                                 {venueSearch ? "No se encontraron complejos" : "No hay complejos disponibles por el momento"}
                                     </p>
                                     <p className="text-sm text-default-400">
-                                                {venueSearch ? "Probá con otro nombre" : "Volvé más tarde"}
+                                                {venueSearch ? "Intentá con otro nombre." : "Volvé más tarde"}
                                     </p>
                                 </div>
                             )}

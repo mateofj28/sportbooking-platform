@@ -3,6 +3,7 @@
 import { serverNow, serverDate, arTodayLocalDate, isArToday } from "@/lib/clock";
 import { use, useState, useMemo, useEffect } from "react";
 import { formatClock } from "@/lib/datetime";
+import { startsWithinCancelWindow as isWithinCancelWindow, slotTakenMessage, recurringDatesText } from "@/lib/ajustes-textos";
 import {
     Button,
     Card,
@@ -134,20 +135,12 @@ export default function FacilityDetailPage({
 
     // Modo de reserva: única o turno fijo (semanal)
     const [mode, setMode] = useState<"single" | "recurring">("single");
-    const [recurringResult, setRecurringResult] = useState<null | {
-        createdCount: number;
-        skippedCount: number;
-        skipped: { date: string; reason: string }[];
-        paidCount: number;
-        paidTotal: number;
-    }>(null);
     // Modal "¿Cómo querés pagar el turno fijo?"
     const [payChoiceOpen, setPayChoiceOpen] = useState(false);
 
     // Modal de advertencia al reservar para HOY (no se podrá cancelar).
-    // "pendingAction" indica qué confirmar al aceptar: reserva única o turno fijo.
+    // El turno fijo avisa dentro de su modal de pago (RecurringPayModal, firstWithin24h).
     const { isOpen: isTodayWarnOpen, onOpen: onTodayWarnOpen, onClose: onTodayWarnClose } = useDisclosure();
-    const [pendingAction, setPendingAction] = useState<"single" | "recurring">("single");
 
     const days = useMemo(() => getRemainingDaysOfMonth(), []);
 
@@ -223,7 +216,7 @@ export default function FacilityDetailPage({
     useEffect(() => {
         if (!selectedSlot) return;
         // Mientras se crea la reserva (o justo después) el turno propio aparece ocupado: no es un aviso ni se limpia
-        if (submitting || createBooking.isSuccess || createRecurring.isSuccess || recurringResult) return;
+        if (submitting || createBooking.isSuccess || createRecurring.isSuccess) return;
         const current = timeSlots.find((s) => (typeof s === "string" ? s : s.time) === selectedSlot);
         const stillAvailable = !!current && (typeof current === "string" || current.available);
         if (!stillAvailable) {
@@ -232,11 +225,11 @@ export default function FacilityDetailPage({
             // `reason` solo viene en los slots de la RPC (la estimación local no la tiene)
             const reason = current && typeof current !== "string" && "reason" in current ? current.reason : undefined;
             const taken = reason === "booked" || reason === "blocked";
-            if (taken) addToast(`El turno de las ${formatTime12h(selectedSlot)} ya no está disponible. Elegí otro horario.`);
+            if (taken) addToast(slotTakenMessage(selectedSlot));
             setSelectedSlot(null);
             setStep("select");
         }
-    }, [timeSlots, selectedSlot, submitting, createBooking.isSuccess, createRecurring.isSuccess, recurringResult]);
+    }, [timeSlots, selectedSlot, submitting, createBooking.isSuccess, createRecurring.isSuccess]);
 
     // Duration options (según deporte: fútbol solo 60 min)
     const durationOptions = useMemo(() => {
@@ -306,11 +299,10 @@ export default function FacilityDetailPage({
     // Ventana de cancelación: el cliente solo puede cancelar con 24h o más de
     // anticipación al INICIO del turno (igual que el backend). Si el turno elegido
     // empieza dentro de las próximas 24h, ya no se podrá cancelar -> mostrar aviso.
-    const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000;
     const startsWithinCancelWindow = useMemo(() => {
         if (!selectedSlot) return false;
         const startMs = new Date(buildArIso(selectedDate, selectedSlot)).getTime();
-        return startMs - serverNow() < CANCEL_WINDOW_MS;
+        return isWithinCancelWindow(startMs, serverNow());
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedSlot, selectedDate, schedule]);
 
@@ -340,7 +332,6 @@ export default function FacilityDetailPage({
         if (!selectedSlot) return;
 
         if (startsWithinCancelWindow) {
-            setPendingAction("single");
             onTodayWarnOpen();
             return;
         }
@@ -387,13 +378,16 @@ export default function FacilityDetailPage({
             {
                 onSuccess: (res) => {
                     setPayChoiceOpen(false);
-                    setRecurringResult({
-                        createdCount: res.createdCount,
-                        skippedCount: res.skippedCount,
-                        skipped: res.skipped,
-                        paidCount: res.paidCount ?? 0,
-                        paidTotal: res.paidTotal ?? 0,
-                    });
+                    if (res.skippedCount > 0) {
+                        const k = res.skippedCount;
+                        addToast(
+                            k === 1
+                                ? "1 fecha no estaba disponible y se omitió."
+                                : `${k} fechas no estaban disponibles y se omitieron.`,
+                            "info",
+                        );
+                    }
+                    router.push("/bookings");
                 },
             }
         );
@@ -496,14 +490,14 @@ export default function FacilityDetailPage({
                 <Card className="shadow-sm">
                     <CardHeader className="flex-col items-start gap-1 pb-0">
                         <h2 className="text-lg font-bold">Reservar horario</h2>
-                        <p className="text-xs text-default-500">Seleccioná el día, horario y duración</p>
+                                    <p className="text-xs text-default-500">Seleccioná el día, horario y duración.</p>
                     </CardHeader>
                     <CardBody className="gap-6">
                         {/* Selector de modo: reserva única o turno fijo */}
                         <div className="flex gap-2">
                             <button
                                 type="button"
-                                onClick={() => { setMode("single"); setRecurringResult(null); }}
+                                            onClick={() => { setMode("single"); }}
                                 className={`flex-1 rounded-lg border px-4 py-2 text-sm font-medium transition-all ${mode === "single"
                                     ? "border-primary bg-primary/10 text-primary"
                                     : "border-divider hover:border-primary"
@@ -513,7 +507,7 @@ export default function FacilityDetailPage({
                             </button>
                             <button
                                 type="button"
-                                onClick={() => { setMode("recurring"); setRecurringResult(null); }}
+                                            onClick={() => { setMode("recurring"); }}
                                 className={`flex-1 rounded-lg border px-4 py-2 text-sm font-medium transition-all ${mode === "recurring"
                                     ? "border-primary bg-primary/10 text-primary"
                                     : "border-divider hover:border-primary"
@@ -581,11 +575,13 @@ export default function FacilityDetailPage({
                                                 key={slotTime}
                                                 onClick={() => { if (slotAvailable) { setSelectedSlot(slotTime); setStep("select"); } }}
                                                 disabled={!slotAvailable}
+                                                aria-disabled={!slotAvailable ? "true" : undefined}
+                                                title={!slotAvailable ? "No disponible" : undefined}
                                                 className={`rounded-lg border px-2 py-2.5 text-sm font-medium transition-all ${isSelected
                                                     ? "border-primary bg-primary text-white shadow-sm"
                                                     : slotAvailable
                                                         ? "border-divider bg-background hover:border-primary hover:text-primary"
-                                                        : "border-divider bg-default-100 text-default-300 cursor-not-allowed line-through"
+                                                        : "bg-default-200 text-default-500 border-default-200 cursor-not-allowed"
                                                     }`}
                                             >
                                                 {formatTime12h(slotTime)}
@@ -620,14 +616,12 @@ export default function FacilityDetailPage({
                         {/* Turno fijo: aviso de las 4 ocurrencias */}
                         {mode === "recurring" && selectedSlot && (
                             <div className="rounded-lg bg-primary/5 px-4 py-3 text-sm text-default-600">
-                                Se reservarán las próximas <strong>8</strong> fechas de los{" "}
-                                {selectedDate.toLocaleDateString("es-AR", { weekday: "long" })}. Las que no estén
-                                disponibles se omitirán y te avisaremos cuáles.
+                                            {recurringDatesText((recurringFirstDayAr(selectedSlot).getUTCDay() + 6) % 7)}
                             </div>
                         )}
 
                         {/* Summary & Confirm */}
-                        {selectedSlot && !recurringResult && (
+                                    {selectedSlot && (
                             <>
                                 <Divider />
                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -661,7 +655,7 @@ export default function FacilityDetailPage({
                                                     )}
                                                     {mode === "recurring" && isAuthenticated && (
                                                         <p className="mt-1 text-xs text-default-500">
-                                                            Al crearlo elegís si pagás todas las fechas, solo la próxima o cada una después.
+                                                            Al crear el turno elegís si pagás todas las fechas, solo la próxima, o si lo hacés individualmente.
                                                         </p>
                                                     )}
                                     </div>
@@ -718,49 +712,7 @@ export default function FacilityDetailPage({
                                     </p>
                                 )}
                             </>
-                        )}
-
-                        {/* Resultado del turno fijo */}
-                        {recurringResult && (
-                            <>
-                                <Divider />
-                                <div className="rounded-lg bg-success/10 p-4">
-                                    <p className="text-sm font-semibold text-success">
-                                        Turno fijo creado: {recurringResult.createdCount} reserva{recurringResult.createdCount !== 1 ? "s" : ""} confirmada{recurringResult.createdCount !== 1 ? "s" : ""}.
-                                    </p>
-                                    <p className="mt-1 text-xs text-default-600">
-                                        {recurringResult.paidCount === 0
-                                            ? "Ninguna fecha pagada: pagalas desde «Mis reservas», hasta 24 h antes de cada una."
-                                            : recurringResult.paidCount === recurringResult.createdCount
-                                                ? `Pagaste todas las fechas: ${formatPoints(recurringResult.paidTotal)}.`
-                                                : `Pagaste la próxima fecha (${formatPoints(recurringResult.paidTotal)}). Las otras ${recurringResult.createdCount - recurringResult.paidCount} las pagás desde «Mis reservas».`}
-                                    </p>
-                                    {recurringResult.skippedCount > 0 && (
-                                        <div className="mt-2">
-                                            <p className="text-xs text-default-600">
-                                                {recurringResult.skippedCount} fecha{recurringResult.skippedCount !== 1 ? "s" : ""} no se pudo reservar:
-                                            </p>
-                                            <ul className="mt-1 space-y-0.5">
-                                                {recurringResult.skipped.map((s) => (
-                                                    <li key={s.date} className="text-xs text-default-500">
-                                                        • {s.date}: {s.reason}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
                                     )}
-                                    <Button
-                                        size="sm"
-                                        color="primary"
-                                        variant="flat"
-                                        className="mt-3"
-                                        onPress={() => router.push("/bookings")}
-                                    >
-                                        Ver mis reservas
-                                    </Button>
-                                </div>
-                            </>
-                        )}
                     </CardBody>
                 </Card>
 
@@ -834,35 +786,9 @@ export default function FacilityDetailPage({
                         No vas a poder cancelar
                     </ModalHeader>
                     <ModalBody>
-                        {pendingAction === "recurring" ? (
-                            <>
-                                <p className="text-sm text-default-700">
-                                    La <span className="font-semibold">primera fecha</span> de tu turno fijo empieza en <span className="font-semibold">menos de 24 horas</span>.
-                                </p>
-                                <p className="text-sm text-default-600">
-                                    Las reservas solo se pueden cancelar con al menos 24 horas de anticipación al inicio del turno.
-                                    Como esa primera fecha está dentro de ese plazo, <span className="font-semibold">no vas a poder cancelarla</span> una
-                                    vez confirmada. El resto de las fechas futuras sí se podrán cancelar.
-                                </p>
-                                <p className="text-sm text-default-600">
-                                    ¿Querés continuar y crear el turno fijo?
-                                </p>
-                            </>
-                        ) : (
-                            <>
-                                    <p className="text-sm text-default-700">
-                                        Este turno empieza en <span className="font-semibold">menos de 24 horas</span>.
-                                    </p>
-                                    <p className="text-sm text-default-600">
-                                        Las reservas solo se pueden cancelar con al menos 24 horas de anticipación al inicio del turno.
-                                        Como este turno está dentro de ese plazo, <span className="font-semibold">no vas a poder cancelarlo</span> una
-                                        vez confirmado el pago.
-                                    </p>
-                                    <p className="text-sm text-default-600">
-                                        ¿Querés continuar con el pago de la reserva?
-                                    </p>
-                            </>
-                        )}
+                        <p className="text-sm text-default-700">
+                            Las reservas solo pueden ser canceladas hasta 24hs antes del inicio del turno. La reserva que estás a punto de realizar no cumple con estos requisitos por lo que una vez confirmado el pago no vas a poder cancelar.
+                        </p>
                     </ModalBody>
                     <ModalFooter>
                         <Button variant="light" onPress={onTodayWarnClose}>
@@ -871,10 +797,10 @@ export default function FacilityDetailPage({
                         <Button
                             color="primary"
                             onPress={handleConfirmToday}
-                            isLoading={pendingAction === "recurring" ? createRecurring.isPending : createBooking.isPending}
+                            isLoading={createBooking.isPending}
                             startContent={<CheckIcon className="h-4 w-4" />}
                         >
-                            {pendingAction === "recurring" ? "Aceptar y crear" : "Aceptar y pagar"}
+                            Aceptar y pagar
                         </Button>
                     </ModalFooter>
                 </ModalContent>

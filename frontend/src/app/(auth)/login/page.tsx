@@ -97,7 +97,7 @@ export default function LoginPage() {
                             startContent={<EnvelopeIcon className="h-4 w-4 text-default-400" />}
                             isInvalid={!!errors.email}
                             errorMessage={errors.email?.message}
-                            classNames={{ inputWrapper: "bg-default-50" }}
+                            classNames={{ inputWrapper: "bg-default-50", input: "text-foreground" }}
                         />
                         <Input
                             {...register("password")}
@@ -119,7 +119,7 @@ export default function LoginPage() {
                             }
                             isInvalid={!!errors.password}
                             errorMessage={errors.password?.message}
-                            classNames={{ inputWrapper: "bg-default-50" }}
+                            classNames={{ inputWrapper: "bg-default-50", input: "text-foreground" }}
                         />
 
                         <div className="flex justify-end">

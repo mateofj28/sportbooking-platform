@@ -121,7 +121,7 @@ const TEXT_RULES: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
     [/out of range/i, MSG.outOfRange],
     [/date\/time field value|invalid (?:date|time)/i, MSG.badDate],
     [/payload too large|exceeded the maximum allowed size|entity too large/i, MSG.fileTooLarge],
-    [/mime type .*not supported|invalid mime/i, MSG.fileType],
+    [/mime type .*(?:not supported|not allowed)|invalid mime|unsupported media type/i, MSG.fileType],
     [/the resource already exists/i, MSG.fileExists],
     [/failed to fetch|networkerror|load failed|network request failed|fetch failed|err_network|failed to send a request/i, MSG.network],
     [/timeout|timed out/i, MSG.timeout],

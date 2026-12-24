@@ -7,6 +7,7 @@ import { useState } from "react";
 import { CalendarDaysIcon, ChevronRightIcon, FlagIcon, MagnifyingGlassIcon, MapPinIcon, UserPlusIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { Credits } from "@/components/trainer/credits";
+import { ApplyBanner } from "@/components/school/apply-banner";
 import { useMyStudents, useSearchSchools } from "@/hooks/use-schools";
 import { useAuthStore } from "@/stores/auth-store";
 import { OPEN_ENROLLMENT } from "@/lib/schools";
@@ -33,6 +34,7 @@ export default function SchoolsPage() {
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
                 <h1 className="text-3xl font-bold">Escuelas de fútbol</h1>
                 <p className="mt-2 text-default-500">Encontrá una escuelita para tu hijo: divisiones, horarios, lugar y cuota.</p>
+                <ApplyBanner className="mt-4 rounded-xl border border-divider bg-content1 p-4" />
                 <Input aria-label="Buscar escuela" placeholder="Buscar por nombre o lugar" variant="bordered" className="mt-6 max-w-md"
                     startContent={<MagnifyingGlassIcon className="h-4 w-4 text-default-400" />} value={search} isClearable
                     onValueChange={(v) => { setSearch(v); setPage(1); }} onClear={() => { setSearch(""); setPage(1); }} />

@@ -6,6 +6,7 @@ import { CheckIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 import type { RecurringPayMode } from "@/hooks/use-bookings";
 import { InsufficientBalance } from "@/components/shared/insufficient-balance";
 import { formatPoints } from "@/lib/points";
+import { payAllDescription, payNextDescription } from "@/lib/ajustes-textos";
 
 interface RecurringPayModalProps {
     isOpen: boolean;
@@ -39,6 +40,7 @@ export function RecurringPayModal({
     const totalAll = price * dates;
     const needed = mode === "ALL" ? totalAll : mode === "NEXT" ? price : 0;
     const enough = balance >= needed;
+    const isFixedTurn = noun === "turno fijo";
 
     // Al abrir: la opción más alta que alcance con el saldo
     useEffect(() => {
@@ -53,16 +55,18 @@ export function RecurringPayModal({
                 <ModalBody className="gap-4">
                     <RadioGroup aria-label={`Forma de pago ${feminine ? "de la" : "del"} ${noun}`} value={mode} onValueChange={(v) => setMode(v as RecurringPayMode)}>
                         <Radio value="ALL" isDisabled={balance < totalAll}
-                            description={`${formatPoints(totalAll)} por las ${dates} fechas${balance < totalAll ? " · no te alcanza el saldo" : ""}`}>
-                            Pagar todo ahora
+                            description={`${isFixedTurn ? payAllDescription(price, dates) : `${formatPoints(totalAll)} por las ${dates} fechas`}${balance < totalAll ? " · no te alcanza el saldo" : ""}`}>
+                            {isFixedTurn ? "Pagar todo" : "Pagar todo ahora"}
                         </Radio>
                         <Radio value="NEXT" isDisabled={balance < price}
-                            description={`${formatPoints(price)} · las demás las pagás después${balance < price ? " · no te alcanza el saldo" : ""}`}>
+                            description={`${isFixedTurn ? payNextDescription(price) : `${formatPoints(price)} · las demás las pagás después`}${balance < price ? " · no te alcanza el saldo" : ""}`}>
                             Pagar solo la próxima fecha
                         </Radio>
                         <Radio value="NONE"
-                            description="Pagás cada fecha desde «Mis reservas», hasta 24 h antes. Si no la pagás, se cancela sola.">
-                            Solo crear las fechas
+                            description={isFixedTurn
+                                ? "Pagás individualmente cada fecha desde “Mis reservas”. Límite de abono: 24hs antes. Si no se abona, el turno se cancela."
+                                : "Pagás cada fecha desde «Mis reservas», hasta 24 h antes. Si no la pagás, se cancela sola."}>
+                            {isFixedTurn ? "Crear fechas y pagar después" : "Solo crear las fechas"}
                         </Radio>
                     </RadioGroup>
 
@@ -73,7 +77,9 @@ export function RecurringPayModal({
                             <div className="flex justify-between border-t border-divider pt-1"><dt className="text-default-500">Te quedan</dt><dd>{formatPoints(balance - needed)}</dd></div>
                         )}
                     </dl>
-                    {mode === "ALL" && (
+                    {isFixedTurn ? (
+                        <p className="text-xs text-default-400">Si alguna fecha no llega a estar disponible, se cancelará automáticamente y no será cobrada.</p>
+                    ) : mode === "ALL" && (
                         <p className="text-xs text-default-400">Si alguna fecha no está disponible, no se crea ni se cobra.</p>
                     )}
                     {balance < price && <InsufficientBalance needed={price} available={balance} />}

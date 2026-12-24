@@ -74,7 +74,7 @@ export function ApplyModal({ school, divisionId, initialStudentId = null, isOpen
                         )}
                         <Select label="División" variant="bordered" isRequired disallowEmptySelection
                             selectedKeys={division ? [division] : []} onSelectionChange={(k: any) => setDivision(String(Array.from(k)[0]))}
-                            description="La escuela puede ubicarlo en otra división al aprobarlo.">
+                            description="Al pasar la aprobación la escuela puede reubicarlo/a en otra división.">
                             {school.divisions.map((x) => (
                                 <SelectItem key={x.id} textValue={x.name}>
                                     {x.name} · {formatPoints(x.finalFee)}/mes · {x.spotsLeft > 0 ? `${x.spotsLeft} ${x.spotsLeft === 1 ? "lugar" : "lugares"}` : "lista de espera"}
@@ -90,8 +90,7 @@ export function ApplyModal({ school, divisionId, initialStudentId = null, isOpen
                                 <div className="flex justify-between"><span className="text-default-500">Se retienen ahora</span><Credits amount={d.finalFee} className="font-semibold" /></div>
                                 <div className="flex justify-between"><span className="text-default-500">Tu saldo</span><span>{loadingBalance ? "…" : formatPoints(balance)}</span></div>
                                 <p className="pt-1 text-xs text-default-500">
-                                    {d.spotsLeft > 0 ? "Si la escuela lo aprueba, se cobra la primera cuota con lo retenido." : "La división está llena: queda en lista de espera con los créditos retenidos."}
-                                    {" "}Si no lo aprueban o retirás la postulación, te devolvemos todo. Una vez pagada, la cuota no se devuelve.
+                                    {d.spotsLeft > 0 ? "Si es aprobado/a por la escuela, la primera cuota se cobra con lo retenido. Caso contrario, te devolvemos los créditos. Una vez que la cuota es abonada no hay devolución." : "La división está llena: queda en lista de espera con los créditos retenidos."}
                                 </p>
                             </div>
                         )}

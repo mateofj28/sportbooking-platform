@@ -87,7 +87,8 @@ export default function RegisterPage() {
     return (
         <div className="flex min-h-screen">
             {/* Left panel - branding */}
-            <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden bg-gradient-to-br from-secondary via-secondary-600 to-primary items-center justify-center p-12">                <div className="absolute inset-0 opacity-10">
+            <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden bg-gradient-to-br from-secondary via-secondary-600 to-primary items-center justify-center p-12">
+                <div className="absolute inset-0 opacity-10">
                     <div className="absolute top-32 right-10 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
                     <div className="absolute bottom-10 left-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
                 </div>
@@ -96,15 +97,16 @@ export default function RegisterPage() {
                         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
                             <TrophyIcon className="h-6 w-6 text-white" />
                         </div>
-                        <span className="text-2xl font-bold">SportBooking</span>
+                        <span className="text-2xl font-bold text-white!">SportBooking</span>
                     </div>
-                    <h2 className="text-3xl font-bold leading-tight">
-                        Únete a la comunidad deportiva más grande
+                    <h2 className="text-3xl font-bold leading-tight text-white!">
+                        Unite a la comunidad deportiva más grande.
                     </h2>
                     <p className="mt-4 text-white/70 leading-relaxed">
                         Miles de jugadores ya reservan sus canchas con nosotros.
                         Creá tu cuenta y empezá a jugar hoy mismo.
                     </p>
+
 
                   <div className="mt-10 space-y-5">
                       <BenefitCard
@@ -112,11 +114,11 @@ export default function RegisterPage() {
                           description="Sin cargos ocultos ni suscripciones"
                       />
                       <BenefitCard
-                          title="Reservá en 30 segundos"
+                            title="Reservá en 30 segundos."
                           description="Proceso rápido y sin complicaciones"
                       />
                       <BenefitCard
-                          title="Gestioná tus reservas"
+                            title="Gestioná tus reservas."
                           description="Historial, cancelaciones y más desde tu perfil"
                       />
                   </div>
@@ -185,7 +187,7 @@ export default function RegisterPage() {
                   <div className="mb-6">
                       <h1 className="text-2xl font-bold text-foreground">Crear tu cuenta</h1>
                       <p className="mt-1 text-sm text-default-500">
-                          Completá tus datos para empezar a reservar
+                                        Completá tus datos para empezar a reservar.
                       </p>
                   </div>
 
@@ -266,7 +268,7 @@ export default function RegisterPage() {
                       <div>
                           <Input
                               {...register("confirmPassword")}
-                              label="Confirmar Contraseña"
+                                            label="Repetir contraseña"
                               placeholder="Repetí tu contraseña"
                               type={showConfirmPassword ? "text" : "password"}
                               variant="bordered"
@@ -350,7 +352,7 @@ function BenefitCard({ title, description }: { title: string; description: strin
                 <CheckCircleIcon className="h-3 w-3 text-white" />
             </div>
             <div>
-                <p className="text-sm font-semibold text-white">{title}</p>
+                <p className="text-sm font-semibold text-white!">{title}</p>
                 <p className="text-xs text-white/60">{description}</p>
             </div>
         </div>

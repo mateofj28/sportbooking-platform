@@ -17,8 +17,9 @@ import {
 } from "@heroui/react";
 import { useBookings, useCancelBooking, useRecurringBookings, useCancelRecurringBooking, usePriceChanges, type RecurringBooking } from "@/hooks/use-bookings";
 import { formatClock } from "@/lib/datetime";
+import { seriesCancelText, summarizeSeriesCancel } from "@/lib/recurring-cancel";
 import { PayWithPointsButton } from "@/components/shared/pay-with-points-button";
-import { formatPoints } from "@/lib/points";
+import { cancelBookingText } from "@/lib/ajustes-textos";
 import { PriceChangeNote } from "@/components/shared/price-change-note";
 import { useAuthStore } from "@/stores/auth-store";
 import { Navbar } from "@/components/layout/navbar";
@@ -44,6 +45,18 @@ const FILTER_TABS: { key: BookingFilter; label: string }[] = [
     { key: "CANCELLED", label: "Canceladas" },
     { key: "ALL", label: "Todas" },
 ];
+
+/** Texto del estado vacío por filtro (redactado completo, sin armarlo con la etiqueta de la pestaña) */
+const EMPTY_MESSAGES: Record<BookingFilter, string> = {
+    UPCOMING: "No hay reservas próximas",
+    PENDING_PAYMENT: "No hay reservas pendientes de pago",
+    PAID: "No hay reservas pagadas",
+    COMPLETED: "No hay reservas completadas",
+    CANCELLED: "No hay reservas canceladas",
+    ALL: "No tenés reservas",
+    PENDING: "No hay reservas pendientes",
+    CONFIRMED: "No hay reservas confirmadas",
+};
 
 export default function BookingsPage() {
     const { isAuthenticated, isHydrated } = useAuthStore();
@@ -129,7 +142,7 @@ export default function BookingsPage() {
             <Navbar />
             <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">
                 <h1 className="text-3xl font-bold">Mis Reservas</h1>
-              <p className="mt-2 text-default-500">Gestioná todas tus reservas deportivas</p>
+                <p className="mt-2 text-default-500">Gestioná todas tus reservas deportivas</p>
 
                 {/* Main tabs: reservas vs turnos fijos */}
                 <div className="mt-6 flex gap-2 border-b border-divider">
@@ -316,7 +329,7 @@ export default function BookingsPage() {
                           <div className="py-12 text-center">
                               <CalendarIcon className="mx-auto h-12 w-12 text-default-300" />
                               <p className="mt-4 text-lg text-default-500">
-                                      {activeFilter === "ALL" ? "No tenés reservas aún" : `No hay reservas ${FILTER_TABS.find(t => t.key === activeFilter)?.label.toLowerCase()}`}
+                                                        {EMPTY_MESSAGES[activeFilter]}
                                   </p>
                                   {activeFilter === "ALL" && (
                                       <Button color="primary" variant="flat" className="mt-4" as="a" href="/facilities">
@@ -334,15 +347,19 @@ export default function BookingsPage() {
               <ModalContent>
                   <ModalHeader>Cancelar Reserva</ModalHeader>
                   <ModalBody>
-                      <p className="text-default-600">¿Estás seguro de que querés cancelar esta reserva?</p>
-                        {selectedBooking?.paymentStatus === "PAID" && (
-                            <p className="rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
-                                Te devolvemos {formatPoints(Number(selectedBooking.totalPrice))} a tu billetera (el 100% de lo pagado).
+                        {selectedBooking && (
+                            <p className="text-default-600">
+                                {cancelBookingText({
+                                    facilityName: selectedBooking.facility.name,
+                                    startDatetime: selectedBooking.startDatetime,
+                                    paid: selectedBooking.paymentStatus === "PAID",
+                                    totalPrice: Number(selectedBooking.totalPrice),
+                                })}
                             </p>
                         )}
                       <Textarea
                           label="Motivo (opcional)"
-                          placeholder="¿Por qué cancelas?"
+                            placeholder="¿Por qué cancelás?"
                           variant="bordered"
                           value={cancelReason}
                           onValueChange={setCancelReason}
@@ -363,10 +380,8 @@ export default function BookingsPage() {
                     <ModalHeader>Cancelar turno fijo</ModalHeader>
                     <ModalBody>
                         <p className="text-default-600">
-                            Se cancelarán todas las reservas futuras de este turno fijo
-                            {seriesToCancel && ` (${seriesToCancel.upcomingCount} próxima${seriesToCancel.upcomingCount !== 1 ? "s" : ""})`}.
-                            Las reservas ya pasadas no se modifican, y las que empiezan en menos de 24 h se mantienen.
-                            Las fechas que ya pagaste te devuelven el 100% de los créditos. Esta acción no se puede deshacer.
+                            {seriesToCancel &&
+                                seriesCancelText(summarizeSeriesCancel(seriesToCancel.bookings, serverNow(), true))}
                         </p>
                     </ModalBody>
                     <ModalFooter>

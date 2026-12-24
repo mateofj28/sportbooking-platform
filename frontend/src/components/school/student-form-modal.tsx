@@ -54,7 +54,7 @@ export function StudentFormModal({ isOpen, onClose, student, onSaved }: {
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="lg" scrollBehavior="inside" placement="center">
             <ModalContent>
-                <ModalHeader>{student ? "Editar alumno" : "Agregar a mi hijo"}</ModalHeader>
+                <ModalHeader>{student ? "Editar alumno" : "Agregar a mi hijo/a"}</ModalHeader>
                 <ModalBody className="gap-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                         <Input label="Nombre" variant="bordered" isRequired maxLength={60} value={f.firstName} onValueChange={(v) => setF({ ...f, firstName: v })} />
@@ -76,7 +76,7 @@ export function StudentFormModal({ isOpen, onClose, student, onSaved }: {
                         onValueChange={(v) => setF({ ...f, emergencyName: v })} />
                     <PhoneInput label="Teléfono" isRequired value={f.phone} onChange={(v) => setF({ ...f, phone: v })}
                         countryCode={code} onCountryCodeChange={setCode} error={phoneError} onError={setPhoneError} />
-                    <p className="text-xs text-default-500">Estos datos solo los ve la escuela donde lo postulás.</p>
+                    <p className="text-xs text-default-500">Estos datos solo los ve la escuela a la que se postula.</p>
                     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
                 </ModalBody>
                 <ModalFooter>

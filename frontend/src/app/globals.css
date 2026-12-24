@@ -140,6 +140,15 @@ h6,
  * Regla de diseño global: aplica a cualquier input type="number",
  * incluidos los de HeroUI, presentes y futuros.
  * ============================================================ */
+/* Autofill del navegador: mantiene el color del tema (modo oscuro / celular). */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: hsl(var(--heroui-foreground));
+    caret-color: hsl(var(--heroui-foreground));
+    transition: background-color 9999s ease-in-out 0s;
+}
+
 input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;

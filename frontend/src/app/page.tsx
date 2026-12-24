@@ -148,7 +148,7 @@ export default function HomePage() {
                     <div className="mx-auto max-w-5xl">
                         <div className="text-center mb-14">
                             <h2 className="text-3xl font-bold">
-                                Reservá en <span className="text-primary">3 simples pasos</span>
+                                Reservá en <span className="text-primary">3 simples pasos</span>.
                             </h2>
                             <p className="mt-3 text-default-500">
                                 Sin complicaciones, sin llamadas
@@ -156,9 +156,9 @@ export default function HomePage() {
                         </div>
 
                         <div className="grid gap-8 md:grid-cols-3">
-                            <StepCard step={1} icon={<MagnifyingGlassIcon className="h-6 w-6" />} title="Buscá" description="Filtrá por deporte, ubicación, fecha y horario disponible" />
-                            <StepCard step={2} icon={<CalendarIcon className="h-6 w-6" />} title="Elegí tu horario" description="Seleccioná el día y la hora que más te convenga" />
-                            <StepCard step={3} icon={<CheckCircleIcon className="h-6 w-6" />} title="¡Listo!" description="Confirmá tu reserva y recibí la notificación al instante" />
+                            <StepCard step={1} icon={<MagnifyingGlassIcon className="h-6 w-6" />} title="Buscá" description="Filtrá por deporte, ubicación, fecha y horario disponible." />
+                            <StepCard step={2} icon={<CalendarIcon className="h-6 w-6" />} title="Elegí tu horario" description="Seleccioná el día y la hora que más te convenga." />
+                            <StepCard step={3} icon={<CheckCircleIcon className="h-6 w-6" />} title="¡Listo!" description="Confirmá tu reserva y recibí la notificación al instante." />
                         </div>
                     </div>
                 </section>
@@ -201,10 +201,10 @@ export default function HomePage() {
 
                         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                             <FeatureCard icon={<TrophyIcon className="h-5 w-5 text-primary" />} title="Múltiples deportes" description="Fútbol, tenis, pádel, básquet, vóley y más. Todo en un solo lugar." />
-                            <FeatureCard icon={<ClockIcon className="h-5 w-5 text-success" />} title="Disponibilidad en tiempo real" description="Consultá horarios actualizados y reservá al instante, sin sorpresas." />
+                            <FeatureCard icon={<ClockIcon className="h-5 w-5 text-success" />} title="Disponibilidad en tiempo real" description="Consultá los horarios actualizados y reservá al instante sin sorpresas." />
                             <FeatureCard icon={<MapPinIcon className="h-5 w-5 text-secondary" />} title="Múltiples complejos" description="Encontrá la cancha más cercana y compará precios entre complejos." />
                             <FeatureCard icon={<ShieldCheckIcon className="h-5 w-5 text-warning" />} title="Reserva segura" description="Tu reserva queda confirmada al instante. Cancelación flexible." />
-                            <FeatureCard icon={<UsersIcon className="h-5 w-5 text-danger" />} title="Gestión de equipos" description="Organizá partidos, invitá a tus amigos y gestioná tus reservas grupales." />
+                            <FeatureCard icon={<UsersIcon className="h-5 w-5 text-danger" />} title="Gestión de equipos" description="Organizá partidos. Invitá amigos y gestioná tus reservas grupales." />
                             <FeatureCard icon={<BoltIcon className="h-5 w-5 text-primary" />} title="Panel administrativo" description="Si tenés un complejo, gestioná reservas, precios y horarios fácilmente." />
                         </div>
                     </div>
@@ -222,7 +222,7 @@ export default function HomePage() {
                                         ¿Tenés un complejo deportivo?
                                     </h2>
                                     <p className="mt-4 text-white/80 leading-relaxed">
-                                        Digitalizá tu negocio. Recibí reservas online 24/7, reducí las cancelaciones
+                                        Digitalizá tu negocio. Recibí reservas online 24/7, reducí cancelaciones
                                         y aumentá la ocupación de tus canchas con nuestro panel de gestión.
                                     </p>
                                     <div className="mt-8 flex flex-wrap gap-3">
@@ -273,7 +273,7 @@ function StepCard({
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                     {icon}
                 </div>
-                <div className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
+                <div className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white!">
                     {step}
                 </div>
             </div>

@@ -104,6 +104,10 @@ export default function InvitationDetailPage({ params }: { params: Promise<{ id:
                     endDatetime={detail.endDatetime}
                     organizerName={detail.organizerName}
                     freeSpots={detail.freeSpots}
+                    capacity={detail.capacity}
+                    occupied={detail.occupied}
+                    imageUrl={detail.imageUrl}
+                    sportName={detail.sportName}
                     showSpots={!cancelled && !left}
                     badgeLabel={chip.label}
                     badgeColor={chip.color}

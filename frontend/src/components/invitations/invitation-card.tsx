@@ -18,6 +18,10 @@ export interface InvitationCardProps {
     /** Opcionales: solo con ambos se dibuja la barra de cupo. */
     capacity?: number | null;
     occupied?: number;
+    /** Foto de la cancha; si falta o falla, se muestra la portada por defecto. */
+    imageUrl?: string | null;
+    /** Deporte: chip sobre la portada, arriba a la izquierda. */
+    sportName?: string | null;
     /** Etiqueta de la portada. Por defecto "Invitación". */
     badgeLabel?: string;
     badgeColor?: ChipColor;
@@ -63,6 +67,8 @@ export function InvitationCard({
     freeSpots,
     capacity,
     occupied,
+    imageUrl,
+    sportName,
     badgeLabel = "Invitación",
     badgeColor = "primary",
     title,
@@ -76,7 +82,20 @@ export function InvitationCard({
     return (
         <InvitationShellCard>
             <div className="relative h-36">
-                <MediaImage alt={`Cancha ${facilityName}`} className="h-full w-full" />
+                <MediaImage
+                    src={imageUrl}
+                    alt={`Foto de la cancha ${facilityName}, ${venueName}`}
+                    className="h-full w-full"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent"
+                />
+                {sportName && (
+                    <div className="absolute left-3 top-3">
+                        <Chip size="sm" variant="flat" className="bg-content1 text-foreground">{sportName}</Chip>
+                    </div>
+                )}
                 <div className="absolute bottom-3 left-3">
                     <Chip color={badgeColor} variant="solid" size="sm">{badgeLabel}</Chip>
                 </div>
@@ -119,7 +138,15 @@ export function InvitationCard({
                 {showSpots && <div className="flex flex-col gap-2">
                     <p className="flex items-center gap-1.5 text-sm text-default-500">
                         <UserGroupIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        {freeSpotsLabel(freeSpots)}
+                        <span>
+                            {freeSpotsLabel(freeSpots)}
+                            {showBar && (
+                                <span className="text-xs">
+                                    {" · "}
+                                    {occupied} de {capacity} {capacity === 1 ? "lugar ocupado" : "lugares ocupados"}
+                                </span>
+                            )}
+                        </span>
                     </p>
                     {showBar && (
                         <div

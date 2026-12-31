@@ -62,6 +62,13 @@ export interface MyInvitation {
   canLeave: boolean
   overlap: boolean
   readOnly: boolean
+  /** Foto de la cancha (Supabase Storage), si tiene. */
+  imageUrl: string | null
+  sportName: string | null
+  /** null = sin límite. */
+  capacity: number | null
+  /** Titular + aceptados. */
+  occupied: number
 }
 
 export interface MyInvitationsData {
@@ -98,6 +105,10 @@ export type TokenInfo =
       canDecline: boolean
       canLeave: boolean
       overlap: boolean
+    imageUrl: string | null
+    sportName: string | null
+    capacity: number | null
+    occupied: number
     }
 
 export const INVITATION_MAX = 50

@@ -186,6 +186,10 @@ export default function InvitationByTokenPage({ params }: { params: Promise<{ to
                 endDatetime={info.endDatetime}
                 organizerName={info.organizerName}
                 freeSpots={info.freeSpots}
+                capacity={info.capacity}
+                occupied={info.occupied}
+                imageUrl={info.imageUrl}
+                sportName={info.sportName}
                 badgeLabel={chip && !info.isOwner ? chip.label : "Invitación"}
                 badgeColor={chip && !info.isOwner ? chip.color : "primary"}
             >

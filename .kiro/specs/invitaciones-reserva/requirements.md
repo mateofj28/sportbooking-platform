@@ -37,6 +37,7 @@ Todo el acceso a datos pasa por funciones RPC `security definer` que devuelven s
 - **Token**: cadena aleatoria impredecible de al menos 128 bits que identifica el Link_Invitación.
 - **Cupo**: `facilities.capacity` de la cancha de la reserva. Si la capacidad es nula, no hay límite de cupo.
 - **Lugar_Ocupado**: lugar que cuenta contra el Cupo. Lo ocupan el Titular y cada Invitado con invitación ACEPTADA.
+- **Datos_Mínimos**: únicos datos de la reserva que devuelven las RPC de invitación: cancha, complejo, fecha, hora, nombre del organizador, lugares libres, foto de la cancha (`facilities.image_url`), deporte (`sports.name`), capacidad (`facilities.capacity`) y lugares ocupados (1 + aceptados). Nunca precio, pago, emails ni ids de usuarios.
 - **Hora_Servidor**: instante devuelto por la hora del servidor de base de datos (`now()`), no el reloj del navegador.
 - **Panel**: sección `/dashboard` de gestión para ADMIN y VENUE_ADMIN.
 - **Pestaña_Invitaciones**: pestaña "Invitaciones" dentro de "Mis reservas" en la vista de cliente.
@@ -83,7 +84,7 @@ Todo el acceso a datos pasa por funciones RPC `security definer` que devuelven s
 #### Acceptance Criteria
 
 1. WHEN un usuario sin sesión abre `/invitacion/<token>`, THE Sistema_Invitaciones SHALL ofrecer solo iniciar sesión o registrarse, sin mostrar datos de la reserva ni el estado del link, y volver a la misma página al terminar.
-2. WHEN un usuario con sesión abre un Link_Invitación válido, THE Sistema_Invitaciones SHALL mostrar cancha, complejo, fecha, hora, nombre del organizador y la cantidad de lugares libres, con las acciones "Aceptar" y "Rechazar".
+2. WHEN un usuario con sesión abre un Link_Invitación válido, THE Sistema_Invitaciones SHALL mostrar los Datos_Mínimos (cancha, complejo, fecha, hora, nombre del organizador, lugares libres, foto de la cancha, deporte, capacidad y lugares ocupados), con las acciones "Aceptar" y "Rechazar".
 3. WHEN el usuario acepta desde el link, THE Sistema_Invitaciones SHALL crear o actualizar su Invitación en estado ACEPTADA, si hay Cupo disponible.
 4. WHEN el usuario rechaza desde el link, THE Sistema_Invitaciones SHALL crear o actualizar su Invitación en estado RECHAZADA.
 5. IF el Titular abre su propio Link_Invitación, THEN THE Sistema_Invitaciones SHALL mostrar la reserva con el mensaje "Esta es tu propia reserva" y sin acciones de aceptar.
@@ -200,7 +201,7 @@ Todo el acceso a datos pasa por funciones RPC `security definer` que devuelven s
 3. THE Sistema_Invitaciones SHALL realizar toda lectura y escritura mediante funciones RPC `security definer` con `search_path` fijo que devuelven solo los campos necesarios para cada pantalla.
 4. THE Sistema_Invitaciones SHALL denegar al rol `anon` la ejecución de todas las RPC de invitaciones, incluida la consulta del link.
 5. IF una llamada RPC proviene de un usuario sin sesión, THEN THE Sistema_Invitaciones SHALL rechazarla sin devolver datos de la reserva ni el estado del Link_Invitación.
-6. WHEN un usuario autenticado consulta una reserva por Token válido, THE Sistema_Invitaciones SHALL devolver únicamente cancha, complejo, fecha, hora, nombre del organizador y lugares libres.
+6. WHEN un usuario autenticado consulta una reserva por Token válido, THE Sistema_Invitaciones SHALL devolver únicamente los Datos_Mínimos: cancha, complejo, fecha, hora, nombre del organizador, lugares libres, foto de la cancha, deporte, capacidad y lugares ocupados, sin precio, estado de pago, emails ni ids de usuarios.
 7. THE Sistema_Invitaciones SHALL mantener las Invitaciones con un identificador de reserva y un email o usuario únicos por reserva, garantizados por restricciones de la base.
 8. THE Sistema_Invitaciones SHALL aplicar las migraciones en el archivo 114.
 9. WHEN una cuenta se anonimiza con `anonymize_account`, THE Sistema_Invitaciones SHALL borrar las Invitaciones asociadas a esa cuenta (como Invitado y por su email) mediante el trigger de la base, de modo que no queden email ni nombre del usuario dado de baja.

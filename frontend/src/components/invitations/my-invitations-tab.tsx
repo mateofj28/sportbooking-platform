@@ -112,7 +112,9 @@ export function MyInvitationsTab() {
               <p className="truncate font-semibold">{inv.facilityName}</p>
               <Chip size="sm" variant="flat" color={meta.color} className="shrink-0">{meta.label}</Chip>
             </div>
-            <p className="truncate text-sm text-default-500">{inv.venueName}</p>
+            <p className="truncate text-sm text-default-500">
+              {inv.sportName ? `${inv.sportName} · ${inv.venueName}` : inv.venueName}
+            </p>
             <p className="text-sm">
               {formatDateShortAr(inv.startDatetime)}, {formatTimeAr(inv.startDatetime)} a {formatTimeAr(inv.endDatetime)}
             </p>

@@ -320,6 +320,31 @@ Reglas clave ya reflejadas en las tareas: solo las reservas únicas **pagadas** 
     - Revisar el voseo en los archivos tocados con la búsqueda de `diseno.md`
     - _Requirements: 13.1, 13.2, 13.3_
 
+- [x] 12. Foto, deporte y cupo en la tarjeta de invitación
+  - [x] 12.1 Crear la migración `supabase/migrations/116_invitation_card_data.sql`
+    - `CREATE OR REPLACE FUNCTION public.invitation_payload` agregando `imageUrl` (`facilities.image_url`), `sportName` (`sports.name`), `capacity` (`facilities.capacity`) y `occupied` (1 + invitaciones `ACCEPTED`), sin tocar nada más de la función
+    - Sin cambiar permisos (no hay `GRANT` ni `REVOKE`; `anon` sigue sin ejecutar)
+    - Seguir sin devolver precio, pago, emails ni ids de usuarios
+    - Terminar con `NOTIFY pgrst, 'reload schema';`
+    - _Requirements: 3.2, 11.5, 11.6_
+
+  - [x] 12.2 Mostrar foto, deporte y cupo en el frontend
+    - Agregar `imageUrl`, `sportName`, `capacity` y `occupied` a los tipos de `frontend/src/lib/invitations.ts`
+    - En `InvitationCard` usar `imageUrl` en la portada vía `MediaImage` (fondo por defecto si es nulo) y mostrar el deporte en el chip o subtítulo
+    - Barra de cupo con `capacity` y `occupied` en la pantalla del link, el detalle del invitado y las tarjetas de la pestaña Invitaciones donde corresponda; sin `capacity`, sin barra
+    - Conservar los textos exactos de `requirements.md` y no mostrar precio, pago, emails ni avatares privados
+    - _Requirements: 3.2, 4.6, 11.6_
+
+  - [x] 12.3 Actualizar `.kiro/steering/negocio.md`
+    - En "Invitaciones a reservas" agregar que se muestran foto de la cancha, deporte, capacidad y lugares ocupados, y que siguen prohibidos precio, pago, emails e ids de usuarios
+    - Mencionar la migración 116
+    - _Requirements: 11.6_
+
+  - [x] 12.4 Verificar con `npx vitest --run` y `npx next build` en `frontend`
+    - Corregir lo que falle; las pruebas existentes de invitaciones deben seguir pasando
+    - Revisar el voseo en los archivos tocados con la búsqueda de `diseno.md`
+    - _Requirements: 13.1, 13.2, 13.3_
+
 ## Notes
 
 - Las tareas marcadas con `*` son opcionales (pruebas) y se pueden saltear para un MVP más rápido.
@@ -348,7 +373,10 @@ Reglas clave ya reflejadas en las tareas: solo las reservas únicas **pagadas** 
     { "id": 8, "tasks": ["10.2", "10.3"] },
     { "id": 9, "tasks": ["10.4", "11.1"] },
     { "id": 10, "tasks": ["11.2"] },
-    { "id": 11, "tasks": ["11.3"] }
+    { "id": 11, "tasks": ["11.3", "12.1"] },
+    { "id": 12, "tasks": ["12.2"] },
+    { "id": 13, "tasks": ["12.3"] },
+    { "id": 14, "tasks": ["12.4"] }
   ]
 }
 ```

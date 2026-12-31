@@ -585,6 +585,61 @@
         "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
         "timestamp": 1798682239763
       }
+    ],
+    "11. Rediseño visual de las pantallas de invitación": [
+      {
+        "executionId": "b04afcaf-2130-4595-a480-9e1c872da46f",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798682240785
+      }
+    ],
+    "12.1 Crear la migración `supabase/migrations/116_invitation_card_data.sql`": [
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683099437
+      },
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683228707
+      }
+    ],
+    "12.2 Mostrar foto, deporte y cupo en el frontend": [
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683239041
+      },
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683350888
+      }
+    ],
+    "12.3 Actualizar `.kiro/steering/negocio.md`": [
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683360625
+      },
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683389358
+      }
+    ],
+    "12.4 Verificar con `npx vitest --run` y `npx next build` en `frontend`": [
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683407112
+      },
+      {
+        "executionId": "fb149403-1482-4f81-9312-8f3e45392ac5",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798683531400
+      }
     ]
   }
 }

@@ -535,6 +535,10 @@ Relación clave:
   `anon` ni `authenticated`; nada se escribe directo) y `anon` sin permiso de ejecución en las RPC.
 - **Migración 115**: `invite_booking_by_email` solo acepta emails con cuenta; si no hay cuenta, rechaza con el error
   IV016 ("Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre").
+- **Migración 116**: `invitation_payload` suma datos públicos de la cancha. Lo que ve el invitado (en el detalle y en
+  `/invitacion/<token>`): **cancha, complejo, deporte, foto de la cancha, fecha, hora, organizador (solo iniciales,
+  nunca foto de perfil), lugares libres y barra de cupo (capacidad y ocupados)**. **Nunca** ve precio, pago, emails
+  ni ids de usuarios.
 - **RPC** (16): `booking_invitations_owner`, `invite_booking_by_email`, `get_booking_invite_link`,
   `regenerate_booking_invite_link`, `revoke_booking_invitation`, `my_booking_invitations`,
   `booking_invitation_detail`, `accept_booking_invitation`, `decline_booking_invitation`,

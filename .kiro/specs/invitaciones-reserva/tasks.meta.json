@@ -549,6 +549,42 @@
         "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
         "timestamp": 1798681182748
       }
+    ],
+    "11.1 Crear el componente compartido y rediseñar la pantalla del link": [
+      {
+        "executionId": "b04afcaf-2130-4595-a480-9e1c872da46f",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798681784634
+      },
+      {
+        "executionId": "b04afcaf-2130-4595-a480-9e1c872da46f",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798681950594
+      }
+    ],
+    "11.2 Aplicar el componente al detalle del invitado y a la pestaña Invitaciones": [
+      {
+        "executionId": "b04afcaf-2130-4595-a480-9e1c872da46f",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798681961036
+      },
+      {
+        "executionId": "b04afcaf-2130-4595-a480-9e1c872da46f",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798682099299
+      }
+    ],
+    "11.3 Verificar tests y build": [
+      {
+        "executionId": "b04afcaf-2130-4595-a480-9e1c872da46f",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798682100372
+      },
+      {
+        "executionId": "b04afcaf-2130-4595-a480-9e1c872da46f",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798682239763
+      }
     ]
   }
 }

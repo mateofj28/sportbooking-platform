@@ -96,6 +96,17 @@ export function dayParts(ymd: string): { weekday: string; day: number; month: st
     return { weekday: WEEKDAYS_SHORT[wd], day: d || 0, month: MONTHS_SHORT[(mo || 1) - 1] ?? "" };
 }
 
+/** Instante -> { day: 5, month: "dic", weekday: "sábado" } (hora AR). Para bloques de fecha destacados. */
+export function arDayParts(dateStr: string): { day: number; month: string; weekday: string } {
+    if (!dateStr) return { day: 0, month: "", weekday: "" };
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: AR_TIME_ZONE, day: "numeric", month: "numeric",
+    }).formatToParts(new Date(dateStr));
+    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? "0");
+    const weekday = new Date(dateStr).toLocaleDateString("es-AR", { weekday: "long", timeZone: AR_TIME_ZONE });
+    return { day: get("day"), month: MONTHS_SHORT[get("month") - 1] ?? "", weekday };
+}
+
 /** Hora (0-23) de un instante en hora AR. Para agrupar horarios en mañana / tarde / noche. */
 export function arHourOf(dateStr: string): number {
     return arHourMinute(dateStr).h;

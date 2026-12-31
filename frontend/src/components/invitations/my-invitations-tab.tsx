@@ -19,6 +19,8 @@ import {
   type MyInvitation,
 } from "@/lib/invitations";
 import { formatDateShortAr, formatTimeAr } from "@/lib/datetime";
+import { DateBadge } from "@/components/invitations/date-badge";
+import { initialsOf } from "@/components/invitations/invitation-card";
 import { useToastStore } from "@/stores/toast-store";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 
@@ -69,13 +71,13 @@ export function MyInvitationsTab() {
 
   if (data.items.length === 0) {
     return (
-      <Card shadow="none">
-        <CardBody className="items-center gap-2 py-10 text-center">
-          <EnvelopeIcon className="h-8 w-8 text-default-400" aria-hidden="true" />
-          <p className="font-semibold">No tenés invitaciones</p>
-          <p className="text-sm text-default-500">Cuando alguien te invite a un turno, lo vas a ver acá.</p>
-        </CardBody>
-      </Card>
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-divider bg-content1 px-4 py-10 text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-default-100">
+          <EnvelopeIcon className="h-6 w-6 text-default-500" aria-hidden="true" />
+        </span>
+        <p className="font-semibold">No tenés invitaciones</p>
+        <p className="text-sm text-default-500">Cuando alguien te invite a un turno, lo vas a ver acá.</p>
+      </div>
     );
   }
 
@@ -102,32 +104,40 @@ export function MyInvitationsTab() {
     const meta = invitationStatusMeta(inv.status, inv.revokedReason, "invitee");
     const busy = busyId === inv.id;
     return (
-      <Card key={inv.id} shadow="none">
-        <CardBody className="gap-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+      <article key={inv.id} className="flex flex-col gap-3 rounded-2xl border border-divider bg-content1 p-4">
+        <div className="flex items-start gap-3">
+          <DateBadge iso={inv.startDatetime} size="sm" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
               <p className="truncate font-semibold">{inv.facilityName}</p>
-              <p className="truncate text-sm text-default-500">{inv.venueName}</p>
+              <Chip size="sm" variant="flat" color={meta.color} className="shrink-0">{meta.label}</Chip>
             </div>
-            <Chip size="sm" variant="flat" color={meta.color}>{meta.label}</Chip>
-          </div>
-          <div className="text-sm">
-            <p>
+            <p className="truncate text-sm text-default-500">{inv.venueName}</p>
+            <p className="text-sm">
               {formatDateShortAr(inv.startDatetime)}, {formatTimeAr(inv.startDatetime)} a {formatTimeAr(inv.endDatetime)}
             </p>
             {inv.organizerName && (
-              <p className="text-default-500">Te invita {inv.organizerName}</p>
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-default-500">
+                <span
+                  aria-hidden="true"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-default-100 text-[10px] font-semibold text-foreground"
+                >
+                  {initialsOf(inv.organizerName)}
+                </span>
+                <span className="truncate">Te invita {inv.organizerName}</span>
+              </p>
             )}
           </div>
+        </div>
 
-          {inv.overlap && (
-            <p className="flex items-center gap-2 text-sm text-warning-700">
-              <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Ya tenés otro turno a esa hora
-            </p>
-          )}
+        {inv.overlap && (
+          <p className="flex items-center gap-2 text-sm text-warning-700">
+            <ExclamationTriangleIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Ya tenés otro turno a esa hora
+          </p>
+        )}
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
             {inv.canAccept && (
               <Button
                 color="primary"
@@ -156,16 +166,18 @@ export function MyInvitationsTab() {
             <Button as={Link} href={`/bookings/invitaciones/${inv.id}`} variant="light" color="primary">
               Ver detalle
             </Button>
-          </div>
-        </CardBody>
-      </Card>
+        </div>
+      </article>
     );
   };
 
   const section = (title: string, items: MyInvitation[]) =>
     items.length > 0 && (
       <section className="flex flex-col gap-3" aria-label={title}>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="flex items-baseline gap-2 text-lg font-semibold">
+          {title}
+          <span className="text-sm font-normal text-default-500" aria-hidden="true">{items.length}</span>
+        </h2>
         {items.map(renderCard)}
       </section>
     );

@@ -295,6 +295,31 @@ Reglas clave ya reflejadas en las tareas: solo las reservas únicas **pagadas** 
     - Corregir lo que falle; las pruebas existentes de invitaciones deben seguir pasando
     - _Requirements: 13.1, 13.2_
 
+- [x] 11. Rediseño visual de las pantallas de invitación
+  - [x] 11.1 Crear el componente compartido y rediseñar la pantalla del link
+    - Crear `frontend/src/components/invitations/invitation-card.tsx`: tarjeta de reserva con portada (`MediaImage`, que muestra el fondo SVG por defecto si falta la foto), fecha destacada, hora, lugar (cancha y complejo), organizador y cupo con barra de progreso
+    - El organizador se muestra solo con **iniciales** dentro de un círculo; sin foto, sin email y sin ningún dato privado
+    - Cupo: "lugares ocupados sobre cupo" con barra de progreso; si `capacity` es nula, sin barra; sin datos nuevos respecto de lo que ya devuelven las RPC
+    - Fecha y hora con `formatDateShortAr`, `formatTimeAr` y `formatClock` de `lib/datetime.ts`; nunca armar fechas a mano
+    - Estilo según `.kiro/steering/diseno.md`: colores por tokens (`bg-content1`, `text-foreground`, `text-default-500`), tarjeta plana con borde `divider` y sin sombra, componentes HeroUI, íconos Heroicons outline con `aria-hidden="true"`, sin animaciones llamativas
+    - Rediseñar `frontend/src/app/(client)/invitacion/[token]/page.tsx` usando `InvitationCard` en los estados: sin sesión, no disponible, propia reserva, abierta, aceptada, rechazada, salió y revocada
+    - Conservar **sin cambios** los textos exactos de `requirements.md` ("Este link ya no está disponible", "Esta es tu propia reserva", "Saliste de este turno", "Pedile al organizador que te invite de nuevo", "No quedan lugares disponibles", "El turno ya empezó") y la lógica actual: sin sesión no se llama a la base ni se muestran datos de la reserva (solo enlaces de iniciar sesión o registrarse con `withNext`), SALIÓ sin botón Aceptar, propia reserva sin Aceptar
+    - No mostrar precio, pago, emails ni avatares privados
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 7.1, 7.2, 7.3, 10.5, 11.5, 11.6, 13.1_
+
+  - [x] 11.2 Aplicar el componente al detalle del invitado y a la pestaña Invitaciones
+    - Usar `InvitationCard` en `frontend/src/app/(client)/bookings/invitaciones/[id]/page.tsx`, manteniendo solo lectura, la lista de aceptados únicamente si el estado propio es `ACCEPTED` (solo nombre y apellido) y las acciones según las banderas `canAccept`, `canDecline` y `canLeave`
+    - Una invitación revocada por cancelación muestra "Reserva cancelada" con cancha, fecha y hora, sin lista de aceptados
+    - Ajustar las tarjetas de `frontend/src/components/invitations/my-invitations-tab.tsx` para que sean coherentes con `InvitationCard` (misma fecha destacada, hora, lugar, organizador con iniciales y cupo), conservando los tres bloques de `groupInvitations`, el aviso "Ya tenés otro turno a esa hora" sin deshabilitar "Aceptar", la llamada única a `useMarkInvitationsSeen(fetchedAt)` y el chip de estado con `variant="flat"`
+    - Sin precio, pago, emails ni avatares privados; sin cambiar textos ya definidos en `requirements.md`
+    - _Requirements: 3.10, 4.1, 4.2, 4.3, 4.4, 4.6, 4.7, 7.1, 7.2, 7.3, 8.3, 8.4, 9.2, 10.5, 12.1, 12.2, 13.1_
+
+  - [x] 11.3 Verificar tests y build
+    - Correr `npx vitest --run` y `npx next build` en `frontend` y corregir lo que falle
+    - Las pruebas existentes de invitaciones (`invitation-link-page.test.tsx`, `my-invitations-tab.test.tsx`, `invitations-section.test.tsx`, `nav-dot.test.tsx`) deben seguir pasando sin cambiar sus textos esperados
+    - Revisar el voseo en los archivos tocados con la búsqueda de `diseno.md`
+    - _Requirements: 13.1, 13.2, 13.3_
+
 ## Notes
 
 - Las tareas marcadas con `*` son opcionales (pruebas) y se pueden saltear para un MVP más rápido.
@@ -321,7 +346,9 @@ Reglas clave ya reflejadas en las tareas: solo las reservas únicas **pagadas** 
     { "id": 6, "tasks": ["8.2"] },
     { "id": 7, "tasks": ["8.3", "10.1"] },
     { "id": 8, "tasks": ["10.2", "10.3"] },
-    { "id": 9, "tasks": ["10.4"] }
+    { "id": 9, "tasks": ["10.4", "11.1"] },
+    { "id": 10, "tasks": ["11.2"] },
+    { "id": 11, "tasks": ["11.3"] }
   ]
 }
 ```

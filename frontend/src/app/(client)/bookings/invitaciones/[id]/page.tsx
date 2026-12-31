@@ -1,10 +1,11 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import { Button, Card, CardBody, CardHeader, Chip, Spinner } from "@heroui/react";
+import { Button, Chip } from "@heroui/react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftIcon, CalendarIcon, ClockIcon, ExclamationTriangleIcon, MapPinIcon, UserIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, EnvelopeIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
+import { InvitationCard, InvitationCardSkeleton, InvitationShellCard, initialsOf } from "@/components/invitations/invitation-card";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import {
     useAcceptInvitation,
@@ -12,7 +13,6 @@ import {
     useInvitationDetail,
     useLeaveInvitation,
 } from "@/hooks/use-invitations";
-import { formatDateAr, formatTimeAr } from "@/lib/datetime";
 import { INVITATION_MESSAGES, invitationErrorMessage, invitationStatusMeta } from "@/lib/invitations";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
@@ -33,7 +33,14 @@ export default function InvitationDetailPage({ params }: { params: Promise<{ id:
     }, [isHydrated, isAuthenticated, router]);
 
     if (!isHydrated || (isAuthenticated && isLoading)) {
-        return <div className="flex min-h-screen items-center justify-center"><Spinner size="lg" /></div>;
+        return (
+            <div className="flex min-h-screen flex-col bg-default-50">
+                <Navbar />
+                <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">
+                    <InvitationCardSkeleton />
+                </main>
+            </div>
+        );
     }
     if (!isAuthenticated) return null;
 
@@ -49,7 +56,12 @@ export default function InvitationDetailPage({ params }: { params: Promise<{ id:
                 <Navbar />
                 <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">
                     {back}
-                    <p className="text-center text-default-500">{INVITATION_MESSAGES.notFound}</p>
+                    <InvitationShellCard className="flex flex-col items-center gap-3 p-8 text-center">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-default-100">
+                            <EnvelopeIcon className="h-6 w-6 text-default-500" aria-hidden="true" />
+                        </span>
+                        <p className="text-sm text-default-500">{INVITATION_MESSAGES.notFound}</p>
+                    </InvitationShellCard>
                 </main>
             </div>
         );
@@ -59,6 +71,8 @@ export default function InvitationDetailPage({ params }: { params: Promise<{ id:
     const cancelled = detail.status === "REVOKED" && detail.revokedReason === "BOOKING_CANCELLED";
     const left = detail.status === "LEFT";
     const busy = accept.isPending || decline.isPending || leave.isPending;
+    const showGuests = !cancelled && !!detail.guests;
+    const hasBody = left || showGuests || detail.canAccept || detail.canDecline || detail.canLeave;
 
     const run = (
         mutation: { mutate: (v: string, o: { onSuccess?: () => void; onError?: (e: unknown) => void }) => void },
@@ -82,55 +96,24 @@ export default function InvitationDetailPage({ params }: { params: Promise<{ id:
             <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">
                 {back}
 
-                <Card className="border border-divider shadow-none">
-                    <CardHeader className="flex-col items-start gap-2">
-                        <div className="flex w-full items-start justify-between gap-3">
-                            <div>
-                                <h1 className="text-xl font-bold">{cancelled ? "Reserva cancelada" : detail.facilityName}</h1>
-                                {cancelled && <p className="mt-1 text-sm text-default-500">{detail.facilityName}</p>}
-                                <p className="mt-1 flex items-center gap-1 text-sm text-default-500">
-                                    <MapPinIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                                    {detail.venueName}
-                                </p>
-                            </div>
-                            <Chip color={chip.color} variant="flat">{chip.label}</Chip>
-                        </div>
-                        <div className="flex flex-wrap gap-3 text-sm text-default-500">
-                            <span className="flex items-center gap-1 capitalize">
-                                <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" /> {formatDateAr(detail.startDatetime)}
-                            </span>
-                            <span className="flex items-center gap-1">
-                                <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" /> {formatTimeAr(detail.startDatetime)} — {formatTimeAr(detail.endDatetime)}
-                            </span>
-                            {detail.organizerName && (
-                                <span className="flex items-center gap-1">
-                                    <UserIcon className="h-3.5 w-3.5" aria-hidden="true" /> Organiza {detail.organizerName}
-                                </span>
-                            )}
-                        </div>
-                    </CardHeader>
-
-                    {(left || detail.guests || (detail.overlap && detail.canAccept) || detail.canAccept || detail.canDecline || detail.canLeave) && (
-                        <CardBody className="gap-4 pt-0">
+                <InvitationCard
+                    facilityName={detail.facilityName}
+                    venueName={cancelled ? `${detail.facilityName} · ${detail.venueName}` : detail.venueName}
+                    title={cancelled ? "Reserva cancelada" : undefined}
+                    startDatetime={detail.startDatetime}
+                    endDatetime={detail.endDatetime}
+                    organizerName={detail.organizerName}
+                    freeSpots={detail.freeSpots}
+                    showSpots={!cancelled && !left}
+                    badgeLabel={chip.label}
+                    badgeColor={chip.color}
+                >
+                    {hasBody && (
+                        <>
                             {left && (
                                 <div>
                                     <p className="text-sm font-semibold">Saliste de este turno</p>
                                     <p className="text-sm text-default-500">{INVITATION_MESSAGES.askAgain}</p>
-                                </div>
-                            )}
-
-                            {!cancelled && detail.guests && (
-                                <div>
-                                    <h2 className="mb-2 text-sm font-semibold">Jugadores confirmados</h2>
-                                    <ul className="space-y-1">
-                                        {detail.guests.map((g, i) => (
-                                            <li key={i} className="flex items-center gap-2 text-sm">
-                                                <UserIcon className="h-4 w-4 text-default-500" aria-hidden="true" />
-                                                <span>{g.name ?? "Jugador"}</span>
-                                                {g.isOrganizer && <Chip size="sm" variant="flat" color="primary">Organiza</Chip>}
-                                            </li>
-                                        ))}
-                                    </ul>
                                 </div>
                             )}
 
@@ -160,9 +143,32 @@ export default function InvitationDetailPage({ params }: { params: Promise<{ id:
                                     )}
                                 </div>
                             )}
-                        </CardBody>
+
+                            {showGuests && detail.guests && (
+                                <section aria-label="Jugadores confirmados" className="border-t border-divider pt-3">
+                                    <h2 className="mb-2 text-sm font-semibold">Jugadores confirmados</h2>
+                                    <ul className="space-y-2">
+                                        {detail.guests.map((g, i) => {
+                                            const name = g.name ?? "Jugador";
+                                            return (
+                                                <li key={i} className="flex items-center gap-2 text-sm">
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-default-100 text-xs font-semibold"
+                                                    >
+                                                        {initialsOf(name)}
+                                                    </span>
+                                                    <span className="min-w-0 truncate">{name}</span>
+                                                    {g.isOrganizer && <Chip size="sm" variant="flat" color="primary">Organiza</Chip>}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </section>
+                            )}
+                        </>
                     )}
-                </Card>
+                </InvitationCard>
             </main>
 
             <ConfirmModal

@@ -3,17 +3,21 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Card, CardBody, CardHeader, Chip, Spinner } from "@heroui/react";
-import { CalendarIcon, ClockIcon, ExclamationTriangleIcon, MapPinIcon, UserIcon } from "@heroicons/react/24/outline";
+import { Button } from "@heroui/react";
+import { ExclamationTriangleIcon, InformationCircleIcon, LinkSlashIcon, TrophyIcon } from "@heroicons/react/24/outline";
 import { Navbar } from "@/components/layout/navbar";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
+import {
+    InvitationCard,
+    InvitationCardSkeleton,
+    InvitationShellCard,
+} from "@/components/invitations/invitation-card";
 import {
     useAcceptByToken,
     useDeclineByToken,
     useInvitationByToken,
     useLeaveInvitation,
 } from "@/hooks/use-invitations";
-import { formatDateAr, formatTimeAr } from "@/lib/datetime";
 import {
     INVITATION_MESSAGES,
     invitationErrorMessage,
@@ -26,9 +30,11 @@ import { useToastStore } from "@/stores/toast-store";
 
 function Shell({ children }: { children: React.ReactNode }) {
     return (
-        <div className="flex min-h-screen flex-col bg-default-50">
+        <div className="flex min-h-screen flex-col bg-background">
             <Navbar />
-            <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+            <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-8 sm:px-6">
+                {children}
+            </main>
         </div>
     );
 }
@@ -36,15 +42,37 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Unavailable() {
     return (
         <Shell>
-            <p className="text-center text-default-500">{INVITATION_MESSAGES.linkUnavailable}</p>
+            <InvitationShellCard>
+                <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-default-100">
+                        <LinkSlashIcon className="h-7 w-7 text-default-500" aria-hidden="true" />
+                    </div>
+                    <p role="status" className="text-lg font-semibold">{INVITATION_MESSAGES.linkUnavailable}</p>
+                    <Button as={Link} href="/bookings" variant="bordered">Ir a Mis reservas</Button>
+                </div>
+            </InvitationShellCard>
         </Shell>
     );
 }
 
-function freeSpotsLabel(n: number | null): string {
-    if (n === null) return "Sin límite de lugares";
-    if (n <= 0) return "No quedan lugares";
-    return `Quedan ${n} ${n === 1 ? "lugar" : "lugares"}`;
+function LoadingShell() {
+    return (
+        <Shell>
+            <InvitationCardSkeleton />
+        </Shell>
+    );
+}
+
+function InfoBand({ tone, children }: { tone: "info" | "warning"; children: React.ReactNode }) {
+    const Icon = tone === "warning" ? ExclamationTriangleIcon : InformationCircleIcon;
+    const cls = tone === "warning" ? "border-warning/40 bg-warning/10" : "border-divider bg-default-100";
+    const iconCls = tone === "warning" ? "text-warning" : "text-default-500";
+    return (
+        <div role={tone === "warning" ? "alert" : "status"} className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${cls}`}>
+            <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconCls}`} aria-hidden="true" />
+            <div>{children}</div>
+        </div>
+    );
 }
 
 export default function InvitationByTokenPage({ params }: { params: Promise<{ token: string }> }) {
@@ -61,39 +89,48 @@ export default function InvitationByTokenPage({ params }: { params: Promise<{ to
 
     if (!plausible) return <Unavailable />;
 
-    if (!isHydrated) {
-        return <div className="flex min-h-screen items-center justify-center"><Spinner size="lg" /></div>;
-    }
+    if (!isHydrated) return <LoadingShell />;
 
     if (!isAuthenticated) {
         const next = `/invitacion/${token}`;
         return (
             <Shell>
-                <Card className="shadow-none">
-                    <CardHeader>
-                        <h1 className="text-xl font-bold">Te invitaron a jugar</h1>
-                    </CardHeader>
-                    <CardBody className="gap-4 pt-0">
-                        <p className="text-sm text-default-500">Iniciá sesión o registrate para ver la invitación.</p>
-                        <div className="flex flex-col gap-2 sm:flex-row">
+                <InvitationShellCard>
+                    <div className="flex flex-col gap-5 p-6 sm:p-8">
+                        <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2F54D6]">
+                                <TrophyIcon className="h-6 w-6 text-white" aria-hidden="true" />
+                            </div>
+                            <span className="text-lg font-bold">SportBooking</span>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <h1 className="text-2xl font-bold">Te invitaron a jugar</h1>
+                            <p className="text-sm text-default-500">Iniciá sesión o registrate para ver la invitación.</p>
+                        </div>
+                        <div className="flex flex-col gap-2">
                             <Button as={Link} href={withNext("/login", next)} color="primary">Iniciar sesión</Button>
                             <Button as={Link} href={withNext("/register", next)} variant="bordered">Registrarme</Button>
                         </div>
-                    </CardBody>
-                </Card>
+                    </div>
+                </InvitationShellCard>
             </Shell>
         );
     }
 
-    if (isLoading) {
-        return <div className="flex min-h-screen items-center justify-center"><Spinner size="lg" /></div>;
-    }
+    if (isLoading) return <LoadingShell />;
 
     if (error) {
         if ((error as Error & { code?: string }).code === "IV010") return <Unavailable />;
         return (
             <Shell>
-                <p role="alert" className="text-center text-danger">{invitationErrorMessage(error)}</p>
+                <InvitationShellCard>
+                    <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-default-100">
+                            <ExclamationTriangleIcon className="h-7 w-7 text-danger" aria-hidden="true" />
+                        </div>
+                        <p role="alert" className="text-danger">{invitationErrorMessage(error)}</p>
+                    </div>
+                </InvitationShellCard>
             </Shell>
         );
     }
@@ -136,78 +173,63 @@ export default function InvitationByTokenPage({ params }: { params: Promise<{ to
         });
     };
 
+    const hasActions = !info.isOwner && (info.canAccept || info.canDecline || info.canLeave);
+    const hasBottom =
+        info.isOwner || (!info.isOwner && (left || revoked || (info.canAccept && info.overlap) || hasActions));
+
     return (
         <Shell>
-            <Card className="shadow-none">
-                <CardHeader className="flex-col items-start gap-2">
-                    <div className="flex w-full items-start justify-between gap-3">
-                        <div>
-                            <h1 className="text-xl font-bold">{info.facilityName}</h1>
-                            <p className="mt-1 flex items-center gap-1 text-sm text-default-500">
-                                <MapPinIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                                {info.venueName}
-                            </p>
-                        </div>
-                        {chip && !info.isOwner && <Chip color={chip.color} variant="flat">{chip.label}</Chip>}
-                    </div>
-                    <div className="flex flex-wrap gap-3 text-sm text-default-500">
-                        <span className="flex items-center gap-1 capitalize">
-                            <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" /> {formatDateAr(info.startDatetime)}
-                        </span>
-                        <span className="flex items-center gap-1">
-                            <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" /> {formatTimeAr(info.startDatetime)} — {formatTimeAr(info.endDatetime)}
-                        </span>
-                        {info.organizerName && (
-                            <span className="flex items-center gap-1">
-                                <UserIcon className="h-3.5 w-3.5" aria-hidden="true" /> Organiza {info.organizerName}
-                            </span>
+            <InvitationCard
+                facilityName={info.facilityName}
+                venueName={info.venueName}
+                startDatetime={info.startDatetime}
+                endDatetime={info.endDatetime}
+                organizerName={info.organizerName}
+                freeSpots={info.freeSpots}
+                badgeLabel={chip && !info.isOwner ? chip.label : "Invitación"}
+                badgeColor={chip && !info.isOwner ? chip.color : "primary"}
+            >
+                {hasBottom && (
+                    <>
+                        {info.isOwner && <InfoBand tone="info"><span className="font-semibold">{INVITATION_MESSAGES.ownBooking}</span></InfoBand>}
+
+                        {!info.isOwner && left && (
+                            <InfoBand tone="info">
+                                <p className="font-semibold">Saliste de este turno</p>
+                                <p className="text-default-500">{INVITATION_MESSAGES.askAgain}</p>
+                            </InfoBand>
                         )}
-                    </div>
-                    <p className="text-sm text-default-500">{freeSpotsLabel(info.freeSpots)}</p>
-                </CardHeader>
 
-                <CardBody className="gap-4 pt-0">
-                    {info.isOwner && <p className="text-sm font-semibold">{INVITATION_MESSAGES.ownBooking}</p>}
+                        {!info.isOwner && revoked && (
+                            <InfoBand tone="info"><span className="font-semibold">Esta invitación fue revocada</span></InfoBand>
+                        )}
 
-                    {!info.isOwner && left && (
-                        <div>
-                            <p className="text-sm font-semibold">Saliste de este turno</p>
-                            <p className="text-sm text-default-500">{INVITATION_MESSAGES.askAgain}</p>
-                        </div>
-                    )}
+                        {!info.isOwner && info.canAccept && info.overlap && (
+                            <InfoBand tone="warning">Ya tenés otro turno a esa hora</InfoBand>
+                        )}
 
-                    {!info.isOwner && revoked && (
-                        <p className="text-sm font-semibold">Esta invitación fue revocada</p>
-                    )}
-
-                    {!info.isOwner && info.canAccept && info.overlap && (
-                        <div role="alert" className="flex items-center gap-2 rounded-lg border border-warning/40 p-3 text-sm">
-                            <ExclamationTriangleIcon className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
-                            Ya tenés otro turno a esa hora
-                        </div>
-                    )}
-
-                    {!info.isOwner && (info.canAccept || info.canDecline || info.canLeave) && (
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                            {info.canAccept && (
-                                <Button color="primary" isLoading={accept.isPending} isDisabled={busy} onPress={onAccept}>
-                                    Aceptar
-                                </Button>
-                            )}
-                            {info.canDecline && (
-                                <Button variant="bordered" isLoading={decline.isPending} isDisabled={busy} onPress={onDecline}>
-                                    Rechazar
-                                </Button>
-                            )}
-                            {info.canLeave && info.invitationId && (
-                                <Button variant="bordered" color="danger" isDisabled={busy} onPress={() => setConfirmLeave(true)}>
-                                    Salir
-                                </Button>
-                            )}
-                        </div>
-                    )}
-                </CardBody>
-            </Card>
+                        {hasActions && (
+                            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                                {info.canAccept && (
+                                    <Button color="primary" isLoading={accept.isPending} isDisabled={busy} onPress={onAccept}>
+                                        Aceptar
+                                    </Button>
+                                )}
+                                {info.canDecline && (
+                                    <Button variant="bordered" isLoading={decline.isPending} isDisabled={busy} onPress={onDecline}>
+                                        Rechazar
+                                    </Button>
+                                )}
+                                {info.canLeave && info.invitationId && (
+                                    <Button variant="bordered" color="danger" isDisabled={busy} onPress={() => setConfirmLeave(true)}>
+                                        Salir
+                                    </Button>
+                                )}
+                            </div>
+                        )}
+                    </>
+                )}
+            </InvitationCard>
 
             <ConfirmModal
                 isOpen={confirmLeave}

@@ -480,3 +480,63 @@ Relación clave:
   asistencia por fecha de clase (las suspendidas no cuentan), altas y bajas del período.
 - **Listado de alumnos** del admin general (`admin_school_students`): escuela, división, activo / baja y si está al
   día; busca por nombre o DNI del alumno. "No está al día" = tiene alguna cuota vencida.
+
+## Invitaciones a reservas (spec `.kiro/specs/invitaciones-reserva`)
+
+- El **titular** de una reserva de cancha puede invitar a otros jugadores desde el detalle (`/bookings/[id]`). Solo
+  se puede invitar en reservas **únicas** (sin turno fijo), `CONFIRMED` + `PAID` y cuyo turno **todavía no empezó**.
+  Una reserva pendiente de pago no permite invitar, aceptar ni ver o generar el link ("Pagá la reserva para poder
+  invitar jugadores"). **Invita solo el titular**: ni el admin de sede ni el admin general.
+- **El pago y la cancelación no cambian**: paga y cancela solo el titular, con las reglas de siempre. Los invitados no
+  pagan nada y no ven precios.
+- **Dos caminos de invitación**:
+  - **Por email**: el titular escribe el email y la búsqueda es **exacta** (nunca un listado de usuarios) y **no
+    revela si el email tiene cuenta**. La invitación queda pendiente; si la persona se registra o inicia sesión con
+    ese email, se **vincula** y la ve en su pestaña Invitaciones.
+  - **Por link**: un link único **por reserva**, reutilizable, `/invitacion/<token>` (token de 64 caracteres
+    hexadecimales, 256 bits). El titular lo **regenera** cuando quiera (el anterior deja de servir) y lo comparte por
+    WhatsApp. **Sin sesión no se ve nada**: solo se ofrece iniciar sesión o registrarse y se vuelve a la misma
+    página. Un token inexistente, regenerado, de una reserva cancelada o ya empezada muestra el mismo mensaje:
+    "Este link ya no está disponible".
+- **Límite**: 50 invitaciones no revocadas por reserva (pendientes, aceptadas, rechazadas, que salieron; de email o de link).
+- **Cupo** (`facilities.capacity`): el **titular cuenta como un lugar** y **solo ocupa lugar quien acepta**. Se puede
+  invitar a más personas que el cupo. Si no quedan lugares, aceptar da "No quedan lugares disponibles". Lo garantiza un
+  **trigger** en la base con la **reserva bloqueada** (dos aceptaciones simultáneas del último lugar: gana una).
+  `capacity` nula = sin límite.
+- **Estados**: pendiente, aceptada, rechazada, salió, revocada y **vencida** (esta es **derivada**: una pendiente cuyo
+  turno ya empezó; no se guarda). Las aceptadas de un turno que ya empezó se conservan como historial, en solo lectura.
+- **Quien sale no vuelve solo**: una persona que aceptó y salió queda en *Salió* y no puede volver a aceptar ni desde
+  la app ni desde el link ("Pedile al organizador que te invite de nuevo"). El **titular la reinvita** y vuelve a
+  pendiente. Quien rechazó sí puede aceptar de nuevo mientras el turno no haya empezado y la invitación no esté revocada.
+- **Revocación**: el titular revoca pendientes y aceptadas antes del inicio. Al **cancelar la reserva por cualquier
+  camino** (cliente, administrador, cron), un **trigger** revoca todas las invitaciones activas en la misma
+  transacción con motivo "reserva cancelada" e invalida el link. Los invitados la ven como **"Reserva cancelada"**
+  en su pestaña Invitaciones y se enciende su **punto azul**; ese es el aviso.
+- **Visibilidad** (todo por RPC `security definer`, sin ampliar el RLS de `bookings`):
+  - Los **aceptados** ven **nombre y apellido** del titular y de los demás aceptados, y la reserva en solo lectura.
+    Con la invitación pendiente, rechazada, salida, revocada o vencida ven solo organizador, fecha, hora y cancha.
+  - El **titular** ve todas las invitaciones con email o nombre y estado, y los lugares ocupados sobre el cupo.
+  - El **complejo** (VENUE_ADMIN de esa sede) y el **ADMIN** ven en el detalle del panel **solo los nombres de los
+    aceptados**; un admin de otra sede recibe una lista vacía. **Nunca** DNI, teléfono ni email de los invitados.
+- **Sin emails, sin recordatorios y sin `notifications`**: el único aviso es el **punto azul** (sin número) en
+  "Mis reservas" del menú y del drawer (`lib/navigation.ts`). Se apaga al abrir la pestaña Invitaciones
+  (`booking_invitations_seen`, columna `notified_at`). Las acciones del propio usuario (aceptar, rechazar, salir) no
+  lo encienden, y el titular no recibe avisos al abrir su reserva.
+- **Plazo**: se decide con la **hora del servidor** (`now()`), nunca con el navegador: se invita y se acepta solo hasta
+  el inicio del turno ("El turno ya empezó"). Las fechas se muestran en hora AR con `lib/datetime.ts`.
+- **Superposición**: si el invitado ya tiene otra reserva `CONFIRMED` o invitación aceptada a esa hora, se muestra
+  "Ya tenés otro turno a esa hora". Es solo un aviso y **no bloquea** aceptar.
+- **Baja de cuenta**: al anonimizar una cuenta (`anonymize_account`) un trigger **borra sus invitaciones** (como
+  invitada y por su email) y **libera sus lugares**.
+- **Migración 114** (`supabase/migrations/114_booking_invitations.sql`): tablas con RLS cerrado (sin políticas para
+  `anon` ni `authenticated`; nada se escribe directo) y `anon` sin permiso de ejecución en las RPC.
+- **RPC** (16): `booking_invitations_owner`, `invite_booking_by_email`, `get_booking_invite_link`,
+  `regenerate_booking_invite_link`, `revoke_booking_invitation`, `my_booking_invitations`,
+  `booking_invitation_detail`, `accept_booking_invitation`, `decline_booking_invitation`,
+  `leave_booking_invitation`, `booking_invitation_by_token`, `accept_invitation_by_token`,
+  `decline_invitation_by_token`, `my_booking_invitations_unseen`, `mark_booking_invitations_seen`,
+  `admin_booking_guests`.
+- **Pantallas**: sección de invitaciones en `/bookings/[id]` (titular), pestaña **Invitaciones** en `/bookings`,
+  `/bookings/invitaciones/[id]` (detalle para el invitado), `/invitacion/[token]` (link) y tarjeta **"Jugadores
+  confirmados"** en el detalle de la reserva del panel.
+- **Términos**: `/terminos` no menciona invitaciones; queda como supuesto a confirmar con el área legal.

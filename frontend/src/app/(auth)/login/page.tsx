@@ -8,13 +8,24 @@ import { useAuth } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, TrophyIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { safeNextPath, withNext } from "@/lib/redirect";
+
+function readNext(): string | null {
+    if (typeof window === "undefined") return null;
+    return safeNextPath(new URLSearchParams(window.location.search).get("next"));
+}
 
 export default function LoginPage() {
     const { login } = useAuth();
     const router = useRouter();
     const user = useAuthStore((s) => s.user);
     const [showPassword, setShowPassword] = useState(false);
+    const [next, setNext] = useState<string | null>(null);
+
+    useEffect(() => {
+        setNext(readNext());
+    }, []);
 
     const {
         register,
@@ -27,6 +38,12 @@ export default function LoginPage() {
     const onSubmit = (data: LoginFormData) => {
         login.mutate(data, {
             onSuccess: (result) => {
+                // Si viene ?next= válido (ej. una invitación), se respeta aunque sea admin
+                const target = readNext();
+                if (target) {
+                    router.push(target);
+                    return;
+                }
                 // Navegar según el rol del usuario
                 const role = result.user?.app_metadata?.role ?? 'CLIENT';
                 if (role === "ADMIN" || role === "VENUE_ADMIN" || role === "TRAINER") {
@@ -150,7 +167,7 @@ export default function LoginPage() {
 
                     <p className="text-center text-sm text-default-500">
                         ¿No tenés cuenta?{" "}
-                        <Link href="/register" className="font-semibold text-primary">
+                        <Link href={next ? withNext("/register", next) : "/register"} className="font-semibold text-primary">
                             Registrate gratis
                         </Link>
                     </p>

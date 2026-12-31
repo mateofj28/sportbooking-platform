@@ -15,6 +15,7 @@ import { toAppError } from '@/lib/error-messages'
 import { useMutation } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth-store'
+import { safeNextPath } from '@/lib/redirect'
 import type { LoginCredentials, RegisterData } from '@/types'
 
 export function useAuth() {
@@ -40,13 +41,17 @@ export function useAuth() {
 
     // ---- REGISTER ----
     const register = useMutation({
-        mutationFn: async (data: RegisterData) => {
+        mutationFn: async (data: RegisterData & { next?: string }) => {
+            // Solo se conserva `next` si es una ruta interna válida
+            const safeNext = safeNextPath(data.next)
             const { data: result, error } = await supabase.auth.signUp({
                 email: data.email,
                 password: data.password,
                 options: {
                     // Después de confirmar el email, Supabase redirige aquí
-                    emailRedirectTo: `${window.location.origin}/login`,
+                    emailRedirectTo: safeNext
+                        ? `${window.location.origin}/login?next=${encodeURIComponent(safeNext)}`
+                        : `${window.location.origin}/login`,
                     data: {
                         first_name: data.firstName,
                         last_name: data.lastName,

@@ -24,7 +24,9 @@ import { PriceChangeNote } from "@/components/shared/price-change-note";
 import { useAuthStore } from "@/stores/auth-store";
 import { Navbar } from "@/components/layout/navbar";
 import { MyClassesTab } from "@/components/classes/my-classes-tab";
-import { AcademicCapIcon, ArrowPathRoundedSquareIcon, CalendarIcon, ClockIcon, CurrencyDollarIcon, MapPinIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, ArrowPathRoundedSquareIcon, CalendarIcon, ClockIcon, CurrencyDollarIcon, MapPinIcon, UserPlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { MyInvitationsTab } from "@/components/invitations/my-invitations-tab";
+import { useInvitationsUnseen } from "@/hooks/use-invitations";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getBookingStatusChip, isPayable } from "@/lib/booking-status";
@@ -61,10 +63,13 @@ const EMPTY_MESSAGES: Record<BookingFilter, string> = {
 export default function BookingsPage() {
     const { isAuthenticated, isHydrated } = useAuthStore();
     const router = useRouter();
-    const [activeTab, setActiveTab] = useState<"bookings" | "recurring" | "classes">("bookings");
-    // ?tab=classes (al reservar una clase se vuelve acá)
+    const [activeTab, setActiveTab] = useState<"bookings" | "recurring" | "classes" | "invitations">("bookings");
+    const { data: invitationsUnseen } = useInvitationsUnseen();
+    // ?tab=classes (al reservar una clase se vuelve acá) o ?tab=invitaciones
     useEffect(() => {
-        if (new URLSearchParams(window.location.search).get("tab") === "classes") setActiveTab("classes");
+        const tab = new URLSearchParams(window.location.search).get("tab");
+        if (tab === "classes") setActiveTab("classes");
+        else if (tab === "invitaciones") setActiveTab("invitations");
     }, []);
     const [activeFilter, setActiveFilter] = useState<BookingFilter>("UPCOMING");
 
@@ -180,9 +185,28 @@ export default function BookingsPage() {
                         <AcademicCapIcon className="h-4 w-4" />
                         Clases
                     </button>
+                    <button
+                        onClick={() => setActiveTab("invitations")}
+                        className={`-mb-px flex items-center gap-1.5 border-b-2 px-4 py-2 text-sm font-medium transition-colors ${activeTab === "invitations"
+                            ? "border-primary text-primary"
+                            : "border-transparent text-default-500 hover:text-default-700"
+                            }`}
+                    >
+                        <UserPlusIcon className="h-4 w-4" />
+                        Invitaciones
+                        {invitationsUnseen === true && (
+                            <span
+                                className="h-2 w-2 rounded-full bg-primary"
+                                role="img"
+                                aria-label="Tenés invitaciones nuevas"
+                            />
+                        )}
+                    </button>
                 </div>
 
-                {activeTab === "classes" ? (
+                {activeTab === "invitations" ? (
+                    <MyInvitationsTab />
+                ) : activeTab === "classes" ? (
                     <MyClassesTab />
                 ) : activeTab === "recurring" ? (
                     <div className="mt-6 space-y-4">

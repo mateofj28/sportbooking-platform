@@ -26,6 +26,7 @@ import { NotificationBell } from "@/components/layout/notification-bell";
 import { MobileDrawer } from "@/components/layout/mobile-drawer";
 import { usePanelAccess } from "@/hooks/use-panel-access";
 import { useMyTrainerNotesUnseen } from "@/hooks/use-classes";
+import { useInvitationsUnseen } from "@/hooks/use-invitations";
 import { useMySchoolAlerts, useMySchoolInvitations } from "@/hooks/use-schools";
 import { groupedSections, type NavContext } from "@/lib/navigation";
 import { ArrowRightStartOnRectangleIcon, Bars3Icon, CalendarIcon, CheckIcon, ChevronLeftIcon, ComputerDesktopIcon, EyeIcon, MoonIcon, Squares2X2Icon, SunIcon, TrophyIcon, WalletIcon } from "@heroicons/react/24/outline";
@@ -110,8 +111,10 @@ export function Navbar() {
     const { data: schoolInvites } = useMySchoolInvitations();
     const { data: schoolAlerts } = useMySchoolAlerts();
     const { data: unseenNotes } = useMyTrainerNotesUnseen();
+    const { data: unseenInvitations } = useInvitationsUnseen();
     const navCtx: NavContext = {
         trainerNotes: (unseenNotes ?? 0) > 0,
+        invitations: !!unseenInvitations,
         schools: isSchoolMember || (schoolInvites?.length ?? 0) > 0,
         schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0,
     };
@@ -152,7 +155,7 @@ export function Navbar() {
                                 className="relative flex items-center justify-center rounded-lg p-1 text-white hover:bg-white/10 sm:hidden"
                         >
                             <Bars3Icon className="h-6 w-6" aria-hidden="true" />
-                                {(navCtx.schoolDue || navCtx.trainerNotes) && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[#2F54D6]" aria-hidden="true" />}
+                                {(navCtx.schoolDue || navCtx.trainerNotes || navCtx.invitations) && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[#2F54D6]" aria-hidden="true" />}
                         </button>
                 ) : null}
                 {/* En el panel la marca vive en el menú lateral (escritorio); acá solo se ve en celular */}
@@ -186,6 +189,7 @@ export function Navbar() {
                     <NavbarItem>
                         <Link href="/bookings" className="relative text-sm font-medium text-white hover:text-white/80">
                             Mis Reservas
+                                {navCtx.invitations && <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-white" role="status" aria-label="Tenés una invitación nueva" />}
                         </Link>
                     </NavbarItem>
                 )}
@@ -269,7 +273,7 @@ export function Navbar() {
                                         </div>
                                         {/* Items */}
                                         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 [scrollbar-width:thin]">
-                                            <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" />
+                                                    <MenuItem href="/bookings" icon={<CalendarIcon className="h-4 w-4" />} label="Mis Reservas" dot={!!navCtx.invitations} dotLabel="Tenés una invitación nueva" />
                                             <MenuItem href="/wallet" icon={<WalletIcon className="h-4 w-4" />} label="Mi billetera" />
                                             {/* Mi Perfil, Notificaciones y las secciones nuevas (lib/navigation.ts) */}
                                                 {groupedSections(user?.role, navCtx).map((g) => (
@@ -380,7 +384,7 @@ export function Navbar() {
 }
 
 /** Item de menú reutilizable para el menú de la cuenta */
-function MenuItem({ href, icon, label, dot }: { href: string; icon: React.ReactNode; label: string; dot?: boolean }) {
+function MenuItem({ href, icon, label, dot, dotLabel }: { href: string; icon: React.ReactNode; label: string; dot?: boolean; dotLabel?: string }) {
     return (
         <NextLink
             href={href}
@@ -388,7 +392,7 @@ function MenuItem({ href, icon, label, dot }: { href: string; icon: React.ReactN
         >
             <span className="flex-shrink-0 text-default-500">{icon}</span>
             {label}
-            {dot && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="status" aria-label="Tenés algo pendiente" />}
+            {dot && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="status" aria-label={dotLabel ?? "Tenés algo pendiente"} />}
         </NextLink>
     );
 }

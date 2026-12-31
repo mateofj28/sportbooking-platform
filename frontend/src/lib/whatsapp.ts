@@ -21,3 +21,8 @@ export function whatsappUrl(phone: string | null | undefined, text?: string): st
     const body = (text ?? "").trim();
     return `https://wa.me/${number}${body ? `?text=${encodeURIComponent(body)}` : ""}`;
 }
+
+/** URL de wa.me sin teléfono: WhatsApp deja elegir el contacto o grupo al que se envía el texto. */
+export function whatsappShareUrl(text: string): string {
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}

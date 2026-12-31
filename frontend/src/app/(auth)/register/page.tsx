@@ -10,7 +10,8 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, CheckCircleIcon, EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, TrophyIcon, UserIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { safeNextPath, withNext } from "@/lib/redirect";
 import { supabase } from "@/lib/supabase";
 import { PhoneInput, COUNTRY_CODES, validatePhoneNumber } from "@/components/shared/phone-input";
 import { DniInput } from "@/components/shared/dni-input";
@@ -27,6 +28,11 @@ export default function RegisterPage() {
     const [phoneError, setPhoneError] = useState<string | null>(null);
     const [registered, setRegistered] = useState(false);
     const [registeredEmail, setRegisteredEmail] = useState("");
+    const [next, setNext] = useState<string | null>(null);
+
+    useEffect(() => {
+        setNext(safeNextPath(new URLSearchParams(window.location.search).get("next")));
+    }, []);
 
     const {
         register,
@@ -75,7 +81,7 @@ export default function RegisterPage() {
             registerData.phone = `${countryCode} ${registerData.phone}`;
         }
         setRegisteredEmail(data.email);
-        registerMutation.mutate(registerData, {
+        registerMutation.mutate({ ...registerData, next: next ?? undefined }, {
             onSuccess: () => {
                 setRegistered(true);
             },
@@ -333,7 +339,7 @@ export default function RegisterPage() {
 
                   <p className="text-center text-sm text-default-500">
                       ¿Ya tenés cuenta?{" "}
-                      <Link href="/login" className="font-semibold text-primary">
+                                    <Link href={next ? withNext("/login", next) : "/login"} className="font-semibold text-primary">
                           Iniciá sesión
                       </Link>
                   </p>

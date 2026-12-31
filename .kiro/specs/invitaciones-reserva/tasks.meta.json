@@ -1,0 +1,494 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Crear tablas, índices, RLS cerrado y funciones internas": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582611513
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582638536
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582851055
+      }
+    ],
+    "1.2 Crear los triggers": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582620312
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582861790
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582981092
+      }
+    ],
+    "1.3 Crear las RPC del titular": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582620741
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582981850
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583117976
+      }
+    ],
+    "1.4 Crear las RPC del invitado y las del link": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582621035
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583118556
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583303302
+      }
+    ],
+    "1.5 Crear las RPC de punto azul y de administración, y cerrar permisos": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582621339
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583304076
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583442559
+      }
+    ],
+    "2.1 Crear `frontend/src/lib/invitations.ts`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582621661
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583443337
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583537688
+      }
+    ],
+    "2.2 Crear `frontend/src/lib/redirect.ts`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582621978
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583538472
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583594063
+      }
+    ],
+    "2.3 Sumar `whatsappShareUrl(text)` a `frontend/src/lib/whatsapp.ts`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582622263
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583594809
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583629062
+      }
+    ],
+    "2.4 Agregar el punto azul a `frontend/src/lib/navigation.ts`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582622544
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583629969
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583689009
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582622825
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585500921
+      }
+    ],
+    "4.1 Crear `frontend/src/hooks/use-invitations.ts`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582623110
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583702115
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583771947
+      }
+    ],
+    "4.2 Invalidar `['invitations']` desde `useCancelBooking` en `frontend/src/hooks/use-bookings.ts`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582623413
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583772748
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583808810
+      }
+    ],
+    "5.1 Crear `components/invitations/invitations-section.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582623719
+      },
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583818720
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583976044
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584069763
+      }
+    ],
+    "5.2 Montar `InvitationsSection` en `frontend/src/app/(client)/bookings/[id]/page.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582624025
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584070516
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584139444
+      }
+    ],
+    "5.3 Crear `components/invitations/my-invitations-tab.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582624316
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584140250
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584205246
+      }
+    ],
+    "5.4 Agregar la pestaña \"Invitaciones\" a `frontend/src/app/(client)/bookings/page.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582624616
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584206141
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584277947
+      }
+    ],
+    "5.5 Crear el detalle del invitado `frontend/src/app/(client)/bookings/invitaciones/[id]/page.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582624926
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584278843
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584387991
+      }
+    ],
+    "5.6 Crear `app/(client)/invitacion/layout.tsx` y `app/(client)/invitacion/[token]/page.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582625230
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584388926
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584501496
+      }
+    ],
+    "5.7 Dibujar el punto azul en `navbar.tsx` y `mobile-drawer.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582625606
+      },
+      {
+        "executionId": "8df4c28e-2ac0-4479-8a6c-aea6378d7bd9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584502639
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584767751
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584779774
+      }
+    ],
+    "5.8 Soportar `?next=` en `frontend/src/app/(auth)/login/page.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582625945
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584780628
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584914277
+      }
+    ],
+    "5.9 Soportar `?next=` en el registro (`register/page.tsx` y `hooks/use-auth.ts`)": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582626290
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584914951
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584996804
+      }
+    ],
+    "5.10 Mostrar \"Jugadores confirmados\" en `frontend/src/app/(admin)/dashboard/bookings/[id]/page.tsx`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582626592
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798584997562
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585065181
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582626889
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585501720
+      }
+    ],
+    "8.1 Documentar las invitaciones en `.kiro/steering/negocio.md`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582627180
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585081079
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585148794
+      }
+    ],
+    "8.2 Revisar voseo y mensajes de error": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582627541
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585149428
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585292921
+      }
+    ],
+    "8.3 Correr `npx vitest --run` y `npx next build` en `frontend` y corregir lo que falle": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582627846
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585293761
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585489122
+      }
+    ],
+    "9. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798582628162
+      },
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585502574
+      }
+    ],
+    "1. Migración `supabase/migrations/114_booking_invitations.sql`": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583442774
+      }
+    ],
+    "2. Funciones puras de `lib/` y sus pruebas": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583689200
+      }
+    ],
+    "4. Hooks": [
+      {
+        "executionId": "7e4109c1-1e5c-43c1-9e26-6e2728a0b166",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798583808984
+      }
+    ],
+    "5. Pantallas y componentes": [
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585065382
+      }
+    ],
+    "8. Documentación y verificación final": [
+      {
+        "executionId": "43f69da6-3d61-431a-86fc-a1fd0098beb9",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798585489363
+      }
+    ]
+  }
+}

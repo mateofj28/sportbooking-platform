@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { usePanelAccess } from "@/hooks/use-panel-access";
 import { useMyTrainerNotesUnseen } from "@/hooks/use-classes";
+import { useInvitationsUnseen } from "@/hooks/use-invitations";
 import { useMySchoolAlerts, useMySchoolInvitations } from "@/hooks/use-schools";
 import { groupedSections, isSectionActive, MORE_SEARCH_FROM, tabSections, type NavContext, type NavSection } from "@/lib/navigation";
 
@@ -41,8 +42,9 @@ export function MobileDrawer({ isOpen, onClose }: Props) {
     const { data: schoolInvites } = useMySchoolInvitations();
     const { data: schoolAlerts } = useMySchoolAlerts();
     const { data: unseenNotes } = useMyTrainerNotesUnseen();
+    const { data: unseenInvitations } = useInvitationsUnseen();
     const hasSchools = isSchoolMember || (schoolInvites?.length ?? 0) > 0;
-    const navCtx: NavContext = { schools: hasSchools, schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0, trainerNotes: (unseenNotes ?? 0) > 0 };
+    const navCtx: NavContext = { schools: hasSchools, schoolDue: !!schoolAlerts && schoolAlerts.due + schoolAlerts.overdue + (schoolAlerts.news ?? 0) > 0, trainerNotes: (unseenNotes ?? 0) > 0, invitations: !!unseenInvitations };
 
     // Primero lo principal (antes la barra de abajo) y después los grupos
     const groups = useMemo(() => {
@@ -117,7 +119,7 @@ export function MobileDrawer({ isOpen, onClose }: Props) {
                                                     <Icon className="h-6 w-6 flex-shrink-0" aria-hidden="true" />
                                                     <span className="leading-tight">{s.label}</span>
                                                     {s.dot && navCtx[s.dot] && (
-                                                        <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="status" aria-label="Tenés algo pendiente" />
+                                                        <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary" role="status" aria-label={s.dot === "invitations" ? "Tenés una invitación nueva" : "Tenés algo pendiente"} />
                                                     )}
                                                 </NextLink>
                                             </li>

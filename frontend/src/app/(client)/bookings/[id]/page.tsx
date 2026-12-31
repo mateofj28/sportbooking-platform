@@ -13,6 +13,8 @@ import { formatTimeAr, formatDateAr } from "@/lib/datetime";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { Navbar } from "@/components/layout/navbar";
 import { MediaImage } from "@/components/shared/media-image";
+import { InvitationsSection } from "@/components/invitations/invitations-section";
+import { useAuthStore } from "@/stores/auth-store";
 import { ArrowLeftIcon, ArrowPathRoundedSquareIcon, CalendarIcon, CheckIcon, ClockIcon, ExclamationTriangleIcon, MapPinIcon, ShieldCheckIcon, UserIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 function formatDateLong(dateStr: string): string {
@@ -33,6 +35,7 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
     const { data: priceChanges } = usePriceChanges();
     const cancelBooking = useCancelBooking();
     const [confirmCancel, setConfirmCancel] = useState(false);
+    const authUserId = useAuthStore((s) => s.user?.id);
 
     if (isLoading) {
         return <div className="flex min-h-screen items-center justify-center"><Spinner size="lg" /></div>;
@@ -59,6 +62,12 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
     const canCancel = booking.status === "CONFIRMED" && !isPast && withinCancelWindow;
     // Mostrar aviso cuando ya no se puede cancelar por el límite (reserva aún futura y activa)
     const cancelBlockedByTime = booking.status === "CONFIRMED" && !isPast && !withinCancelWindow;
+    const showInvitations =
+        !isRecurring &&
+        !!authUserId &&
+        booking.userId === authUserId &&
+        booking.status === "CONFIRMED" &&
+        new Date(booking.startDatetime).getTime() > serverNow();
     const mins = durationMin(booking.startDatetime, booking.endDatetime);
 
     return (
@@ -138,6 +147,14 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
                                     <p className="mt-1 text-sm text-default-700">{booking.cancellationReason}</p>
                                 </CardBody>
                             </Card>
+                        )}
+
+                        {showInvitations && (
+                            <InvitationsSection
+                                bookingId={booking.id}
+                                facilityName={booking.facility.name}
+                                startDatetime={booking.startDatetime}
+                            />
                         )}
                     </div>
 

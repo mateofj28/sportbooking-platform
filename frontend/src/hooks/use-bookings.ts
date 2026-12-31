@@ -101,6 +101,8 @@ function invalidateAll(queryClient: ReturnType<typeof useQueryClient>) {
     queryClient.invalidateQueries({ queryKey: ['recurring-bookings'] })
     // Reservar, pagar y cancelar mueven créditos (billetera, migración 043)
     queryClient.invalidateQueries({ queryKey: ['wallet'] })
+    // Cancelar una reserva también cambia las invitaciones y el punto azul
+    queryClient.invalidateQueries({ queryKey: ['invitations'] })
 }
 
 // ============================================================

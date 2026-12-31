@@ -6,7 +6,7 @@ import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Card, CardBody, CardHeader, Divider, Spinner } from "@heroui/react";
-import { ArrowLeftIcon, ArrowPathRoundedSquareIcon, CalendarIcon, ClipboardDocumentListIcon, ClipboardIcon, ClockIcon, CurrencyDollarIcon, EnvelopeIcon, ExclamationTriangleIcon, IdentificationIcon, MapPinIcon, PhoneIcon, UserIcon, XCircleIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ArrowPathRoundedSquareIcon, CalendarIcon, ClipboardDocumentListIcon, ClipboardIcon, ClockIcon, CurrencyDollarIcon, EnvelopeIcon, ExclamationTriangleIcon, IdentificationIcon, MapPinIcon, PhoneIcon, UserGroupIcon, UserIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { supabase } from "@/lib/supabase";
 import { camelize } from "@/lib/supabase-helpers";
 import { formatDateAr, formatTimeAr, formatDateTimeAr } from "@/lib/datetime";
@@ -14,6 +14,7 @@ import { ADMIN_BOOKING_STATES, getAdminBookingState, isPayable } from "@/lib/boo
 import { checkCancel, canPay } from "@/lib/booking-permissions";
 import { useAuthStore } from "@/stores/auth-store";
 import { useAdminBookingsRealtime } from "@/hooks/use-admin-bookings-realtime";
+import { useAdminBookingGuests } from "@/hooks/use-invitations";
 import { CancelBookingModal, type CancelBookingTarget } from "@/components/shared/cancel-booking-modal";
 import Link from "next/link";
 import { StatusChip } from "@/components/shared/status-chip";
@@ -97,6 +98,10 @@ export default function AdminBookingDetailPage({ params }: { params: Promise<{ i
 
     // Se actualiza sola si otro admin la paga o la cancela (solo escucha esta reserva)
     useAdminBookingsRealtime(!!booking, id);
+
+    // Jugadores confirmados (solo nombres); si carga, falla o está vacía, la tarjeta no se muestra
+    const { data: guestsData } = useAdminBookingGuests(id);
+    const guestNames = (guestsData ?? []).map((g) => g.name?.trim()).filter((n): n is string => !!n);
 
     const back = (
         <Button variant="light" size="sm" startContent={<ArrowLeftIcon className="h-4 w-4" />} onPress={() => router.push("/dashboard/bookings")}>
@@ -230,6 +235,18 @@ export default function AdminBookingDetailPage({ params }: { params: Promise<{ i
                             )}
                         </CardBody>
                     </Card>
+
+                    {guestNames.length > 0 && (
+                        <Card shadow="none" className="border border-divider">
+                            <CardHeader className="gap-2"><UserGroupIcon className="h-4 w-4 text-primary" /><h2 className="font-semibold">Jugadores confirmados</h2></CardHeader>
+                            <Divider />
+                            <CardBody className="text-sm">
+                                <ul className="space-y-1 text-default-700">
+                                    {guestNames.map((name, i) => <li key={`${name}-${i}`}>{name}</li>)}
+                                </ul>
+                            </CardBody>
+                        </Card>
+                    )}
 
                     {booking.notes && (
                         <Card shadow="none" className="border border-divider">

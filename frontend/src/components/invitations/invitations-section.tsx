@@ -185,7 +185,7 @@ export function InvitationsSection({ bookingId, facilityName, startDatetime }: I
             <form onSubmit={submitEmail} className="flex flex-col gap-2 sm:flex-row sm:items-start" noValidate>
               <Input
                 type="email"
-                label="Email del jugador"
+                label="Email del jugador (debe tener cuenta en SportBooking)"
                 placeholder="jugador@email.com"
                 value={email}
                 onValueChange={(v) => {
@@ -206,6 +206,32 @@ export function InvitationsSection({ bookingId, facilityName, startDatetime }: I
                 Invitar
               </Button>
             </form>
+
+            {emailError === INVITATION_MESSAGES.notRegistered && (
+              <div>
+                {shareHref ? (
+                  <Button
+                    as="a"
+                    href={shareHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="bordered"
+                    startContent={<ShareIcon className="h-4 w-4" aria-hidden="true" />}
+                  >
+                    Compartir link por WhatsApp
+                  </Button>
+                ) : (
+                  <Button
+                    variant="bordered"
+                    onPress={createLink}
+                    isLoading={getLink.isPending}
+                    startContent={!getLink.isPending ? <ShareIcon className="h-4 w-4" aria-hidden="true" /> : undefined}
+                  >
+                    Compartir link por WhatsApp
+                  </Button>
+                )}
+              </div>
+            )}
 
             <div className="flex flex-col gap-2 border-t border-divider pt-4">
               <p className="text-sm text-default-500">O compartí un link para sumar jugadores por WhatsApp.</p>

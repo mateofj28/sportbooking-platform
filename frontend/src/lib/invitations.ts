@@ -190,6 +190,8 @@ export const INVITATION_MESSAGES = {
   askAgain: "Pedile al organizador que te invite de nuevo",
   alreadyAccepted: "Ya aceptaste esta invitación. Si no podés ir, salí del turno",
   onlyLeaveAccepted: "Solo podés salir de un turno que aceptaste",
+  notRegistered:
+    "Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre",
 } as const
 
 export const INVITATION_FALLBACK = "No pudimos completar la acción. Probá de nuevo"

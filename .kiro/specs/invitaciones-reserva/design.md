@@ -2,7 +2,7 @@
 
 ## Overview
 
-El titular de una reserva única y pagada de cancha invita jugadores desde `/bookings/[id]`, por email o con un link `/invitacion/<token>` para WhatsApp. Los invitados aceptan o rechazan desde el link o desde la pestaña "Invitaciones" de "Mis reservas". Aceptar ocupa un lugar de la cancha (`facilities.capacity`); el titular cuenta como un lugar. El pago y la cancelación de la reserva no cambian. Una reserva pendiente de pago no admite invitar, aceptar ni ver o crear el link: la sección se muestra deshabilitada con "Pagá la reserva para poder invitar jugadores". Por eso no existen invitaciones en reservas impagas.
+El titular de una reserva única y pagada de cancha invita jugadores desde `/bookings/[id]`, por email o con un link `/invitacion/<token>` para WhatsApp. El email solo sirve para personas ya registradas en SportBooking; quien no tiene cuenta se suma únicamente por el link (migración 115, `IV016`). Los invitados aceptan o rechazan desde el link o desde la pestaña "Invitaciones" de "Mis reservas". Aceptar ocupa un lugar de la cancha (`facilities.capacity`); el titular cuenta como un lugar. El pago y la cancelación de la reserva no cambian. Una reserva pendiente de pago no admite invitar, aceptar ni ver o crear el link: la sección se muestra deshabilitada con "Pagá la reserva para poder invitar jugadores". Por eso no existen invitaciones en reservas impagas.
 
 Decisiones de fondo, todas ancladas en patrones que ya existen en el repo:
 
@@ -67,7 +67,7 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-  [*] --> PENDING: titular invita por email
+  [*] --> PENDING: titular invita por email a un usuario registrado
   [*] --> ACCEPTED: acepta desde el link
   [*] --> DECLINED: rechaza desde el link
   PENDING --> ACCEPTED: acepta (hay lugar)
@@ -115,6 +115,8 @@ Carrera aceptar vs. cancelar: ambos bloquean primero la fila de `bookings` (`can
 
 ### D2. Vincular invitaciones por email: coincidencia al consultar, sin trigger
 
+**Cambio de decisión:** invitar por email solo es posible para usuarios registrados. `invite_booking_by_email` busca la cuenta por email exacto; si no existe, rechaza con `IV016` y no guarda nada. Por eso no hay invitaciones pendientes de emails sin cuenta y no hace falta vincular al registrarse. Las filas de email se crean con `invitee_user_id` ya completo y con `invitee_email` guardado. La coincidencia por email al consultar (`invitation_find_mine`) se mantiene porque sirve para reclamar la fila si cambia el usuario (por ejemplo, un cambio de email de la cuenta). Quien no está registrado solo puede sumarse por el link, registrándose desde ahí.
+
 **Alternativas.** (a) Trigger en `handle_new_user` que escriba `invitee_user_id`; (b) trigger también en `sync_profile_email`; (c) coincidir por email al consultar y "reclamar" la fila cuando el usuario responde.
 
 **Elección: (c).**
@@ -128,7 +130,9 @@ La coincidencia usa `lower(profiles.email)` del usuario que consulta (`profiles.
 
 Para que nunca existan dos filas de la misma persona en una reserva (una por email y otra por usuario), cada RPC que crea o reactiva una fila busca primero `invitee_user_id = U OR invitee_email = <email de U>` y reutiliza lo que encuentre. Los dos índices únicos parciales son la red de seguridad.
 
-**Supuesto de seguridad:** "Confirm email" está activo en Supabase Auth (el registro ya muestra "revisá tu email" y `emailRedirectTo` apunta a `/login`). Si se desactivara, alguien podría registrarse con el email ajeno y ver esa invitación. Queda anotado en Riesgos.
+**Supuesto de seguridad:** "Confirm email" está activo en Supabase Auth (el registro ya muestra "revisá tu email" y `emailRedirectTo` apunta a `/login`). Si se desactivara, alguien podría registrarse con el email ajeno y ver las invitaciones que se hagan a ese email mientras exista la cuenta. Queda anotado en Riesgos.
+
+**Nota de privacidad (IV016).** El rechazo "Esa persona no está registrada…" le revela al titular si un email tiene cuenta. Se acepta por decisión del dueño del producto. Se mitiga porque el titular solo puede probar emails sobre una reserva propia, pagada y sin empezar (cualquier otro caso falla antes con `IV001`, `IV002` o `IV013`), la respuesta solo dice si hay cuenta (nunca nombre ni otros datos) y la búsqueda es por email exacto, sin listados. La comprobación va después de validar el formato y la autoinvitación, para que un email mal escrito o el propio no sondeen nada. El tope de 50 invitaciones no frena los intentos fallidos; si hiciera falta, se agregaría un límite de intentos por usuario en una etapa posterior.
 
 ### D3. VENCIDA derivada por consulta
 
@@ -292,7 +296,7 @@ En `READ COMMITTED` el `count` de la segunda transacción corre después de espe
 | RPC | Quién | Qué devuelve / hace |
 |---|---|---|
 | `booking_invitations_owner(p_booking)` | titular | `{ capacity, occupied, canInvite, blockedReason: 'UNPAID'|'CLOSED'|null, link: token|null, invitations: [...] }`; no escribe. Con la reserva impaga devuelve `canInvite=false`, `blockedReason='UNPAID'` y `link=null`, para que la UI muestre la sección deshabilitada |
-| `invite_booking_by_email(p_booking, p_email)` | titular | crea o reactiva `PENDING`; devuelve `{ id }` idéntico exista o no la cuenta |
+| `invite_booking_by_email(p_booking, p_email)` | titular | solo para usuarios registrados: crea o reactiva `PENDING` con `invitee_user_id` completo y devuelve `{ id }`; si el email no tiene cuenta falla con `IV016` y no escribe nada |
 | `get_booking_invite_link(p_booking)` | titular | devuelve el token, creándolo si falta; con reserva impaga falla con `IV013` |
 | `regenerate_booking_invite_link(p_booking)` | titular | rota el token |
 | `revoke_booking_invitation(p_invitation)` | titular | `PENDING`/`ACCEPTED` → `REVOKED(OWNER)` |
@@ -310,15 +314,15 @@ En `READ COMMITTED` el `count` de la segunda transacción corre después de espe
 
 **Reglas de cada RPC**
 
-- *Elegibilidad* (`invitation_booking_state`): invitar, obtener o regenerar el link, revocar y aceptar exigen `'OPEN'` (reserva única, `CONFIRMED`, `PAID`, sin empezar). Orden de chequeos en las RPC del titular: dueño (`IV001`, `'No tenés permiso para invitar a esta reserva'`), estado `'CLOSED'` (`IV002`, `'Ya no se puede invitar a esta reserva'`), estado `'UNPAID'` (`IV013`, `'Pagá la reserva para poder invitar jugadores'`, en invitar, obtener link, regenerar y revocar), formato de email, autoinvitación, duplicado, límite de 50 (`status <> 'REVOKED'`; cuenta cuando se inserta o se reactiva una `REVOKED`).
-- *Invitar por email.* Normaliza; `target = profiles.id WHERE lower(email) = v_email` (puede ser null); busca fila con `invitee_email = v_email OR invitee_user_id = target`. Si existe en `PENDING`/`ACCEPTED` → `'Esa persona ya está invitada'`. Si existe en `DECLINED`/`LEFT`/`REVOKED(OWNER)` → `UPDATE` a `PENDING` (limpia `responded_at` y `revoked_reason`, `invitee_email = v_email`, `notified_at = clock_timestamp()`). Si no existe → `INSERT` con `source='EMAIL'`. La respuesta es `{ id }` en ambos casos: no revela si hay cuenta (1.9). Excepción asumida: si la persona ya respondió por link, el titular ya ve su nombre en la lista, así que el mensaje de duplicado no revela nada nuevo.
+- *Elegibilidad* (`invitation_booking_state`): invitar, obtener o regenerar el link, revocar y aceptar exigen `'OPEN'` (reserva única, `CONFIRMED`, `PAID`, sin empezar). Orden de chequeos en las RPC del titular: dueño (`IV001`, `'No tenés permiso para invitar a esta reserva'`), estado `'CLOSED'` (`IV002`, `'Ya no se puede invitar a esta reserva'`), estado `'UNPAID'` (`IV013`, `'Pagá la reserva para poder invitar jugadores'`, en invitar, obtener link, regenerar y revocar), formato de email (`IV007`), autoinvitación (`IV008`), **email sin cuenta** (`IV016`), duplicado, límite de 50 (`status <> 'REVOKED'`; cuenta cuando se inserta o se reactiva una `REVOKED`).
+- *Invitar por email.* Normaliza; `target = profiles.id WHERE lower(email) = v_email`; si `target` es null, falla con `IV016` `'Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre'` antes de escribir nada (después de validar formato y autoinvitación; sin cambiar permisos de la función); si existe, busca fila con `invitee_email = v_email OR invitee_user_id = target`. Si existe en `PENDING`/`ACCEPTED` → `'Esa persona ya está invitada'`. Si existe en `DECLINED`/`LEFT`/`REVOKED(OWNER)` → `UPDATE` a `PENDING` (limpia `responded_at` y `revoked_reason`, `invitee_email = v_email`, `notified_at = clock_timestamp()`). Si no existe → `INSERT` con `source='EMAIL'`. Al insertar o reactivar, `invitee_user_id = target`. La respuesta es `{ id }`. La única información de cuenta que se revela es si el email está registrado (`IV016`; ver la nota de privacidad en D2), nunca nombre ni otros datos (1.9).
 - *Invitado por id.* `WHERE id = p_invitation AND (invitee_user_id = auth.uid() OR (invitee_user_id IS NULL AND invitee_email = invitation_my_email()))`; si no hay fila → `'No encontramos esa invitación'` (4.5). Aceptar: bloquea reserva y chequea en este orden: reserva `CANCELLED` o con `payment_status = 'PENDING'` → `IV014` `'Esta reserva ya no está disponible'`; `start <= server_now()` → `IV004` `'El turno ya empezó'`; `REVOKED` → `IV012` `'Ya no podés sumarte a esta reserva'`; `LEFT` → `IV015` `'Pedile al organizador que te invite de nuevo'`; solo desde `PENDING`/`DECLINED`; reclama la fila (`invitee_user_id = auth.uid()`); el trigger decide el cupo. Salir: solo `ACCEPTED` y antes del inicio. Quien salió (`LEFT`) no puede volver a aceptar por sí mismo, ni por id ni por link; el titular puede reinvitarlo por email (`LEFT → PENDING`, 4.8) y desde ahí acepta de nuevo.
 - *Por token.* `token → booking_id` en `booking_invite_links`. Si no existe, la reserva no es elegible (cancelada, impaga, de turno fijo o ya empezada), o el titular ya tiene 50 filas no revocadas y la persona no tiene fila: devuelve `{ "available": false }` o, en aceptar/rechazar, `IV010` `'Este link ya no está disponible'`. Es el **mismo** JSON/mensaje para token inexistente, regenerado, reserva cancelada, **impaga** o turno empezado (3.6, 3.7, 3.11): no se revela ni siquiera que la reserva existe. Como `get_booking_invite_link` rechaza las reservas impagas, normalmente no hay token en ellas. Si `b.user_id = auth.uid()` → `{ available: true, isOwner: true }` con los datos de su propia reserva y sin acciones (3.5). Fila propia `REVOKED` → `myStatus: 'REVOKED'` sin acciones. Fila propia `LEFT` → `{ available: true, myStatus: 'LEFT', canAccept: false, canDecline: false, canLeave: false }`: la pantalla muestra "Saliste de este turno" y "Pedile al organizador que te invite de nuevo", sin acciones (3.9); `accept_invitation_by_token` en ese estado falla con `IV015` (3.10). Aceptar por link usa `invitation_find_mine` para reutilizar la fila por email antes de insertar (D2).
 - *Datos mínimos de respuesta* (11.5): `facilityName`, `venueName`, `startDatetime`, `endDatetime`, `organizerName`, `freeSpots` (`null` si no hay límite), `myStatus`, `invitationId`, `isOwner`, `canAccept`, `canDecline`, `canLeave`, `overlap`. Nunca precio, estado de pago, ids de usuarios ni emails.
-- *Lista del titular.* Cada fila: `{ id, source, email (solo las de EMAIL), name, status, revokedReason, respondedAt }`. `name` solo si la fila está reclamada **y** `status <> 'PENDING'`: una invitación pendiente muestra solo el email que el titular escribió, así no se revela si el email tiene cuenta (1.9). El nombre sale de `person_name(invitee_user_id)`.
+- *Lista del titular.* Cada fila: `{ id, source, email (solo las de EMAIL), name, status, revokedReason, respondedAt }`. `name` solo si la fila está reclamada **y** `status <> 'PENDING'`: una invitación pendiente muestra solo el email que el titular escribió, sin el nombre de la cuenta (1.9). El nombre sale de `person_name(invitee_user_id)`.
 - *Detalle del invitado.* `guests: [{ name, isOrganizer }]` solo si el estado propio es `ACCEPTED` (7.1, 7.2): titular más aceptados, solo nombre y apellido. Para cualquier otro estado `guests` es `null`.
 - *`admin_booking_guests`.* `is_admin()` o (`get_my_role() = 'VENUE_ADMIN'` y `get_my_venue_id() IS NOT NULL` y la sede de la cancha de la reserva coincide). En cualquier otro caso devuelve `[]` (7.5, regla 2 de "edge cases críticos"). Solo nombres.
-- Códigos de error propios: `IV001` permiso, `IV002` no elegible, `IV003` sin lugar, `IV004` turno empezado, `IV005` límite de 50, `IV006` duplicado, `IV007` email inválido, `IV008` autoinvitación, `IV009` invitación no encontrada, `IV010` link no disponible, `IV011` propia reserva, `IV012` revocada, `IV013` reserva impaga ("Pagá la reserva para poder invitar jugadores"), `IV014` reserva no disponible al aceptar (cancelada o impaga), `IV015` salió (debe ser reinvitado).
+- Códigos de error propios (`IV016`, email sin cuenta, se suma en la migración 115): `IV001` permiso, `IV002` no elegible, `IV003` sin lugar, `IV004` turno empezado, `IV005` límite de 50, `IV006` duplicado, `IV007` email inválido, `IV008` autoinvitación, `IV009` invitación no encontrada, `IV010` link no disponible, `IV011` propia reserva, `IV012` revocada, `IV013` reserva impaga ("Pagá la reserva para poder invitar jugadores"), `IV014` reserva no disponible al aceptar (cancelada o impaga), `IV015` salió (debe ser reinvitado), `IV016` email sin cuenta ("Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre").
 
 ### Frontend
 
@@ -348,7 +352,7 @@ export function invitationErrorMessage(e: unknown): string {
 }
 ```
 
-`INVITATION_MESSAGES` (catálogo único, espejo de los `RAISE EXCEPTION`): "Ingresá un email válido", "No podés invitarte a vos mismo", "Esa persona ya está invitada", "No tenés permiso para invitar a esta reserva", "Ya no se puede invitar a esta reserva", "Llegaste al máximo de 50 invitaciones por reserva", "No quedan lugares disponibles", "El turno ya empezó", "No encontramos esa invitación", "Este link ya no está disponible", "Esta es tu propia reserva", "Ya no podés sumarte a esta reserva", "Pagá la reserva para poder invitar jugadores", "Esta reserva ya no está disponible", "Pedile al organizador que te invite de nuevo". `translateError` deja pasar los textos que no parecen inglés (`looksEnglish`), así que no hace falta una regla nueva; un test lo comprueba para cada mensaje del catálogo.
+`INVITATION_MESSAGES` (catálogo único, espejo de los `RAISE EXCEPTION`): "Ingresá un email válido", "No podés invitarte a vos mismo", "Esa persona ya está invitada", "No tenés permiso para invitar a esta reserva", "Ya no se puede invitar a esta reserva", "Llegaste al máximo de 50 invitaciones por reserva", "No quedan lugares disponibles", "El turno ya empezó", "No encontramos esa invitación", "Este link ya no está disponible", "Esta es tu propia reserva", "Ya no podés sumarte a esta reserva", "Pagá la reserva para poder invitar jugadores", "Esta reserva ya no está disponible", "Pedile al organizador que te invite de nuevo", "Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre". `translateError` deja pasar los textos que no parecen inglés (`looksEnglish`), así que no hace falta una regla nueva; un test lo comprueba para cada mensaje del catálogo.
 
 `groupInvitations` reparte cada ítem en exactamente un grupo: `pending` (`PENDING`), `accepted` (`ACCEPTED` y no `readOnly`), `history` (todo lo demás: `DECLINED`, `LEFT`, `REVOKED`, `EXPIRED` y aceptadas pasadas).
 
@@ -418,6 +422,7 @@ export type TokenInfo =
 |---|---|---|
 | Email inválido, autoinvitación, duplicado, límite de 50 | RPC del titular (`IV007`, `IV008`, `IV006`, `IV005`) | Mensaje bajo el campo (texto del catálogo) |
 | Reserva no elegible (cancelada, completada, empezada, turno fijo) | `IV002` | "Ya no se puede invitar a esta reserva"; la sección queda en solo lectura |
+| Email sin cuenta al invitar por email | `IV016` | Mensaje bajo el campo: "Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre" |
 | Reserva impaga al invitar, pedir o regenerar el link, o revocar | `IV013` | "Pagá la reserva para poder invitar jugadores"; la sección se muestra deshabilitada (`blockedReason='UNPAID'`) |
 | Aceptar en reserva cancelada o impaga | `IV014` | "Esta reserva ya no está disponible" |
 | Aceptar después de haber salido | `IV015` | "Pedile al organizador que te invite de nuevo" |
@@ -474,7 +479,7 @@ Las mutaciones muestran el error con el mismo mecanismo de avisos de los demás 
 
 ### Property 7: Las respuestas no exponen datos de más
 
-*For any* usuario que consulta (titular, invitado en cualquier estado, invitado por link, VENUE_ADMIN de la sede, VENUE_ADMIN de otra sede, ADMIN, usuario sin relación) y *for any* RPC de lectura, el texto de la respuesta no contiene el email, DNI, teléfono, avatar, precio ni estado de pago de otras personas (verificado con valores centinela); las listas de aceptados contienen solo nombre y apellido y solo se devuelven al titular, a un invitado con estado `ACCEPTED` o a un administrador de alcance; un invitado en `PENDING`, `DECLINED`, `LEFT`, `REVOKED` o `EXPIRED` recibe `guests = null`; un VENUE_ADMIN de otra sede, o sin `venue_id`, recibe `[]`; la respuesta de invitar por email es idéntica exista o no una cuenta con ese email.
+*For any* usuario que consulta (titular, invitado en cualquier estado, invitado por link, VENUE_ADMIN de la sede, VENUE_ADMIN de otra sede, ADMIN, usuario sin relación) y *for any* RPC de lectura, el texto de la respuesta no contiene el email, DNI, teléfono, avatar, precio ni estado de pago de otras personas (verificado con valores centinela); las listas de aceptados contienen solo nombre y apellido y solo se devuelven al titular, a un invitado con estado `ACCEPTED` o a un administrador de alcance; un invitado en `PENDING`, `DECLINED`, `LEFT`, `REVOKED` o `EXPIRED` recibe `guests = null`; un VENUE_ADMIN de otra sede, o sin `venue_id`, recibe `[]`; la respuesta de invitar por email a un usuario registrado contiene solo `{ id }` (sin nombre ni datos de la cuenta) y la de un email sin cuenta es solo el mensaje `IV016`.
 
 **Validates: Requirements 1.9, 4.6, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 11.5**
 
@@ -496,11 +501,11 @@ Las mutaciones muestran el error con el mismo mecanismo de avisos de los demás 
 
 **Validates: Requirements 9.1, 9.2, 9.3**
 
-### Property 11: Vinculación por email al registrarse
+### Property 11: Solo se invita por email a usuarios registrados
 
-*For any* email invitado antes de que exista la cuenta y *for any* variante de mayúsculas y espacios del email con que se registre la persona, la invitación aparece en `my_booking_invitations` de esa persona y de nadie más; al responder, la fila queda reclamada por el usuario sin crear una fila adicional.
+*For any* email `e` y *for any* variante de mayúsculas y espacios de `e`: si existe una cuenta con ese email, invitar por email crea (o reactiva) exactamente una invitación `PENDING` con `invitee_user_id` igual a esa cuenta, que aparece en `my_booking_invitations` de esa persona y de nadie más; si no existe ninguna cuenta con ese email, la operación falla con "Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre" y no crea ni modifica ninguna fila de `booking_invitations` (en particular, nunca queda una invitación por email sin `invitee_user_id`).
 
-**Validates: Requirements 1.2, 1.3, 1.4**
+**Validates: Requirements 1.2, 1.3, 1.4, 1.9**
 
 ### Property 12: El aviso de superposición coincide con la superposición de intervalos
 
@@ -568,7 +573,7 @@ Las pruebas simulan la sesión con `set_config('request.jwt.claims', json_build_
 | Archivo | Contenido |
 |---|---|
 | `booking_invitations.sql` | Ejemplos y bordes: catálogo (RLS activo, sin políticas, sin privilegios para `anon`/`authenticated`, `prosecdef` y `proconfig` de todas las RPC, políticas de `bookings` idénticas a las previas, existe la 114 y es la última), mensajes exactos de cada `IV0xx`, límite de 50 (la 51 falla, revocar una permite otra), turno fijo y reservas canceladas/completadas rechazadas, `has_function_privilege('anon', …)` falso, tabla de emails válidos e inválidos espejo de la de vitest (P1), `INSERT` directo duplicado y `INSERT`/`UPDATE` directo que excede el cupo (P2, P4), el `UPDATE bookings SET status='CANCELLED'` directo revoca (P5), reserva impaga: `IV013` con el mensaje exacto en invitar, link, regenerar y revocar, `IV014` al aceptar y `{available:false}` por token (P18), `LEFT` no acepta (`IV015`) y el titular reinvita, y borrar la cuenta (`profiles.is_active=false` con email `@deleted.invalid`) elimina sus filas y libera lugares |
-| `booking_invitations_properties.sql` | Modelo aleatorio con `setseed` fijo: 200 secuencias de 5 a 30 operaciones al azar (con capacidad nula o de 1 a 6, varios usuarios, ambos orígenes) verificando después de cada paso P2, P3, P4, P10, P11 y P13 contra un modelo en memoria (tabla temporal); 200 pares de intervalos al azar para P12; P6 repitiendo las operaciones antes y después de retroceder `start_datetime`; P7 con DNI, teléfono, email y avatar centinela buscados en `result::text` para cada combinación rol × RPC; P8 y P9 como bucles sobre roles y tokens; P18 con reservas `PENDING` y `PAID` aleatorias contra cada RPC |
+| `booking_invitations_properties.sql` | Modelo aleatorio con `setseed` fijo: 200 secuencias de 5 a 30 operaciones al azar (con capacidad nula o de 1 a 6, varios usuarios, ambos orígenes) verificando después de cada paso P2, P3, P4, P10, P11 (emails con y sin cuenta, con variantes de mayúsculas y espacios) y P13 contra un modelo en memoria (tabla temporal); 200 pares de intervalos al azar para P12; P6 repitiendo las operaciones antes y después de retroceder `start_datetime`; P7 con DNI, teléfono, email y avatar centinela buscados en `result::text` para cada combinación rol × RPC; P8 y P9 como bucles sobre roles y tokens; P18 con reservas `PENDING` y `PAID` aleatorias contra cada RPC |
 | `booking_invitations_concurrency.ps1` | Dos sesiones `psql` (`Start-Job`): la primera abre una transacción, acepta el último lugar y espera con `pg_sleep(5)` antes del `COMMIT`; la segunda intenta aceptar a otro invitado un segundo después. Se verifica que exactamente una aceptó y que `1 + count(ACCEPTED) = capacity` (P4, criterio 5.4). Se corre a mano contra una base local; no es parte de `npm test` |
 
 Las pruebas de humo de la migración (RLS, `search_path`, privilegios) y de la concurrencia no son propiedades: se resuelven con ejemplos únicos o con el script de dos sesiones, porque ejecutarlas 100 veces no aporta más.
@@ -584,6 +589,7 @@ Reversible: `DROP TRIGGER` de las cuatro y `DROP TABLE` de las tres tablas, más
 ## Riesgos y puntos abiertos
 
 - **Confirmación de email.** El vínculo por email (D2) supone que Supabase Auth exige confirmar el email antes de iniciar sesión. Verificar que "Confirm email" está activo en el proyecto.
+- **Sondeo de cuentas por email.** `IV016` le dice al titular si un email tiene cuenta. Decisión aceptada por el dueño; mitigada por el alcance (solo reservas propias, pagadas y sin empezar) y porque la respuesta no incluye datos de la cuenta. Si se detectara abuso, se agregaría un límite de intentos por usuario.
 - **Anonimización de cuenta.** El trigger sobre `profiles` depende del formato de email `@deleted.invalid` que fija `anonymize_account` (109). Si ese formato cambia, hay que actualizar el trigger (los requisitos 11.9 y 11.10 lo exigen).
 - **Link reutilizable.** Quien reciba el link puede reenviarlo. Lo acotan el cupo, la visibilidad solo de nombres, regenerar el link y revocar invitados (como dice el supuesto de los requisitos).
 - **Cupo bajado por un administrador.** Si `facilities.capacity` baja por debajo de los aceptados, se conservan los aceptados y no entran más.

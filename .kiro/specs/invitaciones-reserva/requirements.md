@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Esta funcionalidad permite que el titular de una reserva única de cancha invite a otros jugadores desde el detalle de su reserva (`/bookings/[id]`). Los invitados pueden estar registrados o no. Hay dos caminos de invitación: por email y por link compartible (`/invitacion/<token>`), pensado para WhatsApp.
+Esta funcionalidad permite que el titular de una reserva única de cancha invite a otros jugadores desde el detalle de su reserva (`/bookings/[id]`). Hay dos caminos de invitación: por email, solo para personas que ya están registradas en SportBooking, y por link compartible (`/invitacion/<token>`), pensado para WhatsApp. Quien no está registrado solo puede sumarse por el link: se registra desde ahí y acepta.
 
 El pago y la cancelación de la reserva no cambian: paga y cancela solo el titular. Los invitados no pagan nada y no ven precios. Aceptar una invitación ocupa un lugar de la cancha; el titular cuenta como un lugar. Se puede invitar a más personas que la capacidad de la cancha, pero solo ocupan lugar quienes aceptan.
 
@@ -14,6 +14,8 @@ Todo el acceso a datos pasa por funciones RPC `security definer` que devuelven s
 - **Límite de invitaciones:** 50 por reserva (cuentan todas las filas no revocadas, pendientes o aceptadas, de email o de link).
 - **Reservas elegibles:** solo reservas únicas (`recurring_booking_id IS NULL`), con `status = CONFIRMED` y `payment_status = PAID`, cuyo turno todavía no empezó. Una reserva pendiente de pago no permite invitar, aceptar ni ver o generar el link. Por eso no existen invitaciones en reservas impagas y la cancelación automática por falta de pago no tiene que tocar invitaciones.
 - **Cancelación:** cuando una reserva pagada se cancela por cualquier camino (cliente, administrador u otro), las invitaciones activas pasan a REVOCADA con motivo "reserva cancelada". Esa es la forma de avisar a los invitados: ven "Reserva cancelada" en su Pestaña_Invitaciones y se enciende el Punto_Azul.
+- **Email solo para usuarios registrados (cambio de decisión).** Invitar por email solo es posible si el email pertenece a una cuenta existente. Si no tiene cuenta, se rechaza con "Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre" y no se guarda nada. Por eso ya no existen invitaciones pendientes para emails sin cuenta ni se vinculan al registrarse. La coincidencia por email al consultar se mantiene solo para reclamar la fila si cambia el usuario.
+- **Privacidad aceptada del email:** el rechazo revela al Titular si un email tiene cuenta. Se acepta porque solo puede probar emails sobre una reserva propia, pagada y sin empezar, con el límite de 50 invitaciones por reserva, y porque la respuesta no incluye nombre ni otros datos de la cuenta.
 - **Quien sale no vuelve solo:** una persona con Invitación en estado SALIÓ no puede volver a aceptar por su cuenta, ni desde la app ni desde el link. El Titular tiene que reinvitarla.
 - **Privacidad de la baja de cuenta:** el trigger que borra las Invitaciones de una cuenta al anonimizarla (`anonymize_account`) se mantiene.
 - **Link sin sesión:** quien abre el link sin sesión no ve datos de la reserva ni el estado del link. Primero inicia sesión o se registra.
@@ -26,7 +28,8 @@ Todo el acceso a datos pasa por funciones RPC `security definer` que devuelven s
 
 - **Sistema_Invitaciones**: conjunto de funciones de base de datos (RPC), tablas y pantallas que implementan esta funcionalidad.
 - **Titular**: usuario dueño de la reserva (`bookings.user_id`).
-- **Invitado**: usuario que recibió una invitación a una reserva, por email o por link.
+- **Usuario_Registrado**: persona con cuenta en SportBooking, es decir, con un perfil en `profiles` cuyo email coincide con el email ingresado.
+- **Invitado**: usuario que recibió una invitación a una reserva, por email (solo si es Usuario_Registrado) o por link.
 - **Reserva_Elegible**: reserva única (sin `recurring_booking_id`), con `status = CONFIRMED`, `payment_status = PAID` y `start_datetime` posterior a la hora del servidor.
 - **Invitación**: registro que vincula una reserva con un email o un usuario, con un estado.
 - **Estado_Invitación**: uno de PENDIENTE, ACEPTADA, RECHAZADA, SALIÓ (el invitado aceptó y luego salió), REVOCADA y VENCIDA.
@@ -48,15 +51,15 @@ Todo el acceso a datos pasa por funciones RPC `security definer` que devuelven s
 
 #### Acceptance Criteria
 
-1. WHEN el Titular envía un email válido para una Reserva_Elegible, THE Sistema_Invitaciones SHALL crear una Invitación en estado PENDIENTE asociada a ese email normalizado (sin espacios y en minúsculas).
-2. WHERE el email coincide con un usuario registrado, THE Sistema_Invitaciones SHALL mostrar la Invitación en la Pestaña_Invitaciones de ese usuario.
-3. WHERE el email no coincide con ningún usuario registrado, THE Sistema_Invitaciones SHALL conservar la Invitación en estado PENDIENTE.
-4. WHEN un usuario se registra con un email que tiene Invitaciones PENDIENTES, THE Sistema_Invitaciones SHALL vincular esas Invitaciones al usuario nuevo para que las vea en su Pestaña_Invitaciones.
+1. WHEN el Titular envía el email de un Usuario_Registrado para una Reserva_Elegible, THE Sistema_Invitaciones SHALL crear una Invitación en estado PENDIENTE asociada a ese usuario y a ese email normalizado (sin espacios y en minúsculas).
+2. WHEN se crea la Invitación por email, THE Sistema_Invitaciones SHALL mostrarla en la Pestaña_Invitaciones de ese usuario.
+3. IF el email no coincide con ningún Usuario_Registrado, THEN THE Sistema_Invitaciones SHALL rechazar la solicitud con el mensaje "Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre" y no crear ninguna Invitación.
+4. THE Sistema_Invitaciones SHALL ofrecer a las personas no registradas un único camino de invitación, el Link_Invitación, y no conservar ni vincular al registrarse invitaciones por email de personas sin cuenta.
 5. IF el email ingresado tiene un formato inválido, THEN THE Sistema_Invitaciones SHALL rechazar la solicitud con el mensaje "Ingresá un email válido".
 6. IF el email pertenece al propio Titular, THEN THE Sistema_Invitaciones SHALL rechazar la solicitud con el mensaje "No podés invitarte a vos mismo".
 7. IF el email ya tiene una Invitación PENDIENTE o ACEPTADA en la misma reserva, THEN THE Sistema_Invitaciones SHALL rechazar la solicitud con el mensaje "Esa persona ya está invitada".
 8. WHEN el Titular invita por email un email cuya invitación anterior en la misma reserva está RECHAZADA, SALIÓ o REVOCADA, THE Sistema_Invitaciones SHALL reactivar esa Invitación como PENDIENTE sin crear una fila duplicada.
-9. THE Sistema_Invitaciones SHALL buscar usuarios únicamente por coincidencia exacta de email y no devolver listados de usuarios ni indicar al Titular si el email corresponde a una cuenta existente.
+9. THE Sistema_Invitaciones SHALL buscar usuarios únicamente por coincidencia exacta de email, sin devolver listados de usuarios, y la única información sobre la cuenta que puede conocer el Titular es si el email está registrado, sin nombre ni otros datos.
 10. IF el Titular intenta invitar por email a una reserva con `payment_status = PENDING`, THEN THE Sistema_Invitaciones SHALL rechazar la solicitud con el mensaje "Pagá la reserva para poder invitar jugadores".
 
 ### Requirement 2: Link compartible

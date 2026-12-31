@@ -231,8 +231,8 @@ Reglas clave ya reflejadas en las tareas: solo las reservas únicas **pagadas** 
     - **Validates: Requirements 9.1, 9.2, 9.3**
 
   - [ ]* 7.11 Escribir `booking_invitations_prop_11.sql`
-    - **Property 11: Vinculación por email al registrarse**
-    - **Validates: Requirements 1.2, 1.3, 1.4**
+    - **Property 11: Solo se invita por email a usuarios registrados**
+    - **Validates: Requirements 1.2, 1.3, 1.4, 1.9**
 
   - [ ]* 7.12 Escribir `booking_invitations_prop_12.sql`
     - **Property 12: El aviso de superposición coincide con la superposición de intervalos**
@@ -271,6 +271,30 @@ Reglas clave ya reflejadas en las tareas: solo las reservas únicas **pagadas** 
 - [x] 9. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 10. Invitar por email solo a usuarios registrados
+  - [x] 10.1 Crear la migración `supabase/migrations/115_invite_registered_only.sql`
+    - `CREATE OR REPLACE FUNCTION invite_booking_by_email` con el mismo contrato y los mismos chequeos de la 114, más el rechazo `IV016` con el mensaje exacto "Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre" cuando no hay cuenta con `lower(email)` igual al email normalizado
+    - El rechazo va después de validar formato (`IV007`) y autoinvitación (`IV008`), y antes de buscar duplicados o escribir; no se guarda ninguna fila
+    - Al insertar o reactivar, `invitee_user_id` queda completo con la cuenta encontrada; la respuesta sigue siendo `{ id }` sin nombre ni datos de la cuenta
+    - Sin cambiar permisos: conservar `SECURITY DEFINER`, `SET search_path = public`, `REVOKE` a `PUBLIC` y `anon`, `GRANT EXECUTE` a `authenticated`; no tocar `invitation_find_mine`
+    - Mensaje en español con voseo
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.9, 11.3, 11.4, 13.1_
+
+  - [x] 10.2 Mostrar el mensaje nuevo en la interfaz
+    - Agregar el texto exacto a `INVITATION_MESSAGES` en `frontend/src/lib/invitations.ts`
+    - En `InvitationsSection` mostrar el error bajo el campo del email (el texto llega del servidor; no duplicar la lógica en el cliente)
+    - _Requirements: 1.3, 1.4, 13.1, 13.2_
+
+  - [x] 10.3 Actualizar `.kiro/steering/negocio.md`
+    - En "Invitaciones a reservas": el email solo sirve para personas ya registradas, quien no está registrado se suma únicamente por el link, se acepta que el titular sepa si un email tiene cuenta (sin nombre ni otros datos) y se registra la migración 115
+    - Quitar de la sección la regla de invitaciones pendientes por email sin cuenta y de vinculación al registrarse
+    - Texto en español rioplatense con voseo
+    - _Requirements: 1.3, 1.4, 1.9, 14.1, 14.2_
+
+  - [x] 10.4 Verificar con `npx vitest --run` y `npx next build` en `frontend`
+    - Corregir lo que falle; las pruebas existentes de invitaciones deben seguir pasando
+    - _Requirements: 13.1, 13.2_
+
 ## Notes
 
 - Las tareas marcadas con `*` son opcionales (pruebas) y se pueden saltear para un MVP más rápido.
@@ -295,7 +319,9 @@ Reglas clave ya reflejadas en las tareas: solo las reservas únicas **pagadas** 
     { "id": 4, "tasks": ["1.5", "2.8", "5.2", "5.4", "5.11", "5.12", "5.13", "5.14"] },
     { "id": 5, "tasks": ["7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9", "7.10", "7.11", "7.12", "7.13", "7.14", "7.15", "8.1"] },
     { "id": 6, "tasks": ["8.2"] },
-    { "id": 7, "tasks": ["8.3"] }
+    { "id": 7, "tasks": ["8.3", "10.1"] },
+    { "id": 8, "tasks": ["10.2", "10.3"] },
+    { "id": 9, "tasks": ["10.4"] }
   ]
 }
 ```

@@ -490,9 +490,12 @@ Relación clave:
 - **El pago y la cancelación no cambian**: paga y cancela solo el titular, con las reglas de siempre. Los invitados no
   pagan nada y no ven precios.
 - **Dos caminos de invitación**:
-  - **Por email**: el titular escribe el email y la búsqueda es **exacta** (nunca un listado de usuarios) y **no
-    revela si el email tiene cuenta**. La invitación queda pendiente; si la persona se registra o inicia sesión con
-    ese email, se **vincula** y la ve en su pestaña Invitaciones.
+  - **Por email**: solo se invita a quien **ya tiene cuenta** en SportBooking. El titular escribe el email y la
+    búsqueda es **exacta** (nunca un listado de usuarios). Si el email no tiene cuenta, se rechaza con "Esa persona
+    no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre" (IV016). Para quien
+    no está registrado, el único camino es el link `/invitacion/<token>`. El titular **puede saber si un email
+    tiene cuenta**; está mitigado: solo ocurre sobre su reserva pagada y sin empezar, y no se muestra nombre ni
+    ningún otro dato de la persona.
   - **Por link**: un link único **por reserva**, reutilizable, `/invitacion/<token>` (token de 64 caracteres
     hexadecimales, 256 bits). El titular lo **regenera** cuando quiera (el anterior deja de servir) y lo comparte por
     WhatsApp. **Sin sesión no se ve nada**: solo se ofrece iniciar sesión o registrarse y se vuelve a la misma
@@ -530,6 +533,8 @@ Relación clave:
   invitada y por su email) y **libera sus lugares**.
 - **Migración 114** (`supabase/migrations/114_booking_invitations.sql`): tablas con RLS cerrado (sin políticas para
   `anon` ni `authenticated`; nada se escribe directo) y `anon` sin permiso de ejecución en las RPC.
+- **Migración 115**: `invite_booking_by_email` solo acepta emails con cuenta; si no hay cuenta, rechaza con el error
+  IV016 ("Esa persona no está registrada en SportBooking. Compartile el link por WhatsApp para que se registre").
 - **RPC** (16): `booking_invitations_owner`, `invite_booking_by_email`, `get_booking_invite_link`,
   `regenerate_booking_invite_link`, `revoke_booking_invitation`, `my_booking_invitations`,
   `booking_invitation_detail`, `accept_booking_invitation`, `decline_booking_invitation`,

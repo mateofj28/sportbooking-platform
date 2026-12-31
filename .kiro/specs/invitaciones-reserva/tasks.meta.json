@@ -489,6 +489,66 @@
         "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
         "timestamp": 1798585489363
       }
+    ],
+    "10.1 Crear la migración `supabase/migrations/115_invite_registered_only.sql`": [
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798680801469
+      },
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798680810804
+      },
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798680875396
+      }
+    ],
+    "10.2 Mostrar el mensaje nuevo en la interfaz": [
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798680887344
+      },
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798680991439
+      }
+    ],
+    "10.3 Actualizar `.kiro/steering/negocio.md`": [
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798680992515
+      },
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798681029393
+      }
+    ],
+    "10.4 Verificar con `npx vitest --run` y `npx next build` en `frontend`": [
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798681038976
+      },
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798681182095
+      }
+    ],
+    "10. Invitar por email solo a usuarios registrados": [
+      {
+        "executionId": "c77bb300-70f1-4b90-a8d8-e2d82646f532",
+        "chatSessionId": "sess_0ee35149-5571-41ee-b20e-58ef15dc9a6f",
+        "timestamp": 1798681182748
+      }
     ]
   }
 }
